@@ -48,6 +48,14 @@ php artisan test
 - يُقبل فقط `https://zoom.us/...` أو `https://*.zoom.us/...` أو `https://meet.google.com/...`.
 - الدور (`role`) غير قابل للتعيين بالـ mass assignment، وتسجيل الدخول والتسجيل محدودان بمعدّل الطلبات.
 
-## النشر
+## النشر المجاني (Render + Neon)
 
-GitHub Pages يستضيف ملفات ثابتة فقط ولا يشغّل PHP، لذلك يُنشر Laravel على استضافة PHP (Laravel Cloud أو Forge أو Railway أو Render أو VPS). عند النشر: اضبط `APP_ENV=production` و `APP_DEBUG=false` و `APP_KEY` وقاعدة بيانات دائمة، ثم `php artisan migrate --force`. وجّه جذر الخادم إلى مجلد `public/`.
+1. **قاعدة البيانات:** أنشئ مشروعاً مجانياً على [Neon](https://neon.tech) (Postgres) وانسخ رابط الاتصال `postgres://...`.
+2. **مفتاح التطبيق:** محلياً شغّل `php artisan key:generate --show` وانسخ الناتج.
+3. **الخدمة:** على [Render](https://render.com) اختر New › Blueprint واربط هذا المستودع (يقرأ `render.yaml` و`Dockerfile` تلقائياً).
+4. عند الطلب أدخل: `APP_KEY` و`DB_URL` (رابط Neon) و`APP_URL` (عنوان موقعك على Render).
+5. بعد النشر يُنفَّذ `php artisan migrate --force` تلقائياً عند كل تشغيل.
+
+ملاحظات: الخطة المجانية على Render تنام بعد فترة خمول (أول زيارة تتأخر نحو دقيقة)، وقاعدة SQLite لا تصلح هناك لأن القرص مؤقت، لذلك نستخدم Postgres خارجية. الحسابات التجريبية لا تُنشأ في الإنتاج؛ سجّل حساباً جديداً واختر «مدرّب».
+
+لأي استضافة PHP أخرى: اضبط `APP_ENV=production` و`APP_DEBUG=false` و`APP_KEY` وقاعدة بيانات دائمة، ووجّه الجذر إلى `public/`.

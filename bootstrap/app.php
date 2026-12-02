@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'trainer' => \App\Http\Middleware\EnsureTrainer::class,
         ]);
         $middleware->redirectGuestsTo('/login');
+        // Behind a host's HTTPS proxy: trust forwarded headers so URLs stay https (required for PWA).
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: darb
+    runtime: docker
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: Darb
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_LOCALE
+        value: ar
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: SESSION_DRIVER
+        value: database
+      - key: APP_KEY
+        sync: false   # paste the output of: php artisan key:generate --show
+      - key: DB_URL
+        sync: false   # connection string from Neon / Supabase (postgres://...)
+      - key: APP_URL
+        sync: false   # e.g. https://darb.onrender.com
