@@ -20,7 +20,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if ($this->app->environment('production')) {
+        // Behind an HTTPS host: generate https URLs whenever APP_URL is https
+        // (not tied to APP_ENV, so hosts that auto-run `artisan migrate` without --force can use APP_ENV=staging).
+        if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
     }
