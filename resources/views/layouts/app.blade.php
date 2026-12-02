@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>@yield('title', 'درب') — تدريبات أونلاين تفاعلية</title>
+    <meta name="description" content="@yield('description', 'احجز مقعدك في تدريبات أونلاين مباشرة وانضم بضغطة واحدة عبر Zoom أو Google Meet.')">
+    <meta name="theme-color" content="#1b1245">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('icons/icon.svg') }}">
+    <link rel="apple-touch-icon" href="{{ asset('icons/icon-192.png') }}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="درب">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+@php($overHero = trim($__env->yieldContent('hero')) === '1')
+<header class="site-header {{ $overHero ? 'over-hero' : '' }}">
+    <div class="container nav">
+        <a href="{{ route('home') }}" class="brand" aria-label="درب — الرئيسية">
+            @include('partials.logo')
+            درب
+        </a>
+        <button class="nav-toggle" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="nav-links" data-nav-toggle>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <nav class="nav-links" id="nav-links" aria-label="التنقل الرئيسي">
+            <a href="{{ route('home') }}#trainings">التدريبات</a>
+            @auth
+                @if(auth()->user()->isTrainer())
+                    <a href="{{ route('trainer.index') }}">لوحة المدرّب</a>
+                @endif
+                <a href="{{ route('mine') }}">حجوزاتي</a>
+                <form method="POST" action="{{ route('logout') }}">@csrf<button class="link" type="submit">خروج</button></form>
+            @else
+                <a href="{{ route('login') }}">دخول</a>
+                <a href="{{ route('register') }}" class="btn btn-sun" style="min-height:44px;color:#130f2e">حساب جديد</a>
+            @endauth
+            <button type="button" class="link install-btn" data-install hidden>تثبيت التطبيق</button>
+        </nav>
+    </div>
+</header>
+
+<main>
+    @if(session('status'))
+        <div class="container" style="padding-top:18px"><div class="alert" role="status">{{ session('status') }}</div></div>
+    @endif
+    @yield('content')
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <strong style="font-size:22px;color:#fff">درب</strong>
+        <span>منصة التدريب الأونلاين التفاعلي</span>
+    </div>
+</footer>
+<script src="{{ asset('js/app.js') }}" defer></script>
+</body>
+</html>

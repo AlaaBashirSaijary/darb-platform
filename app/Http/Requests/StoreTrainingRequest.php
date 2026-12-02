@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Requests;
+
+use App\Models\Training;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class StoreTrainingRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return (bool) $this->user()?->isTrainer();
+    }
+
+    public function rules(): array
+    {
+        return [
+            'title' => ['required', 'string', 'max:150'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'category' => ['required', Rule::in(array_keys(Training::CATEGORIES))],
+            'platform' => ['required', Rule::in(array_keys(Training::PLATFORMS))],
+            'meeting_url' => [
+                'required', 'url:https', 'max:500',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    if (! self::urlMatchesPlatform((string) $value, (string) $this->input('platform'))) {
+                        $fail('الرابط لا يطابق المنصة المختارة (Zoom أو Google Meet).');
+                    }
+                },
+            ],
+            'starts_at' => ['required', 'date', 'after:now'],
+            'duration_minutes' => ['required', 'integer', 'between:15,480'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'meeting_url.url' => 'أدخل رابطاً صحيحاً يبدأ بـ https://',
+            'starts_at.after' => 'يجب أن يكون الموعد في المستقبل.',
+        ];
+    }
+
+    /** Accept only real Zoom / Google Meet hosts so the link can't point elsewhere. */
+    public static function urlMatchesPlatform(string $url, string $platform): bool
+    {
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+
+        return match ($platform) {
+            'zoom' => $host === 'zoom.us' || str_ends_with($host, '.zoom.us'),
+            'meet' => $host === 'meet.google.com',
+            default => false,
+        };
+    }
+}

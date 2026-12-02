@@ -1,0 +1,1 @@
+<svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#ffc94d"/><path d="M9 26c4-1 4-8 9-8s5-7 9-8" stroke="#130f2e" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="10" r="2.6" fill="#130f2e"/></svg>
