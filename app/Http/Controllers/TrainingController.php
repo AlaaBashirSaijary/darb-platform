@@ -10,7 +10,7 @@ class TrainingController extends Controller
 {
     public function show(Request $request, Training $training)
     {
-        $training->load('trainer');
+        $training->load(['trainer', 'resources']);
         $user = $request->user();
 
         return view('trainings.show', [

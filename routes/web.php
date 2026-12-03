@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\TrainerController;
+use App\Http\Controllers\TrainerMaterialsController;
 use App\Http\Controllers\TrainingController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,5 +28,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [TrainerController::class, 'index'])->name('trainer.index');
         Route::post('/trainings', [TrainerController::class, 'store'])->name('trainer.store');
         Route::delete('/trainings/{training}', [TrainerController::class, 'destroy'])->name('trainer.destroy');
+
+        Route::get('/trainings/{training}/materials', [TrainerMaterialsController::class, 'edit'])->name('trainer.materials');
+        Route::put('/trainings/{training}/summary', [TrainerMaterialsController::class, 'updateSummary'])->name('trainer.summary');
+        Route::post('/trainings/{training}/resources', [TrainerMaterialsController::class, 'storeResource'])->name('trainer.resources.store');
+        Route::delete('/trainings/{training}/resources/{resource}', [TrainerMaterialsController::class, 'destroyResource'])->name('trainer.resources.destroy');
     });
 });

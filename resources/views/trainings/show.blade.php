@@ -19,6 +19,36 @@
                     <div class="card" style="background:#f1eeff;border:0;padding:16px"><small class="muted">المدة</small><div style="font-size:21px;font-weight:800">{{ $training->duration_minutes }} دقيقة</div></div>
                 </div>
             </div>
+            @php($past = $training->starts_at->isPast())
+            @if($canSeeLink)
+                <div class="card" id="materials">
+                    <h2 style="font-size:26px;margin-bottom:6px">مواد التدريب</h2>
+                    @if($training->resources->isEmpty() && ! $training->summary)
+                        <p class="muted">{{ $past ? 'لم يُضف المدرّب مواد بعد، وستظهر هنا فور إضافتها.' : 'سيضيف المدرّب تسجيل الجلسة والملفات والملخص هنا بعد انتهائها، فإن فاتتك لأي ظرف ستجد كل شيء في هذه الصفحة.' }}</p>
+                    @else
+                        @if($training->resources->firstWhere('type', 'recording'))
+                            <p class="muted" style="margin-bottom:14px">فاتتك الجلسة؟ شاهد التسجيل وراجع الملفات من هنا.</p>
+                        @endif
+                        <div class="stack">
+                            @foreach($training->resources as $r)
+                                <a class="card" style="padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f8f7ff" href="{{ $r->url }}" target="_blank" rel="noopener noreferrer nofollow">
+                                    <span><span class="badge {{ $r->type === 'recording' ? 'zoom' : 'meet' }}" style="margin-inline-end:8px">{{ $r->type_label }}</span><strong>{{ $r->title }}</strong></span>
+                                    <span aria-hidden="true">←</span>
+                                </a>
+                            @endforeach
+                        </div>
+                        @if($training->summary)
+                            <h3 style="font-size:20px;margin:22px 0 8px">ملخص الجلسة</h3>
+                            <div style="line-height:1.9">{!! nl2br(e($training->summary)) !!}</div>
+                        @endif
+                    @endif
+                </div>
+            @elseif($training->resources->isNotEmpty() || $training->summary)
+                <div class="card">
+                    <h2 style="font-size:22px;margin-bottom:6px">مواد التدريب</h2>
+                    <p class="muted">يتوفر لهذا التدريب تسجيل وملفات وملخص للمسجّلين فقط. سجّل لتصل إليها في أي وقت.</p>
+                </div>
+            @endif
             <div class="card">
                 <div class="muted" style="font-size:14px">المدرّب</div>
                 <div style="font-size:22px;font-weight:800">{{ $training->trainer->name }}</div>

@@ -49,6 +49,7 @@
                         <div class="muted" style="font-size:14px">{{ $t->starts_at->format('Y-m-d H:i') }} · {{ $t->platform_label }} · {{ $t->attendees_count }} مسجّل</div>
                         <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
                             <a class="btn btn-light" style="min-height:40px;padding:0 16px" href="{{ route('trainings.show', $t) }}">عرض</a>
+                            <a class="btn btn-primary" style="min-height:40px;padding:0 16px" href="{{ route('trainer.materials', $t) }}">المواد</a>
                             <form method="POST" action="{{ route('trainer.destroy', $t) }}" onsubmit="return confirm('حذف هذا التدريب؟')">@csrf @method('DELETE')<button class="btn btn-danger" style="min-height:40px;padding:0 16px" type="submit">حذف</button></form>
                         </div>
                     </div>

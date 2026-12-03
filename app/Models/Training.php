@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Training extends Model
 {
@@ -24,7 +25,7 @@ class Training extends Model
     ];
 
     protected $fillable = [
-        'trainer_id', 'title', 'description', 'category',
+        'trainer_id', 'title', 'description', 'summary', 'category',
         'platform', 'meeting_url', 'starts_at', 'duration_minutes',
     ];
 
@@ -41,6 +42,11 @@ class Training extends Model
     public function attendees(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'registrations')->withTimestamps();
+    }
+
+    public function resources(): HasMany
+    {
+        return $this->hasMany(TrainingResource::class)->orderByRaw("case type when 'recording' then 0 when 'slides' then 1 when 'file' then 2 else 3 end")->orderBy('id');
     }
 
     public function scopeUpcoming(Builder $query): Builder
