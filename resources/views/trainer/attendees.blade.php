@@ -17,7 +17,11 @@
         <a class="btn btn-primary" href="{{ route('trainer.attendees.csv', $training) }}" style="margin-bottom:16px">{{ __('تنزيل القائمة (CSV)') }}</a>
         <div class="stack">
             @foreach($attendees as $u)
-                <div class="card" style="padding:14px;background:var(--tint)"><strong>{{ $u->name }}</strong> <span class="muted ltr">{{ $u->email }}</span></div>
+                <div class="card" style="padding:14px;background:var(--tint)"><strong>{{ $u->name }}</strong> <span class="muted ltr">{{ $u->email }}</span>
+                    @if((float) $u->pivot->amount > 0)
+                        <form method="POST" action="{{ route('trainer.payments.reject', $u->pivot->id) }}" style="margin-top:8px" onsubmit="return confirm(@js(__('اضغط فقط بعد إعادة المبلغ للمتدرّب فعلاً.')))">@csrf<input type="hidden" name="reason" value="{{ __('تمّ إرجاع المبلغ للمتدرّب وأُلغي حجزه.') }}"><button class="btn btn-light btn-sm" type="submit">{{ __('استرداد وإلغاء الحجز') }}</button> <a href="{{ route('refunds') }}" target="_blank" class="muted" style="font-size:13px;text-decoration:underline">{{ __('سياسة الاسترداد') }}</a></form>
+                    @endif
+                </div>
             @endforeach
         </div>
     @endif

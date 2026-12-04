@@ -77,7 +77,7 @@ class TrainerController extends Controller
 
         return view('trainer.attendees', [
             'training' => $training,
-            'attendees' => $training->attendees()->orderBy('registrations.created_at')->get(),
+            'attendees' => $training->attendees()->withPivot('id', 'amount', 'currency')->orderBy('registrations.created_at')->get(),
             'pending' => $training->registrations()->with('user')->where('status', 'pending')->orderBy('created_at')->get(),
         ]);
     }

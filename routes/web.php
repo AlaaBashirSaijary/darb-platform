@@ -20,6 +20,9 @@ foreach (['' => '', 'en' => 'en.'] as $prefix => $namePrefix) {
         Route::get('/blog', [\App\Http\Controllers\BlogController::class, 'index'])->name('blog.index');
         Route::get('/blog/{article}', [\App\Http\Controllers\BlogController::class, 'show'])->name('blog.show');
         Route::get('/guide', [\App\Http\Controllers\SeoController::class, 'guide'])->name('guide');
+        Route::get('/terms', [\App\Http\Controllers\SeoController::class, 'legal'])->defaults('page', 'terms')->name('terms');
+        Route::get('/privacy', [\App\Http\Controllers\SeoController::class, 'legal'])->defaults('page', 'privacy')->name('privacy');
+        Route::get('/refunds', [\App\Http\Controllers\SeoController::class, 'legal'])->defaults('page', 'refunds')->name('refunds');
         Route::get('/faq', [\App\Http\Controllers\SeoController::class, 'faq'])->name('faq');
         Route::get('/for-trainers', [\App\Http\Controllers\SeoController::class, 'forTrainers'])->name('for-trainers');
         Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');

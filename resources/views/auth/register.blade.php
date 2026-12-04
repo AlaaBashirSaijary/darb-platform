@@ -18,6 +18,7 @@
                 </div>
             </div>
             <div class="field"><label style="font-weight:600"><input type="checkbox" name="is_public" value="1" @checked(old('is_public', '1'))> {{ __('أظهر اسمي ونبذتي في دليل الأعضاء ليتعرّف عليّ الآخرون (لا يظهر بريدك أبداً، ويمكنك التغيير لاحقاً)') }}</label></div>
+            <div class="field"><label style="font-weight:600"><input type="checkbox" name="accept_terms" value="1" required @checked(old('accept_terms'))> {{ __('أوافق على') }} <a href="{{ route('terms') }}" target="_blank" style="color:var(--link)">{{ __('شروط الاستخدام') }}</a> {{ __('و') }} <a href="{{ route('privacy') }}" target="_blank" style="color:var(--link)">{{ __('سياسة الخصوصية') }}</a></label>@error('accept_terms')<span class="error">{{ $message }}</span>@enderror</div>
             <button class="btn btn-primary btn-block" type="submit">{{ __('إنشاء الحساب') }}</button>
             <p class="muted">{{ __('لديك حساب؟') }} <a href="{{ route('login') }}" style="color:var(--link);font-weight:800">{{ __('سجّل دخولك') }}</a></p>
         </form>

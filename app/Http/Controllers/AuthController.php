@@ -44,7 +44,8 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)],
             'role' => ['required', Rule::in(['trainee', 'trainer'])],
-        ]);
+            'accept_terms' => ['accepted'],
+        ], ['accept_terms.accepted' => __('يجب الموافقة على الشروط وسياسة الخصوصية للتسجيل.')]);
 
         $user = User::create([
             'name' => $data['name'],
@@ -53,7 +54,7 @@ class AuthController extends Controller
             'is_public' => $request->boolean('is_public'),
         ]);
         // role is intentionally not mass-assignable
-        $user->forceFill(['role' => $data['role']])->save();
+        $user->forceFill(['role' => $data['role'], 'terms_accepted_at' => now()])->save();
 
         Auth::login($user);
         $request->session()->regenerate();

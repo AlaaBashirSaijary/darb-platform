@@ -24,7 +24,7 @@ class CommunityTest extends TestCase
 
     public function test_registration_checkbox_controls_listing(): void
     {
-        $base = ['name' => 'علي', 'password' => 'password123', 'password_confirmation' => 'password123', 'role' => 'trainee'];
+        $base = ['name' => 'علي', 'password' => 'password123', 'password_confirmation' => 'password123', 'role' => 'trainee', 'accept_terms' => '1'];
         $this->post('/register', $base + ['email' => 'a@example.com']);
         $this->assertFalse(User::where('email', 'a@example.com')->first()->is_public);
         auth()->logout();

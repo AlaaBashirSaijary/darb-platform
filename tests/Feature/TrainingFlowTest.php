@@ -123,7 +123,7 @@ class TrainingFlowTest extends TestCase
     {
         $this->post('/register', [
             'name' => 'علي', 'email' => 'a@b.test', 'password' => 'password1', 'password_confirmation' => 'password1',
-            'role' => 'admin',
+            'role' => 'admin', 'accept_terms' => '1',
         ])->assertSessionHasErrors('role');
     }
 

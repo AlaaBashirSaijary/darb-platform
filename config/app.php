@@ -76,6 +76,9 @@ return [
     // Paid trainings: the platform's cut of each confirmed booking, and how trainers pay it.
     'commission_percent' => (float) env('COMMISSION_PERCENT', 10),
     'commission_pay_info' => env('COMMISSION_PAY_INFO', ''),
+    // Shown on the legal pages; defaults to the first admin email.
+    'contact_email' => env('CONTACT_EMAIL') ?: (array_values(array_filter(array_map(fn ($e) => strtolower(trim($e)), explode(',', (string) env('ADMIN_EMAILS', '')))))[0] ?? 'contact@example.com'),
+    'legal_updated' => '2026-12-04',
     'currencies' => ['USD', 'SYP', 'EUR', 'TRY'],
 
     'timezone' => env('APP_TIMEZONE', 'UTC'),
