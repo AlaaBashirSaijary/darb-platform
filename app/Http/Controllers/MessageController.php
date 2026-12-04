@@ -55,6 +55,7 @@ class MessageController extends Controller
         $m->sender_id = $me->id;
         $m->recipient_id = $user->id;
         $m->save();
+        $this->notifyByEmail($m, $me, $user);
 
         return $request->expectsJson() ? response()->json(['id' => $m->id]) : redirect()->route('messages.show', $user);
     }
@@ -86,6 +87,34 @@ class MessageController extends Controller
         DB::table('user_blocks')->where('blocker_id', $request->user()->id)->where('blocked_id', $user->id)->delete();
 
         return back()->with('status', __('أُلغي الحظر.'));
+    }
+
+    /** One email per unread run: only the first unread message from this sender triggers it. */
+    private function notifyByEmail(DirectMessage $m, User $from, User $to): void
+    {
+        if (! $to->notify_messages || ! $to->email) {
+            return;
+        }
+        $earlierUnread = DirectMessage::where('sender_id', $from->id)->where('recipient_id', $to->id)->whereNull('read_at')->where('id', '<', $m->id)->exists();
+        if ($earlierUnread) {
+            return;
+        }
+        // After the response, and never let a mail outage break sending a message.
+        defer(function () use ($to, $from) {
+            try {
+                \Illuminate\Support\Facades\Mail::to($to->email)->locale($to->locale ?: config('app.locale'))->send(new \App\Mail\NewMessageNotice($to, $from));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
+    }
+
+    public function unsubscribe(Request $request, User $user)
+    {
+        abort_unless($request->hasValidSignature(), 403);
+        $user->forceFill(['notify_messages' => false])->save();
+
+        return view('messages.unsubscribed');
     }
 
     private function conversation(User $me, User $other)

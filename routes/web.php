@@ -36,6 +36,7 @@ Route::get('/lang/{locale}', function (\Illuminate\Http\Request $request, string
     return redirect()->back(fallback: route('home'));
 })->name('lang');
 Route::get('/media/{key}', [\App\Http\Controllers\MediaController::class, 'show'])->whereUuid('key')->name('media');
+Route::get('/messages/unsubscribe/{user}', [\App\Http\Controllers\MessageController::class, 'unsubscribe'])->name('messages.unsubscribe');
 Route::get('/offline', fn () => view('offline'))->name('offline');
 Route::get('/trainings/{training}', [TrainingController::class, 'show'])->name('trainings.show');
 Route::get('/trainings/{training}/calendar.ics', [TrainingController::class, 'calendar'])->name('trainings.calendar');

@@ -76,7 +76,7 @@ class PeopleController extends Controller
             'bio' => ['nullable', 'string', 'max:600'],
             'city' => ['nullable', 'string', 'max:60'],
         ]);
-        $request->user()->update($data + ['is_public' => $request->boolean('is_public'), 'accepts_messages' => $request->boolean('accepts_messages')]);
+        $request->user()->update($data + ['is_public' => $request->boolean('is_public'), 'accepts_messages' => $request->boolean('accepts_messages'), 'notify_messages' => $request->boolean('notify_messages')]);
 
         return back()->with('status', __('تم حفظ ملفك.'));
     }

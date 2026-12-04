@@ -73,4 +73,36 @@ class MessageTest extends TestCase
         $this->actingAs($a)->post("/messages/{$a->id}", ['body' => 'me'])->assertForbidden();
         $this->actingAs($a)->get("/messages/{$a->id}")->assertNotFound();
     }
+
+    public function test_email_is_sent_once_per_unread_run_without_message_text(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $a = User::factory()->create(['is_public' => true]);
+        $b = User::factory()->create(['is_public' => true]);
+        $this->actingAs($a)->post("/messages/{$b->id}", ['body' => 'top secret text']);
+        $this->actingAs($a)->post("/messages/{$b->id}", ['body' => 'second']);
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\NewMessageNotice::class, 1);
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\NewMessageNotice::class, function ($mail) use ($b) {
+            return $mail->hasTo($b->email) && ! str_contains($mail->render(), 'top secret text');
+        });
+
+        $this->actingAs($b)->get("/messages/{$a->id}"); // reads them
+        $this->actingAs($a)->post("/messages/{$b->id}", ['body' => 'third']);
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\NewMessageNotice::class, 2);
+    }
+
+    public function test_no_email_when_opted_out_and_signed_unsubscribe_works(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $a = User::factory()->create(['is_public' => true]);
+        $b = User::factory()->create(['is_public' => true, 'notify_messages' => false]);
+        $this->actingAs($a)->post("/messages/{$b->id}", ['body' => 'hi']);
+        \Illuminate\Support\Facades\Mail::assertNothingSent();
+
+        $c = User::factory()->create(['is_public' => true]);
+        $this->get("/messages/unsubscribe/{$c->id}")->assertForbidden(); // unsigned
+        $url = \Illuminate\Support\Facades\URL::signedRoute('messages.unsubscribe', ['user' => $c->id]);
+        $this->get($url)->assertOk();
+        $this->assertFalse($c->fresh()->notify_messages);
+    }
 }

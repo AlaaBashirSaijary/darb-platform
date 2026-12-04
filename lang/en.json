@@ -90,7 +90,7 @@
     "الشهادة للمسجّلين في التدريب.": "Certificates are for training registrants.",
     "الشهادة للمسجّلين في الدورة.": "Certificates are for course enrollees.",
     "العنوان": "Title",
-    "العودة للرئيسية": "Back to home",
+    "العودة للرئيسية": "Back home",
     "القائمة": "Menu",
     "الكل": "All",
     "المجال": "Field",
@@ -450,5 +450,13 @@
     "ابدأ المحادثة بأول رسالة.": "Start the conversation with a first message.",
     "اكتب رسالتك…": "Write your message…",
     "حظرت هذا العضو.": "You blocked this member.",
-    "لا يمكن إرسال رسائل في هذه المحادثة.": "Messages can't be sent in this conversation."
+    "لا يمكن إرسال رسائل في هذه المحادثة.": "Messages can't be sent in this conversation.",
+    "رسالة جديدة من :name": "New message from :name",
+    "وصلتك رسالة خاصة جديدة من": "You have a new private message from",
+    "اقرأ الرسالة وردّ": "Read and reply",
+    "لن نرسل لك بريداً آخر عن هذه المحادثة قبل أن تقرأ الرسائل الواردة.": "We won't email you again about this conversation until you've read the incoming messages.",
+    "إيقاف إشعارات الرسائل": "Turn off message notifications",
+    "أرسل لي بريداً عند وصول رسالة جديدة": "Email me when I get a new message",
+    "أُوقفت إشعارات الرسائل": "Message notifications are off",
+    "لن نرسل لك بريداً عند وصول رسائل جديدة. يمكنك إعادة تفعيلها من صفحة «ملفي».": "We won't email you about new messages. You can turn them back on from “My profile”."
 }

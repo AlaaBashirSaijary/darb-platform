@@ -30,6 +30,7 @@ class User extends Authenticatable
         'is_public',
         'locale',
         'accepts_messages',
+        'notify_messages',
     ];
 
     /**
@@ -54,6 +55,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_public' => 'boolean',
             'accepts_messages' => 'boolean',
+            'notify_messages' => 'boolean',
         ];
     }
 
