@@ -41,6 +41,8 @@ class SeoController extends Controller
             $add('cafe.index', null, null, 'daily', '0.7');
             $add('people.index', null, null, 'weekly', '0.5');
             $add('for-trainers', null, null, 'monthly', '0.8');
+            $add('guide', null, null, 'monthly', '0.8');
+            $add('faq', null, null, 'monthly', '0.8');
             Training::where('starts_at', '>=', now()->subDays(30))->orderByDesc('starts_at')->limit(2000)->get()->each(fn ($t) => $add('trainings.show', $t, $t->updated_at, 'daily', '0.9'));
             Course::where('is_published', true)->limit(2000)->get()->each(fn ($c) => $add('courses.show', $c, $c->updated_at, 'weekly', '0.8'));
             Post::visible()->latest()->limit(2000)->get()->each(fn ($p) => $add('cafe.show', $p, $p->updated_at, 'weekly', '0.4'));
@@ -63,6 +65,16 @@ class SeoController extends Controller
         });
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=utf-8']);
+    }
+
+    public function guide()
+    {
+        return view('pages.guide', ['sections' => \App\Support\Content::guide()]);
+    }
+
+    public function faq()
+    {
+        return view('pages.faq', ['groups' => \App\Support\Content::faq()]);
     }
 
     public function forTrainers()

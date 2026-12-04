@@ -104,4 +104,17 @@ class SeoTest extends TestCase
         $this->from($ar)->get('/lang/en')->assertRedirect(url('/en/trainings/'.$training->id.'-laravel-live'));
         $this->from(url('/en/courses'))->get('/lang/ar')->assertRedirect(url('/courses'));
     }
+
+    public function test_guide_and_faq_pages_in_both_languages(): void
+    {
+        $this->get('/guide')->assertOk()->assertSee('دليل المتدرّب')->assertSee('id="live"', false)->assertSee('BreadcrumbList', false)->assertHeaderMissing('X-Robots-Tag');
+        $faq = $this->get('/faq')->assertOk()->assertSee('FAQPage', false)->getContent();
+        $this->assertStringContainsString('<link rel="alternate" hreflang="en" href="'.url('/en/faq').'">', $faq);
+        $this->get('/en/guide')->assertOk()->assertSee('Trainee guide')->assertSee('lang="en" dir="ltr"', false)->assertDontSee('دليل المتدرّب');
+        $this->get('/en/faq')->assertOk()->assertSee('Is Darb free to use?');
+        $xml = $this->get('/sitemap.xml')->getContent();
+        foreach (['/guide', '/faq', '/en/guide', '/en/faq'] as $path) {
+            $this->assertStringContainsString('<loc>'.url($path).'</loc>', $xml);
+        }
+    }
 }

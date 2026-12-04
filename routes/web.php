@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Route;
 foreach (['' => '', 'en' => 'en.'] as $prefix => $namePrefix) {
     Route::prefix($prefix)->name($namePrefix)->group(function () {
         Route::get('/', [HomeController::class, 'index'])->name('home');
+        Route::get('/guide', [\App\Http\Controllers\SeoController::class, 'guide'])->name('guide');
+        Route::get('/faq', [\App\Http\Controllers\SeoController::class, 'faq'])->name('faq');
         Route::get('/for-trainers', [\App\Http\Controllers\SeoController::class, 'forTrainers'])->name('for-trainers');
         Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
         Route::get('/courses/{course}', [CourseController::class, 'show'])->name('courses.show');

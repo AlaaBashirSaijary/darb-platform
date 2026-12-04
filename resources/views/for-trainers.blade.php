@@ -29,6 +29,7 @@
         <li>{{ __('انشر تدريبك مع غلاف ووصف وموعد.') }}</li>
         <li>{{ __('ابدأ البث في الموعد وتفاعل مع حضورك، ثم شارك التسجيل.') }}</li>
     </ol>
+    <p class="muted">{{ __('هل أنت متدرّب؟') }} <a href="{{ route('guide') }}" style="color:var(--blue)">{{ __('دليل المتدرّب') }}</a> · <a href="{{ route('faq') }}" style="color:var(--blue)">{{ __('الأسئلة الشائعة') }}</a></p>
     <h2 class="section-h">{{ __('أسئلة شائعة') }}</h2>
     <div class="stack">
         @foreach($faq as $f)<details class="card"><summary style="font-weight:700;cursor:pointer">{{ $f[0] }}</summary><p class="muted" style="margin-top:8px">{{ $f[1] }}</p></details>@endforeach

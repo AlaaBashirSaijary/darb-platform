@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route as RouteFacade;
 class LocaleLinks
 {
     /** Public pages that exist in both languages (route names without the "en." prefix). */
-    public const LOCALIZED = ['home', 'for-trainers', 'courses.index', 'courses.show', 'cafe.index', 'cafe.show', 'people.index', 'people.show', 'trainings.show'];
+    public const LOCALIZED = ['home', 'for-trainers', 'courses.index', 'courses.show', 'cafe.index', 'cafe.show', 'people.index', 'people.show', 'trainings.show', 'guide', 'faq'];
 
     public static function isLocalizedName(?string $name): bool
     {

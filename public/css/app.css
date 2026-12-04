@@ -421,3 +421,16 @@ details > summary::-webkit-details-marker { display: none; }
 .dm-msg small { display: block; opacity: .7; font-size: 11px; margin-top: 2px; }
 .dm-form { display: flex; gap: 8px; margin-top: 12px; align-items: flex-end; }
 .dm-form .input { flex: 1; resize: none; }
+
+/* Content pages */
+.prose { display: grid; gap: 16px; align-content: start; }
+.prose h2 { font-size: 22px; margin: 0 0 8px; }
+.prose p, .prose li { line-height: 1.9; }
+.prose ul { padding-inline-start: 20px; display: grid; gap: 6px; margin: 8px 0 0; }
+.prose details { border-top: 1px solid var(--line); padding: 12px 0; }
+.prose details:first-of-type { border-top: 0; }
+.prose summary { font-weight: 700; cursor: pointer; }
+.prose details p { margin: 8px 0 0; color: var(--muted); }
+.toc { position: sticky; top: 90px; }
+.toc ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; font-size: 14px; }
+.toc a { color: var(--blue); }
