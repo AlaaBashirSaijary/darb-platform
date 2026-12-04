@@ -12,12 +12,23 @@ use App\Http\Controllers\TrainerMaterialsController;
 use App\Http\Controllers\TrainingController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [HomeController::class, 'index'])->name('home');
+// Public pages exist in Arabic (no prefix) and English (/en/...). English copies are named "en.*"; links to the
+// plain names are prefixed automatically while the English locale is active (see LocaleLinks).
+foreach (['' => '', 'en' => 'en.'] as $prefix => $namePrefix) {
+    Route::prefix($prefix)->name($namePrefix)->group(function () {
+        Route::get('/', [HomeController::class, 'index'])->name('home');
+        Route::get('/for-trainers', [\App\Http\Controllers\SeoController::class, 'forTrainers'])->name('for-trainers');
+        Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
+        Route::get('/courses/{course}', [CourseController::class, 'show'])->name('courses.show');
+        Route::get('/cafe', [CafeController::class, 'index'])->name('cafe.index');
+        Route::get('/cafe/{post}', [CafeController::class, 'show'])->name('cafe.show');
+        Route::get('/people', [PeopleController::class, 'index'])->name('people.index');
+        Route::get('/u/{user}', [PeopleController::class, 'show'])->name('people.show');
+        Route::get('/trainings/{training}', [TrainingController::class, 'show'])->name('trainings.show');
+    });
+}
 Route::get('/robots.txt', [\App\Http\Controllers\SeoController::class, 'robots']);
 Route::get('/sitemap.xml', [\App\Http\Controllers\SeoController::class, 'sitemap']);
-Route::get('/for-trainers', [\App\Http\Controllers\SeoController::class, 'forTrainers'])->name('for-trainers');
-Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
-Route::get('/courses/{course}', [CourseController::class, 'show'])->name('courses.show');
 Route::get('/certificates/{code}', [FeedbackController::class, 'show'])->name('certificates.show');
 // Trigger from a free external cron (e.g. cron-job.org) every 10 minutes; needs CRON_TOKEN in the environment.
 Route::match(['GET', 'POST'], '/cron/reminders', function (\Illuminate\Http\Request $request) {
@@ -27,21 +38,16 @@ Route::match(['GET', 'POST'], '/cron/reminders', function (\Illuminate\Http\Requ
 
     return response()->json(['sent' => \App\Console\Commands\SendTrainingReminders::dispatchReminders()]);
 })->middleware('throttle:30,1');
-Route::get('/cafe', [CafeController::class, 'index'])->name('cafe.index');
-Route::get('/cafe/{post}', [CafeController::class, 'show'])->name('cafe.show');
-Route::get('/people', [PeopleController::class, 'index'])->name('people.index');
-Route::get('/u/{user}', [PeopleController::class, 'show'])->name('people.show');
 Route::get('/lang/{locale}', function (\Illuminate\Http\Request $request, string $locale) {
     abort_unless(array_key_exists($locale, config('app.locales')), 404);
     $request->session()->put('locale', $locale);
     $request->user()?->update(['locale' => $locale]);
 
-    return redirect()->back(fallback: route('home'));
+    return redirect()->to(\App\Support\LocaleLinks::translatePrevious($request, $locale));
 })->name('lang');
 Route::get('/media/{key}', [\App\Http\Controllers\MediaController::class, 'show'])->whereUuid('key')->name('media');
 Route::get('/messages/unsubscribe/{user}', [\App\Http\Controllers\MessageController::class, 'unsubscribe'])->name('messages.unsubscribe');
 Route::get('/offline', fn () => view('offline'))->name('offline');
-Route::get('/trainings/{training}', [TrainingController::class, 'show'])->name('trainings.show');
 Route::get('/trainings/{training}/calendar.ics', [TrainingController::class, 'calendar'])->name('trainings.calendar');
 
 Route::middleware('guest')->group(function () {

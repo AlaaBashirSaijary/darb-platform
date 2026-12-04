@@ -25,26 +25,38 @@ class SeoController extends Controller
 
     public function sitemap()
     {
-        $xml = Cache::remember('sitemap.xml.'.md5(url('/')), 3600, function () {
-            $urls = [
-                [url('/'), null, 'daily', '1.0'],
-                [route('courses.index'), null, 'daily', '0.8'],
-                [route('cafe.index'), null, 'daily', '0.7'],
-                [route('people.index'), null, 'weekly', '0.5'],
-                [route('for-trainers'), null, 'monthly', '0.8'],
-            ];
-            Training::where('starts_at', '>=', now()->subDays(30))->orderByDesc('starts_at')->limit(2000)->get(['id', 'updated_at'])
-                ->each(function ($t) use (&$urls) { $urls[] = [route('trainings.show', $t), $t->updated_at, 'daily', '0.9']; });
-            Course::where('is_published', true)->limit(2000)->get(['id', 'updated_at'])
-                ->each(function ($c) use (&$urls) { $urls[] = [route('courses.show', $c), $c->updated_at, 'weekly', '0.8']; });
-            Post::visible()->latest()->limit(2000)->get(['id', 'updated_at'])
-                ->each(function ($p) use (&$urls) { $urls[] = [route('cafe.show', $p), $p->updated_at, 'weekly', '0.4']; });
-            User::where('is_public', true)->limit(2000)->get(['id', 'updated_at'])
-                ->each(function ($u) use (&$urls) { $urls[] = [route('people.show', $u), $u->updated_at, 'weekly', '0.4']; });
+        $xml = Cache::remember('sitemap.xml.v2.'.md5(url('/')), 3600, function () {
+            $entries = [];
+            $before = app()->getLocale();
+            $add = function (string $name, $param, $mod, string $freq, string $prio) use (&$entries) {
+                $urls = [];
+                foreach (['ar', 'en'] as $code) {
+                    app()->setLocale($code);
+                    $urls[$code] = $param === null ? route($name) : route($name, $param);
+                }
+                $entries[] = [$urls, $mod, $freq, $prio];
+            };
+            $add('home', null, null, 'daily', '1.0');
+            $add('courses.index', null, null, 'daily', '0.8');
+            $add('cafe.index', null, null, 'daily', '0.7');
+            $add('people.index', null, null, 'weekly', '0.5');
+            $add('for-trainers', null, null, 'monthly', '0.8');
+            Training::where('starts_at', '>=', now()->subDays(30))->orderByDesc('starts_at')->limit(2000)->get()->each(fn ($t) => $add('trainings.show', $t, $t->updated_at, 'daily', '0.9'));
+            Course::where('is_published', true)->limit(2000)->get()->each(fn ($c) => $add('courses.show', $c, $c->updated_at, 'weekly', '0.8'));
+            Post::visible()->latest()->limit(2000)->get()->each(fn ($p) => $add('cafe.show', $p, $p->updated_at, 'weekly', '0.4'));
+            User::where('is_public', true)->limit(2000)->get()->each(fn ($u) => $add('people.show', $u, $u->updated_at, 'weekly', '0.4'));
 
-            $out = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
-            foreach ($urls as [$loc, $mod, $freq, $prio]) {
-                $out .= '  <url><loc>'.e($loc).'</loc>'.($mod ? '<lastmod>'.$mod->toAtomString().'</lastmod>' : '').'<changefreq>'.$freq.'</changefreq><priority>'.$prio.'</priority></url>'."\n";
+            app()->setLocale($before);
+
+            $out = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'."\n";
+            foreach ($entries as [$urls, $mod, $freq, $prio]) {
+                foreach ($urls as $code => $loc) {
+                    $out .= '  <url><loc>'.e($loc).'</loc>'.($mod ? '<lastmod>'.$mod->toAtomString().'</lastmod>' : '').'<changefreq>'.$freq.'</changefreq><priority>'.$prio.'</priority>';
+                    foreach ($urls as $c2 => $l2) {
+                        $out .= '<xhtml:link rel="alternate" hreflang="'.$c2.'" href="'.e($l2).'"/>';
+                    }
+                    $out .= '<xhtml:link rel="alternate" hreflang="x-default" href="'.e($urls['ar']).'"/></url>'."\n";
+                }
             }
 
             return $out.'</urlset>'."\n";

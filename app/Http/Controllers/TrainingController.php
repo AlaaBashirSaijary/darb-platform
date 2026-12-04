@@ -11,6 +11,9 @@ class TrainingController extends Controller
 {
     public function show(Request $request, Training $training)
     {
+        if ($redirect = $training->canonicalRedirect($request, 'trainings.show', 'training')) {
+            return $redirect;
+        }
         $training->load(['trainer', 'resources', 'reviews.user']);
         $user = $request->user();
 

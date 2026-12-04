@@ -94,6 +94,9 @@ return [
 
     'locale' => env('APP_LOCALE', 'ar'),
 
+    // Never mutated at runtime (app()->setLocale() overwrites 'locale'), so it is safe to fall back to.
+    'default_locale' => env('APP_LOCALE', 'ar'),
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),

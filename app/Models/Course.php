@@ -10,7 +10,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Course extends Model
 {
-    use HasFactory;
+    use HasFactory, \App\Models\Concerns\HasSlugRoute;
+
+    protected function slugSource(): string
+    {
+        return (string) $this->title;
+    }
 
     protected $fillable = ['title', 'description', 'category', 'is_published', 'cover_key'];
 

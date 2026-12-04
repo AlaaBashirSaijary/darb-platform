@@ -39,10 +39,10 @@ class ModerationTest extends TestCase
     public function test_admin_sees_hidden_post_and_can_dismiss(): void
     {
         $post = $this->reportedPost();
-        $this->get('/cafe/'.$post->id)->assertNotFound();
+        $this->get(route('cafe.show', $post))->assertNotFound();
         $admin = $this->admin();
         $this->actingAs($admin)->get('/admin/moderation')->assertSee('Bad post');
-        $this->actingAs($admin)->get('/cafe/'.$post->id)->assertOk();
+        $this->actingAs($admin)->get(route('cafe.show', $post))->assertOk();
         $this->actingAs($admin)->post('/admin/moderation/posts/'.$post->id.'/dismiss')->assertRedirect();
         $this->assertSame(0, $post->fresh()->reports_count);
         $this->assertDatabaseCount('post_reports', 0);

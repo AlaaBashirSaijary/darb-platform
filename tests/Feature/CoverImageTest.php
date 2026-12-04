@@ -41,7 +41,7 @@ class CoverImageTest extends TestCase
         $this->assertNotNull($training->cover_key);
         $res = $this->get('/media/'.$training->cover_key)->assertOk();
         $this->assertSame('image/png', $res->headers->get('Content-Type'));
-        $this->get('/trainings/'.$training->id)->assertSee($training->cover_key);
+        $this->get(route('trainings.show', $training))->assertSee($training->cover_key);
     }
 
     public function test_non_image_and_oversized_are_rejected(): void

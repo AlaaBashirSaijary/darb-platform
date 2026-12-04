@@ -9,6 +9,12 @@
     @php($seoImage = trim($__env->yieldContent('og_image')) ?: asset('icons/og-default.jpg'))
     <meta name="description" content="{{ $seoDesc }}">
     <link rel="canonical" href="{{ url()->current() }}">
+    @php($alts = \App\Support\LocaleLinks::alternates())
+    @if($alts)
+    <link rel="alternate" hreflang="ar" href="{{ $alts['ar'] }}">
+    <link rel="alternate" hreflang="en" href="{{ $alts['en'] }}">
+    <link rel="alternate" hreflang="x-default" href="{{ $alts['ar'] }}">
+    @endif
     <meta property="og:site_name" content="{{ __('درب') }}">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:title" content="{{ $seoTitle }}">
@@ -73,7 +79,7 @@
                 <summary class="icon-btn" aria-label="{{ __('اللغة') }}" title="{{ __('اللغة') }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></summary>
                 <div class="menu-pop">
                     @foreach(config('app.locales') as $code => $meta)
-                        <a href="{{ route('lang', $code) }}" rel="nofollow" hreflang="{{ $code }}" lang="{{ $code }}" @if($code === app()->getLocale()) aria-current="true" @endif>{{ $meta['name'] }}@if($code === app()->getLocale())<span aria-hidden="true">✓</span>@endif</a>
+                        <a href="{{ $alts[$code] ?? route('lang', $code) }}" @unless($alts) rel="nofollow" @endunless hreflang="{{ $code }}" lang="{{ $code }}" @if($code === app()->getLocale()) aria-current="true" @endif>{{ $meta['name'] }}@if($code === app()->getLocale())<span aria-hidden="true">✓</span>@endif</a>
                     @endforeach
                 </div>
             </details>
@@ -114,7 +120,7 @@
                 <a href="{{ route('for-trainers') }}">{{ __('لماذا تدرّب على درب؟') }}</a>
                 <a href="{{ auth()->check() && auth()->user()->isTrainer() ? route('trainer.index') : route('register') }}">{{ __('أنشئ تدريبك') }}</a>
                 @foreach(config('app.locales') as $code => $meta)
-                    @if($code !== app()->getLocale())<a href="{{ route('lang', $code) }}" hreflang="{{ $code }}" lang="{{ $code }}">{{ $meta['name'] }}</a>@endif
+                    @if($code !== app()->getLocale())<a href="{{ $alts[$code] ?? route('lang', $code) }}" @unless($alts) rel="nofollow" @endunless hreflang="{{ $code }}" lang="{{ $code }}">{{ $meta['name'] }}</a>@endif
                 @endforeach
             </div>
         </div>

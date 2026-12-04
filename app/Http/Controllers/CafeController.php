@@ -23,8 +23,11 @@ class CafeController extends Controller
         return view('cafe.index', ['posts' => $posts, 'kind' => $kind, 'category' => $category]);
     }
 
-    public function show(Post $post)
+    public function show(Request $request, Post $post)
     {
+        if ($redirect = $post->canonicalRedirect($request, 'cafe.show', 'post')) {
+            return $redirect;
+        }
         abort_unless($post->reports_count < Post::HIDE_AT_REPORTS || auth()->user()?->isAdmin(), 404);
         $post->load('user', 'replies.user');
 

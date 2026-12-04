@@ -18,10 +18,11 @@ class LocalizationTest extends TestCase
 
     public function test_switching_to_english_flips_language_direction_and_text(): void
     {
-        $this->get('/lang/en')->assertRedirect();
-        $this->get('/')->assertSee('lang="en" dir="ltr"', false)->assertSee('Pick your field')->assertDontSee('اختر مجالك');
+        $this->get('/lang/en')->assertRedirect(url('/en'));
+        $this->get('/en')->assertSee('lang="en" dir="ltr"', false)->assertSee('Pick your field')->assertDontSee('اختر مجالك');
         $this->get('/lang/ar');
         $this->get('/')->assertSee('dir="rtl"', false);
+        $this->get('/en')->assertSee('dir="ltr"', false); // URL decides on public pages, not the session
     }
 
     public function test_unknown_language_is_rejected(): void
@@ -31,8 +32,9 @@ class LocalizationTest extends TestCase
 
     public function test_browser_language_is_used_when_nothing_is_chosen(): void
     {
-        $this->withHeader('Accept-Language', 'en-US,en;q=0.9')->get('/')->assertSee('lang="en"', false);
-        $this->withHeader('Accept-Language', 'fr-FR')->get('/')->assertSee('lang="ar"', false);
+        $this->withHeader('Accept-Language', 'en-US,en;q=0.9')->get('/login')->assertSee('lang="en"', false);
+        $this->withHeader('Accept-Language', 'fr-FR')->get('/login')->assertSee('lang="ar"', false);
+        $this->withHeader('Accept-Language', 'en-US')->get('/')->assertSee('lang="ar"', false); // public pages ignore the browser header
     }
 
     public function test_member_language_is_saved_and_applied(): void
@@ -42,14 +44,14 @@ class LocalizationTest extends TestCase
         $this->assertSame('en', $u->fresh()->locale);
 
         $this->flushSession();
-        $this->actingAs($u->fresh())->get('/')->assertSee('lang="en"', false);
+        $this->actingAs($u->fresh())->get('/profile')->assertSee('lang="en"', false);
     }
 
     public function test_constant_labels_and_flash_messages_are_translated(): void
     {
         $t = Training::factory()->create(['category' => 'tech']);
         $this->get('/lang/en');
-        $this->get(route('trainings.show', $t))->assertSee('Technology')->assertSee('Add to calendar');
+        $this->get(route('en.trainings.show', $t))->assertSee('Technology')->assertSee('Add to calendar');
         $this->actingAs(User::factory()->create())->post(route('trainings.register', $t))->assertSessionHas('status', 'Your seat is booked. The join link is now visible to you.');
     }
 

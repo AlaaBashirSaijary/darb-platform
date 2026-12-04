@@ -24,6 +24,9 @@ class CourseController extends Controller
 
     public function show(Request $request, Course $course)
     {
+        if ($redirect = $course->canonicalRedirect($request, 'courses.show', 'course')) {
+            return $redirect;
+        }
         $user = $request->user();
         abort_unless($course->is_published || $course->isOwnedBy($user), 404);
         $course->load('trainer', 'lessons');

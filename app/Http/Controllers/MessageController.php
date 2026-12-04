@@ -102,7 +102,7 @@ class MessageController extends Controller
         // After the response, and never let a mail outage break sending a message.
         defer(function () use ($to, $from) {
             try {
-                \Illuminate\Support\Facades\Mail::to($to->email)->locale($to->locale ?: config('app.locale'))->send(new \App\Mail\NewMessageNotice($to, $from));
+                \Illuminate\Support\Facades\Mail::to($to->email)->locale($to->locale ?: config('app.default_locale'))->send(new \App\Mail\NewMessageNotice($to, $from));
             } catch (\Throwable $e) {
                 report($e);
             }

@@ -37,7 +37,7 @@ class SeoTest extends TestCase
     public function test_training_page_has_meta_and_event_schema_without_meeting_url(): void
     {
         $training = $this->training();
-        $html = $this->get('/trainings/'.$training->id)->assertOk()->getContent();
+        $html = $this->get(route('trainings.show', $training))->assertOk()->getContent();
         $this->assertStringContainsString('<link rel="canonical" href="'.route('trainings.show', $training).'">', $html);
         $this->assertStringContainsString('property="og:title"', $html);
         $this->assertStringContainsString('"@type":"Event"', $html);
@@ -51,5 +51,57 @@ class SeoTest extends TestCase
         $this->actingAs(User::factory()->create())->get('/messages')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
         $this->get('/')->assertHeaderMissing('X-Robots-Tag');
         $this->get('/for-trainers')->assertOk()->assertSee('FAQPage', false)->assertHeaderMissing('X-Robots-Tag');
+    }
+
+    public function test_readable_slug_urls_and_canonical_redirects(): void
+    {
+        $training = $this->training(); // title "Laravel Live"
+        $url = route('trainings.show', $training);
+        $this->assertStringEndsWith("/trainings/{$training->id}-laravel-live", $url);
+        $this->get($url)->assertOk();
+        $this->get("/trainings/{$training->id}")->assertRedirect($url)->assertStatus(301);
+        $this->get("/trainings/{$training->id}-old-title")->assertRedirect($url);
+        $this->get('/trainings/abc')->assertNotFound();
+
+        $training->update(['title' => 'دورة لارافيل المتقدمة']);
+        $arabic = route('trainings.show', $training->fresh());
+        $this->assertStringContainsString($training->id.'-', $arabic);
+        $this->get($arabic)->assertOk();
+        $this->get($url)->assertStatus(301); // old slug redirects to the new canonical
+    }
+
+    public function test_english_pages_live_under_en_with_hreflang_and_prefixed_links(): void
+    {
+        $training = $this->training();
+        $en = $this->get('/en')->assertOk()->assertSee('lang="en" dir="ltr"', false)->getContent();
+        $this->assertStringContainsString('<link rel="canonical" href="'.url('/en').'">', $en);
+        $this->assertStringContainsString('hreflang="ar" href="'.url('/').'"', $en);
+        $this->assertStringContainsString('hreflang="en" href="'.url('/en').'"', $en);
+        $this->assertStringContainsString('hreflang="x-default" href="'.url('/').'"', $en);
+        $this->assertStringContainsString(url('/en/trainings/'.$training->id.'-laravel-live'), $en); // links keep /en
+
+        $page = $this->get('/en/trainings/'.$training->id)->assertStatus(301)->headers->get('Location');
+        $this->assertSame(url('/en/trainings/'.$training->id.'-laravel-live'), $page);
+        $this->get($page)->assertOk()->assertSee('"@type":"Event"', false);
+
+        $ar = $this->get('/')->getContent();
+        $this->assertStringNotContainsString('href="'.url('/en/courses').'"', $ar);
+    }
+
+    public function test_sitemap_lists_both_languages_with_alternates(): void
+    {
+        $training = $this->training();
+        $xml = $this->get('/sitemap.xml')->getContent();
+        $this->assertStringContainsString('<loc>'.url('/en').'</loc>', $xml);
+        $this->assertStringContainsString('<loc>'.url('/en/trainings/'.$training->id.'-laravel-live').'</loc>', $xml);
+        $this->assertStringContainsString('hreflang="x-default"', $xml);
+    }
+
+    public function test_language_switch_returns_to_same_page_in_other_language(): void
+    {
+        $training = $this->training();
+        $ar = route('trainings.show', $training);
+        $this->from($ar)->get('/lang/en')->assertRedirect(url('/en/trainings/'.$training->id.'-laravel-live'));
+        $this->from(url('/en/courses'))->get('/lang/ar')->assertRedirect(url('/courses'));
     }
 }

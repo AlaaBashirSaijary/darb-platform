@@ -11,7 +11,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Training extends Model
 {
-    use HasFactory;
+    use HasFactory, \App\Models\Concerns\HasSlugRoute;
+
+    protected function slugSource(): string
+    {
+        return (string) $this->title;
+    }
 
     public const PLATFORMS = [
         'darb' => 'بث درب المباشر',
