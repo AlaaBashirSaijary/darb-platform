@@ -193,3 +193,12 @@ details > summary::-webkit-details-marker { display: none; }
   .cta { padding: 32px 22px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* Certificate */
+.cert { background: #fff; border: 2px solid var(--sign); border-radius: 6px; padding: 10px; }
+.cert-inner { border: 1px dashed var(--amber); padding: 42px 24px; text-align: center; }
+@media print {
+  .site-header, .site-footer, .no-print, .alert { display: none !important; }
+  body { background: #fff; }
+  .section { padding: 0; }
+}

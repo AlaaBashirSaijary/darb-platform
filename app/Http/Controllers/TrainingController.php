@@ -11,12 +11,13 @@ class TrainingController extends Controller
 {
     public function show(Request $request, Training $training)
     {
-        $training->load(['trainer', 'resources']);
+        $training->load(['trainer', 'resources', 'reviews.user']);
         $user = $request->user();
 
         return view('trainings.show', [
             'training' => $training,
             'canSeeLink' => $training->canSeeMeetingUrl($user),
+            'myReview' => $user ? $training->reviews->firstWhere('user_id', $user->id) : null,
             'seatsLeft' => $training->seatsLeft(),
             'registered' => $user ? $training->attendees()->whereKey($user->id)->exists() : false,
         ]);

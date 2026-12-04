@@ -37,6 +37,7 @@
                 @elseif($canView)
                     @php($total = $course->lessons->count())
                     <p style="font-weight:800;margin-bottom:10px">تقدّمك: {{ count($done) }} من {{ $total }}</p>
+                    @if($total > 0 && count($done) >= $total)<a class="btn btn-sun btn-block" style="margin-bottom:10px" href="{{ route('courses.certificate', $course) }}">احصل على شهادتك</a>@endif
                     <form method="POST" action="{{ route('courses.leave', $course) }}">@csrf @method('DELETE')<button class="btn btn-danger btn-block" type="submit">إلغاء التسجيل</button></form>
                 @else
                     <form method="POST" action="{{ route('courses.enroll', $course) }}">@csrf<button class="btn btn-primary btn-block" type="submit">سجّل مجاناً</button></form>

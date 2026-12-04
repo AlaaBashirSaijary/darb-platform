@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\TrainerController;
 use App\Http\Controllers\TrainerCourseController;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
 Route::get('/courses/{course}', [CourseController::class, 'show'])->name('courses.show');
+Route::get('/certificates/{code}', [FeedbackController::class, 'show'])->name('certificates.show');
 Route::get('/offline', fn () => view('offline'))->name('offline');
 Route::get('/trainings/{training}', [TrainingController::class, 'show'])->name('trainings.show');
 Route::get('/trainings/{training}/calendar.ics', [TrainingController::class, 'calendar'])->name('trainings.calendar');
@@ -33,6 +35,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/courses/{course}/enroll', [CourseController::class, 'leave'])->name('courses.leave');
     Route::get('/courses/{course}/lessons/{lesson}', [CourseController::class, 'lesson'])->name('courses.lesson');
     Route::post('/courses/{course}/lessons/{lesson}/complete', [CourseController::class, 'toggleComplete'])->name('courses.complete');
+
+    Route::post('/trainings/{training}/reviews', [FeedbackController::class, 'review'])->name('trainings.review');
+    Route::get('/trainings/{training}/certificate', [FeedbackController::class, 'trainingCertificate'])->name('trainings.certificate');
+    Route::get('/courses/{course}/certificate', [FeedbackController::class, 'courseCertificate'])->name('courses.certificate');
 
     Route::middleware('trainer')->prefix('trainer')->group(function () {
         Route::get('/', [TrainerController::class, 'index'])->name('trainer.index');

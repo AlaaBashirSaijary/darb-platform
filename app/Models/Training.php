@@ -49,6 +49,21 @@ class Training extends Model
         return $this->hasMany(TrainingResource::class)->orderByRaw("case type when 'recording' then 0 when 'slides' then 1 when 'file' then 2 else 3 end")->orderBy('id');
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function endsAt(): \Illuminate\Support\Carbon
+    {
+        return $this->starts_at->copy()->addMinutes($this->duration_minutes);
+    }
+
+    public function hasEnded(): bool
+    {
+        return $this->endsAt()->isPast();
+    }
+
     public function scopeUpcoming(Builder $query): Builder
     {
         return $query->where('starts_at', '>=', now()->subMinutes(30))->orderBy('starts_at');

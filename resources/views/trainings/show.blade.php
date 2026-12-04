@@ -54,6 +54,30 @@
                     <p class="muted">يتوفر لهذا التدريب تسجيل وملفات وملخص للمسجّلين فقط. سجّل لتصل إليها في أي وقت.</p>
                 </div>
             @endif
+            <div class="card" id="reviews">
+                <h2 style="font-size:24px;margin-bottom:6px">التقييمات</h2>
+                @if($training->reviews->isNotEmpty())
+                    <p style="font-weight:700;margin-bottom:12px">{{ number_format($training->reviews->avg('rating'), 1) }} من 5 · {{ $training->reviews->count() }} تقييم</p>
+                    <div class="stack">
+                        @foreach($training->reviews->sortByDesc('id')->take(10) as $rv)
+                            <div class="card" style="padding:14px;background:var(--tint)"><strong>{{ $rv->user->name }}</strong> <span style="color:#b97a00">{{ str_repeat('★', $rv->rating) }}{{ str_repeat('☆', 5 - $rv->rating) }}</span>@if($rv->comment)<p style="margin-top:4px">{{ $rv->comment }}</p>@endif</div>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="muted">لا توجد تقييمات بعد.</p>
+                @endif
+                @if($registered && $past && ! $training->isOwnedBy(auth()->user()))
+                    <form class="form" method="POST" action="{{ route('trainings.review', $training) }}" style="margin-top:18px">
+                        @csrf
+                        <div class="field"><span class="label">تقييمك</span>
+                            <div class="radio-pills">@foreach([5,4,3,2,1] as $n)<label><input type="radio" name="rating" value="{{ $n }}" @checked(($myReview->rating ?? null) === $n) required><span>{{ $n }} ★</span></label>@endforeach</div>
+                            @error('rating')<span class="error">{{ $message }}</span>@enderror</div>
+                        <div class="field"><label for="comment">تعليق (اختياري)</label><textarea class="input" id="comment" name="comment" rows="3" maxlength="500">{{ old('comment', $myReview->comment ?? '') }}</textarea></div>
+                        <button class="btn btn-primary" type="submit" style="align-self:flex-start">{{ $myReview ? 'تحديث التقييم' : 'إرسال التقييم' }}</button>
+                    </form>
+                    <a class="btn btn-light" style="margin-top:12px" href="{{ route('trainings.certificate', $training) }}">احصل على شهادة المشاركة</a>
+                @endif
+            </div>
             <div class="card">
                 <div class="muted" style="font-size:14px">المدرّب</div>
                 <div style="font-size:22px;font-weight:800">{{ $training->trainer->name }}</div>
