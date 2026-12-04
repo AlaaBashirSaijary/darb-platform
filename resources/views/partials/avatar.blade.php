@@ -1,0 +1,1 @@
+<span class="avatar {{ $size ?? '' }}" style="--h:{{ crc32($name) % 360 }}" aria-hidden="true">{{ mb_substr($name, 0, 1) }}</span>

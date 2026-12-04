@@ -13,11 +13,13 @@
     @else
         <div class="grid sm">
             @foreach($people as $p)
-                <a class="card" href="{{ route('people.show', $p) }}">
-                    <span class="badge {{ $p->role === 'trainer' ? 'meet' : 'recording' }}">{{ $p->role === 'trainer' ? __('مدرّب') : __('متدرّب') }}</span>
-                    <h3 style="margin-top:10px">{{ $p->name }}</h3>
-                    @if($p->headline)<p class="muted">{{ $p->headline }}</p>@endif
-                    @if($p->city)<p class="muted" style="font-size:14px">{{ $p->city }}</p>@endif
+                <a class="card person" href="{{ route('people.show', $p) }}">
+                    @include('partials.avatar', ['name' => $p->name, 'size' => 'lg'])
+                    <div>
+                        <h3>{{ $p->name }}</h3>
+                        <p class="muted" style="font-size:14px">{{ $p->role === 'trainer' ? __('مدرّب') : __('متدرّب') }}@if($p->city) · {{ $p->city }}@endif</p>
+                        @if($p->headline)<p class="muted">{{ $p->headline }}</p>@endif
+                    </div>
                 </a>
             @endforeach
         </div>

@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Course;
+use App\Models\Post;
 use App\Models\Training;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -23,7 +26,17 @@ class HomeController extends Controller
             ->limit(24)
             ->get();
 
+        $counts = Training::query()->upcoming()->selectRaw('category, count(*) as c')->groupBy('category')->pluck('c', 'category');
+
         return view('home', [
+            'stats' => [
+                'trainings' => $counts->sum(),
+                'members' => User::count(),
+                'courses' => Course::where('is_published', true)->count(),
+                'posts' => Post::visible()->count(),
+            ],
+            'counts' => $counts,
+            'latestPosts' => Post::visible()->with('user')->latest()->limit(3)->get(),
             'trainings' => $trainings,
             'category' => $category,
             'platform' => $platform,

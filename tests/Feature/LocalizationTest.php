@@ -13,13 +13,13 @@ class LocalizationTest extends TestCase
 
     public function test_default_is_arabic_rtl(): void
     {
-        $this->get('/')->assertOk()->assertSee('lang="ar" dir="rtl"', false)->assertSee('استعرض التدريبات');
+        $this->get('/')->assertOk()->assertSee('lang="ar" dir="rtl"', false)->assertSee('اختر مجالك');
     }
 
     public function test_switching_to_english_flips_language_direction_and_text(): void
     {
         $this->get('/lang/en')->assertRedirect();
-        $this->get('/')->assertSee('lang="en" dir="ltr"', false)->assertSee('Browse trainings')->assertDontSee('استعرض التدريبات');
+        $this->get('/')->assertSee('lang="en" dir="ltr"', false)->assertSee('Pick your field')->assertDontSee('اختر مجالك');
         $this->get('/lang/ar');
         $this->get('/')->assertSee('dir="rtl"', false);
     }

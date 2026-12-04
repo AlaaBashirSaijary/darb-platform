@@ -4,17 +4,20 @@
 <section class="page-head"><div class="container"><h1>{{ __('المقهى') }}</h1><p>{{ __('مكان تلتقي فيه الخبرات: اسأل، شارك تجربتك، أو ادعُ أحدهم إلى لقاء قهوة أونلاين.') }}</p></div></section>
 <div class="container pull-up"><div class="layout-2">
     <div class="main">
-        <nav class="tabs" aria-label="{{ __('تصفية') }}" style="margin-top:56px">
+        <nav class="tabs" aria-label="{{ __('تصفية') }}" >
             <a class="tab" href="{{ route('cafe.index') }}" @if(! $kind) aria-current="true" @endif>{{ __('الكل') }}</a>
             @foreach(\App\Models\Post::KINDS as $k => $l)<a class="tab" href="{{ route('cafe.index', ['kind' => $k]) }}" @if($kind === $k) aria-current="true" @endif>{{ __($l) }}</a>@endforeach
         </nav>
         @forelse($posts as $p)
-            <article class="card t-card" style="border-inline-start-color:var(--amber)">
-                <div class="t-top"><span class="badge recording">{{ $p->kind_label }}</span><span>{{ $p->category_label }}</span></div>
-                <h3><a href="{{ route('cafe.show', $p) }}">{{ $p->title }}</a></h3>
-                <p class="muted">{{ \Illuminate\Support\Str::limit($p->body, 160) }}</p>
-                <div class="meta"><span>{{ $p->user->name }}</span><span>{{ $p->replies_count }} {{ __('رد') }}</span><span>{{ $p->created_at->diffForHumans() }}</span></div>
-            </article>
+            <a class="card post-row" href="{{ route('cafe.show', $p) }}">
+                @include('partials.avatar', ['name' => $p->user->name, 'size' => 'lg'])
+                <div style="min-width:0">
+                    <div class="t-top" style="justify-content:flex-start;gap:10px"><span class="badge recording">{{ $p->kind_label }}</span><span>{{ $p->category_label }}</span></div>
+                    <h3 style="font-size:19px;margin:6px 0 4px">{{ $p->title }}</h3>
+                    <p class="muted">{{ \Illuminate\Support\Str::limit($p->body, 160) }}</p>
+                    <div class="meta" style="margin-top:8px"><span>{{ $p->user->name }}</span><span>{{ $p->replies_count }} {{ __('رد') }}</span><span>{{ $p->created_at->diffForHumans() }}</span></div>
+                </div>
+            </a>
         @empty
             <div class="card empty">{{ __('المقهى هادئ الآن. كن أول من يبدأ الحديث.') }}</div>
         @endforelse

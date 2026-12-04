@@ -12,12 +12,7 @@
     @else
         <div class="grid">
             @foreach($courses as $c)
-                <article class="card t-card">
-                    <div class="t-top"><span class="badge meet">{{ $c->category_label }}</span><span>{{ $c->lessons_count }} {{ __('درس') }}</span></div>
-                    <h3><a href="{{ route('courses.show', $c) }}">{{ $c->title }}</a></h3>
-                    <p class="muted">{{ __('مع') }} {{ $c->trainer->name }} · {{ $c->students_count }} {{ __('مسجّل') }}</p>
-                    <a href="{{ route('courses.show', $c) }}" class="btn btn-dark btn-block" style="margin-top:6px">{{ __('عرض الدورة') }}</a>
-                </article>
+                @include('partials.course-card', ['c' => $c])
             @endforeach
         </div>
     @endif

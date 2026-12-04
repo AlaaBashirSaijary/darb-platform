@@ -40,3 +40,11 @@ document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
     try { localStorage.setItem('darb-theme', next); } catch (e) {}
   });
 });
+
+// Dropdown menus (language): close on outside click or Escape.
+document.addEventListener('click', (e) => {
+  document.querySelectorAll('details[data-menu][open]').forEach((d) => { if (!d.contains(e.target)) d.removeAttribute('open'); });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') document.querySelectorAll('details[data-menu][open]').forEach((d) => d.removeAttribute('open'));
+});
