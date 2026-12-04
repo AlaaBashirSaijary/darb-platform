@@ -54,6 +54,7 @@
             <a href="{{ route('courses.index') }}">{{ __('الدورات') }}</a>
             <a href="{{ route('cafe.index') }}">{{ __('المقهى') }}</a>
             <a href="{{ route('people.index') }}">{{ __('الأعضاء') }}</a>
+            <a href="{{ route('blog.index') }}">{{ __('المدوّنة') }}</a>
             <span class="spacer"></span>
             @auth
                 @if(auth()->user()->isAdmin())
@@ -116,6 +117,7 @@
                 <a href="{{ route('people.index') }}">{{ __('الأعضاء') }}</a>
                 <a href="{{ route('guide') }}">{{ __('دليل المتدرّب') }}</a>
                 <a href="{{ route('faq') }}">{{ __('الأسئلة الشائعة') }}</a>
+                <a href="{{ route('blog.index') }}">{{ __('المدوّنة') }}</a>
             </div>
             <div>
                 <h4>{{ __('للمدرّبين') }}</h4>

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', __('الإشراف'))
 @section('content')
-<section class="page-head"><div class="container"><h1>{{ __('الإشراف على المقهى') }}</h1><p>{{ __('راجع المشاركات المُبلَّغ عنها: أعدها أو احذفها.') }}</p></div></section>
+<section class="page-head"><div class="container"><h1>{{ __('الإشراف على المقهى') }}</h1><p>{{ __('راجع المشاركات المُبلَّغ عنها: أعدها أو احذفها.') }} <a href="{{ route('admin.blog.index') }}" style="color:#fff;text-decoration:underline">{{ __('إدارة المدوّنة') }}</a></p></div></section>
 <div class="container pull-up">
     <div class="dash-stats" style="grid-template-columns:repeat(2,1fr)">
         <div class="card"><b>{{ $posts->count() }}</b><span>{{ __('مشاركات مُبلَّغ عنها') }}</span></div>

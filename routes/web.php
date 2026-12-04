@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Route;
 foreach (['' => '', 'en' => 'en.'] as $prefix => $namePrefix) {
     Route::prefix($prefix)->name($namePrefix)->group(function () {
         Route::get('/', [HomeController::class, 'index'])->name('home');
+        Route::get('/blog', [\App\Http\Controllers\BlogController::class, 'index'])->name('blog.index');
+        Route::get('/blog/{article}', [\App\Http\Controllers\BlogController::class, 'show'])->name('blog.show');
         Route::get('/guide', [\App\Http\Controllers\SeoController::class, 'guide'])->name('guide');
         Route::get('/faq', [\App\Http\Controllers\SeoController::class, 'faq'])->name('faq');
         Route::get('/for-trainers', [\App\Http\Controllers\SeoController::class, 'forTrainers'])->name('for-trainers');
@@ -104,6 +106,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/end', [\App\Http\Controllers\LiveController::class, 'end'])->name('live.end');
     });
     Route::middleware('admin')->prefix('admin')->group(function () {
+        Route::get('/blog', [\App\Http\Controllers\AdminBlogController::class, 'index'])->name('admin.blog.index');
+        Route::get('/blog/create', [\App\Http\Controllers\AdminBlogController::class, 'create'])->name('admin.blog.create');
+        Route::post('/blog', [\App\Http\Controllers\AdminBlogController::class, 'store'])->name('admin.blog.store');
+        Route::get('/blog/{article}/edit', [\App\Http\Controllers\AdminBlogController::class, 'edit'])->name('admin.blog.edit');
+        Route::put('/blog/{article}', [\App\Http\Controllers\AdminBlogController::class, 'update'])->name('admin.blog.update');
+        Route::delete('/blog/{article}', [\App\Http\Controllers\AdminBlogController::class, 'destroy'])->name('admin.blog.destroy');
         Route::get('/moderation', [\App\Http\Controllers\AdminModerationController::class, 'index'])->name('admin.moderation');
         Route::post('/moderation/posts/{post}/dismiss', [\App\Http\Controllers\AdminModerationController::class, 'dismiss'])->name('admin.posts.dismiss');
         Route::delete('/moderation/posts/{post}', [\App\Http\Controllers\AdminModerationController::class, 'destroy'])->name('admin.posts.destroy');

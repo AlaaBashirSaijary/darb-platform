@@ -434,3 +434,14 @@ details > summary::-webkit-details-marker { display: none; }
 .toc { position: sticky; top: 90px; }
 .toc ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; font-size: 14px; }
 .toc a { color: var(--blue); }
+
+/* Blog */
+.md { line-height: 2; font-size: 17px; }
+.md h2 { font-size: 26px; margin: 28px 0 10px; }
+.md h3 { font-size: 21px; margin: 22px 0 8px; }
+.md p, .md ul, .md ol, .md blockquote { margin: 0 0 14px; }
+.md ul, .md ol { padding-inline-start: 24px; }
+.md a { color: var(--blue); text-decoration: underline; }
+.md blockquote { border-inline-start: 4px solid var(--blue); padding: 4px 16px; color: var(--muted); }
+.md img { max-width: 100%; border-radius: 12px; }
+.md code { background: var(--tint); padding: 1px 6px; border-radius: 6px; }
