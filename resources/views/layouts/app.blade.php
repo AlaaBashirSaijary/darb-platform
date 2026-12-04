@@ -30,9 +30,11 @@
         </button>
         <nav class="nav-links" id="nav-links" aria-label="التنقل الرئيسي">
             <a href="{{ route('home') }}#trainings">التدريبات</a>
+            <a href="{{ route('courses.index') }}">الدورات</a>
             @auth
                 @if(auth()->user()->isTrainer())
                     <a href="{{ route('trainer.index') }}">لوحة المدرّب</a>
+                    <a href="{{ route('trainer.courses') }}">دوراتي</a>
                 @endif
                 <a href="{{ route('mine') }}">حجوزاتي</a>
                 <form method="POST" action="{{ route('logout') }}">@csrf<button class="link" type="submit">خروج</button></form>

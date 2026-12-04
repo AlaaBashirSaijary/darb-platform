@@ -63,4 +63,19 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Training::class, 'registrations')->withTimestamps();
     }
+
+    public function courses(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Course::class, 'trainer_id');
+    }
+
+    public function enrolledCourses(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Course::class, 'course_enrollments')->withTimestamps();
+    }
+
+    public function completedLessons(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Lesson::class, 'lesson_completions')->withTimestamps();
+    }
 }

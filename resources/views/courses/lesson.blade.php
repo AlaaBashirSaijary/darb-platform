@@ -1,0 +1,20 @@
+@extends('layouts.app')
+@section('title', $lesson->title)
+@section('content')
+<section class="page-head"><div class="container"><a href="{{ route('courses.show', $course) }}" style="color:#d9d3ff;font-weight:700">← {{ $course->title }}</a><h1>{{ $lesson->title }}</h1></div></section>
+<div class="container pull-up"><div class="card">
+    @if($lesson->embed_url)
+        <div style="position:relative;padding-top:56.25%;margin-bottom:20px;border-radius:14px;overflow:hidden;background:#000">
+            <iframe src="{{ $lesson->embed_url }}" title="{{ $lesson->title }}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>
+        </div>
+    @endif
+    @if($lesson->body)<div style="line-height:1.9">{!! nl2br(e($lesson->body)) !!}</div>@endif
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:24px;align-items:center">
+        @if($prev)<a class="btn btn-light" href="{{ route('courses.lesson', [$course, $prev]) }}">→ السابق</a>@endif
+        @if($course->isEnrolled(auth()->user()))
+            <form method="POST" action="{{ route('courses.complete', [$course, $lesson]) }}">@csrf<button class="btn {{ $completed ? 'btn-light' : 'btn-primary' }}" type="submit">{{ $completed ? '✓ مكتمل (إلغاء)' : 'أكملتُ الدرس' }}</button></form>
+        @endif
+        @if($next)<a class="btn btn-primary" href="{{ route('courses.lesson', [$course, $next]) }}">التالي ←</a>@endif
+    </div>
+</div></div>
+@endsection

@@ -1,13 +1,17 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CourseController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\TrainerController;
+use App\Http\Controllers\TrainerCourseController;
 use App\Http\Controllers\TrainerMaterialsController;
 use App\Http\Controllers\TrainingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
+Route::get('/courses/{course}', [CourseController::class, 'show'])->name('courses.show');
 Route::get('/offline', fn () => view('offline'))->name('offline');
 Route::get('/trainings/{training}', [TrainingController::class, 'show'])->name('trainings.show');
 Route::get('/trainings/{training}/calendar.ics', [TrainingController::class, 'calendar'])->name('trainings.calendar');
@@ -25,8 +29,21 @@ Route::middleware('auth')->group(function () {
     Route::post('/trainings/{training}/register', [TrainingController::class, 'register'])->name('trainings.register');
     Route::delete('/trainings/{training}/register', [TrainingController::class, 'cancel'])->name('trainings.cancel');
 
+    Route::post('/courses/{course}/enroll', [CourseController::class, 'enroll'])->name('courses.enroll');
+    Route::delete('/courses/{course}/enroll', [CourseController::class, 'leave'])->name('courses.leave');
+    Route::get('/courses/{course}/lessons/{lesson}', [CourseController::class, 'lesson'])->name('courses.lesson');
+    Route::post('/courses/{course}/lessons/{lesson}/complete', [CourseController::class, 'toggleComplete'])->name('courses.complete');
+
     Route::middleware('trainer')->prefix('trainer')->group(function () {
         Route::get('/', [TrainerController::class, 'index'])->name('trainer.index');
+        Route::get('/courses', [TrainerCourseController::class, 'index'])->name('trainer.courses');
+        Route::post('/courses', [TrainerCourseController::class, 'store'])->name('trainer.courses.store');
+        Route::get('/courses/{course}/edit', [TrainerCourseController::class, 'edit'])->name('trainer.courses.edit');
+        Route::put('/courses/{course}', [TrainerCourseController::class, 'update'])->name('trainer.courses.update');
+        Route::delete('/courses/{course}', [TrainerCourseController::class, 'destroy'])->name('trainer.courses.destroy');
+        Route::post('/courses/{course}/lessons', [TrainerCourseController::class, 'storeLesson'])->name('trainer.lessons.store');
+        Route::put('/courses/{course}/lessons/{lesson}', [TrainerCourseController::class, 'updateLesson'])->name('trainer.lessons.update');
+        Route::delete('/courses/{course}/lessons/{lesson}', [TrainerCourseController::class, 'destroyLesson'])->name('trainer.lessons.destroy');
         Route::post('/trainings', [TrainerController::class, 'store'])->name('trainer.store');
         Route::delete('/trainings/{training}', [TrainerController::class, 'destroy'])->name('trainer.destroy');
         Route::get('/trainings/{training}/edit', [TrainerController::class, 'edit'])->name('trainer.edit');
