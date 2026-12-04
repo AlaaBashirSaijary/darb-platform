@@ -31,6 +31,8 @@ class StoreTrainingRequest extends FormRequest
             'starts_at' => ['required', 'date', 'after:now'],
             'duration_minutes' => ['required', 'integer', 'between:15,480'],
             'capacity' => ['nullable', 'integer', 'between:1,1000'],
+            'cover' => ['nullable', new \App\Rules\CoverImage],
+            'remove_cover' => ['sometimes', 'boolean'],
         ];
     }
 

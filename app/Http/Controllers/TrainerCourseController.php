@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CourseRequest;
 use App\Http\Requests\LessonRequest;
 use App\Models\Course;
+use App\Models\Image;
 use App\Models\Lesson;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ class TrainerCourseController extends Controller
 
     public function store(CourseRequest $request): RedirectResponse
     {
-        $course = $request->user()->courses()->create($request->safe()->except('is_published') + ['is_published' => $request->boolean('is_published')]);
+        $course = $request->user()->courses()->create($request->safe()->except('is_published', 'cover', 'remove_cover') + ['is_published' => $request->boolean('is_published')] + Image::coverChanges($request, $request->user()));
 
         return redirect()->route('trainer.courses.edit', $course)->with('status', __('تم إنشاء الدورة. أضف دروسك الآن.'));
     }
@@ -35,7 +36,7 @@ class TrainerCourseController extends Controller
     public function update(CourseRequest $request, Course $course): RedirectResponse
     {
         $this->own($request, $course);
-        $course->update($request->safe()->except('is_published') + ['is_published' => $request->boolean('is_published')]);
+        $course->update($request->safe()->except('is_published', 'cover', 'remove_cover') + ['is_published' => $request->boolean('is_published')] + Image::coverChanges($request, $request->user(), $course->cover_key));
 
         return back()->with('status', __('تم حفظ الدورة.'));
     }
@@ -43,6 +44,7 @@ class TrainerCourseController extends Controller
     public function destroy(Request $request, Course $course): RedirectResponse
     {
         $this->own($request, $course);
+        Image::forget($course->cover_key);
         $course->delete();
 
         return redirect()->route('trainer.courses')->with('status', __('تم حذف الدورة.'));

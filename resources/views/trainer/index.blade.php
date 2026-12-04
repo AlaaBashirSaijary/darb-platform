@@ -1,35 +1,42 @@
 @extends('layouts.app')
 @section('title', __('لوحة المدرّب'))
 @section('content')
-<section class="page-head"><div class="container"><h1>{{ __('لوحة المدرّب') }}</h1><p>{{ __('أنشئ تدريباً جديداً، والصق رابط Zoom أو Google Meet، وتابع جلساتك.') }}</p></div></section>
-<div class="container pull-up">
-    <div class="layout-2">
-        <div class="main">
-            <div class="card">
-                <h2 style="font-size:26px;margin-bottom:20px">{{ __('تدريب جديد') }}</h2>
-                @include('trainer._form', ['action' => route('trainer.store'), 'submit' => __('نشر التدريب')])
-            </div>
-        </div>
-        <div class="side">
-            <div class="card">
-                <h2 style="font-size:22px;margin-bottom:14px">{{ __('جلساتي') }}</h2>
-                @forelse($trainings as $t)
-                    <div class="card" style="background:var(--tint);padding:16px;margin-bottom:12px">
-                        <div style="font-weight:800">{{ $t->title }}</div>
-                        <div class="muted" style="font-size:14px">{{ $t->starts_at->format('Y-m-d H:i') }} · {{ $t->platform_label }} · {{ $t->attendees_count }}{{ $t->capacity ? ' / '.$t->capacity : '' }} {{ __('مسجّل') }}</div>
-                        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-                            <a class="btn btn-light" style="min-height:40px;padding:0 16px" href="{{ route('trainings.show', $t) }}">{{ __('عرض') }}</a>
-                            <a class="btn btn-primary" style="min-height:40px;padding:0 16px" href="{{ route('trainer.materials', $t) }}">{{ __('المواد') }}</a>
-                            <a class="btn btn-light" style="min-height:40px;padding:0 16px" href="{{ route('trainer.attendees', $t) }}">{{ __('المسجّلون') }}</a>
-                            <a class="btn btn-light" style="min-height:40px;padding:0 16px" href="{{ route('trainer.edit', $t) }}">{{ __('تعديل') }}</a>
-                            <form method="POST" action="{{ route('trainer.destroy', $t) }}" onsubmit="return confirm(@js(__('حذف هذا التدريب؟')))">@csrf @method('DELETE')<button class="btn btn-danger" style="min-height:40px;padding:0 16px" type="submit">{{ __('حذف') }}</button></form>
-                        </div>
-                    </div>
-                @empty
-                    <p class="muted">{{ __('لم تنشر أي تدريب بعد.') }}</p>
-                @endforelse
-            </div>
-        </div>
+<section class="page-head"><div class="container">
+    <h1>{{ __('لوحة المدرّب') }}</h1>
+    <p>{{ __('تابع جلساتك ومسجّليك ودوراتك من مكان واحد.') }}</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <a class="btn btn-primary" href="{{ route('trainer.create') }}">＋ {{ __('تدريب جديد') }}</a>
+        <a class="btn btn-light" href="{{ route('trainer.courses') }}">{{ __('دوراتي المسجّلة') }}</a>
     </div>
+</div></section>
+<div class="container pull-up">
+    <div class="dash-stats">
+        <div class="card"><b>{{ $stats['upcoming'] }}</b><span>{{ __('جلسات قادمة') }}</span></div>
+        <div class="card"><b>{{ $stats['registrants'] }}</b><span>{{ __('إجمالي المسجّلين') }}</span></div>
+        <div class="card"><b>{{ $stats['sessions'] }}</b><span>{{ __('كل الجلسات') }}</span></div>
+        <div class="card"><b>{{ $stats['courses'] }}</b><span>{{ __('دورات') }} · {{ $stats['students'] }} {{ __('طالب') }}</span></div>
+    </div>
+
+    @if($next)
+        <div class="card next-card">
+            <small>{{ __('جلستك القادمة') }}</small>
+            <h2><a href="{{ route('trainings.show', $next) }}">{{ $next->title }}</a></h2>
+            <p>{{ $next->starts_at->translatedFormat('l j F') }} · {{ $next->starts_at->format('H:i') }} · {{ $next->attendees_count }} {{ __('مسجّل') }}</p>
+            <a class="btn btn-light btn-sm" href="{{ route('trainer.attendees', $next) }}">{{ __('المسجّلون') }}</a>
+        </div>
+    @endif
+
+    <h2 class="section-h">{{ __('الجلسات القادمة') }}</h2>
+    <div class="stack">
+        @forelse($upcoming as $t)@include('trainer._row', ['t' => $t])
+        @empty
+            <div class="card empty"><p class="muted">{{ __('لا جلسات قادمة. انشر تدريبك الأول!') }}</p><a class="btn btn-primary btn-sm" href="{{ route('trainer.create') }}">{{ __('تدريب جديد') }}</a></div>
+        @endforelse
+    </div>
+
+    @if($past->isNotEmpty())
+        <h2 class="section-h">{{ __('الجلسات السابقة') }}</h2>
+        <div class="stack">@foreach($past as $t)@include('trainer._row', ['t' => $t])@endforeach</div>
+    @endif
 </div>
 @endsection

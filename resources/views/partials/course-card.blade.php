@@ -1,5 +1,5 @@
 <article class="card t-card cat-{{ $c->category }}">
-    <div class="t-cover">
+    <div class="t-cover {{ $c->cover_url ? 'has-img' : '' }}" @if($c->cover_url) style="background-image:url('{{ $c->cover_url }}')" @endif>
         <div class="t-date"><b>{{ $c->lessons_count }}</b><small>{{ __('درس') }}</small></div>
         <span class="t-cat">{{ $c->category_label }}</span>
     </div>

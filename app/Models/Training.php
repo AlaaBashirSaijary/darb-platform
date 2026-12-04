@@ -26,7 +26,7 @@ class Training extends Model
 
     protected $fillable = [
         'trainer_id', 'title', 'description', 'summary', 'category',
-        'platform', 'meeting_url', 'starts_at', 'duration_minutes', 'capacity',
+        'platform', 'meeting_url', 'starts_at', 'duration_minutes', 'capacity', 'cover_key',
     ];
 
     protected function casts(): array
@@ -72,6 +72,11 @@ class Training extends Model
     public function getPlatformLabelAttribute(): string
     {
         return __(self::PLATFORMS[$this->platform] ?? $this->platform);
+    }
+
+    public function getCoverUrlAttribute(): ?string
+    {
+        return Image::url($this->cover_key);
     }
 
     public function getCategoryLabelAttribute(): string

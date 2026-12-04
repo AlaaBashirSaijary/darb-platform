@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', $training->title)
+@if($training->cover_url)@section('og_image', url($training->cover_url))@endif
 @section('content')
 <section class="page-head">
     <div class="container">
@@ -11,6 +12,7 @@
 <div class="container pull-up">
     <div class="layout-2">
         <div class="main">
+            @if($training->cover_url)<img class="cover-hero" src="{{ $training->cover_url }}" alt="">@endif
             <div class="card">
                 <h2 style="font-size:26px;margin-bottom:18px">{{ __('موعد التدريب') }}</h2>
                 <div class="row">

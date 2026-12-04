@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', $course->title)
+@if($course->cover_url)@section('og_image', url($course->cover_url))@endif
 @section('content')
 <section class="page-head"><div class="container">
     <span class="pill">{{ $course->category_label }} {{ __('· دورة مسجّلة') }}</span>
@@ -8,7 +9,7 @@
     @unless($course->is_published)<p style="color:var(--amber-2)">{{ __('مسودة: لا يراها غيرك.') }}</p>@endunless
 </div></section>
 <div class="container pull-up"><div class="layout-2">
-    <div class="main"><div class="card">
+    <div class="main">@if($course->cover_url)<img class="cover-hero" src="{{ $course->cover_url }}" alt="">@endif<div class="card">
         <h2 style="font-size:24px;margin-bottom:14px">{{ __('محتوى الدورة (') }}{{ $course->lessons->count() }} {{ __('درس)') }}</h2>
         @if($course->lessons->isEmpty())
             <p class="muted">{{ __('لم تُضف دروس بعد.') }}</p>

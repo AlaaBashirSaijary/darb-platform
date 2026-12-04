@@ -1,6 +1,7 @@
-<form class="form" method="POST" action="{{ $action }}">
+<form class="form" method="POST" action="{{ $action }}" enctype="multipart/form-data">
     @csrf
     @isset($training) @method('PUT') @endisset
+    @include('partials.cover-field', ['model' => $training ?? null])
     <div class="field"><label for="title">{{ __('عنوان التدريب') }}</label><input class="input" id="title" name="title" value="{{ old('title', $training->title ?? '') }}" required maxlength="150">@error('title')<span class="error">{{ $message }}</span>@enderror</div>
     <div class="field"><label for="description">{{ __('وصف مختصر') }}</label><textarea class="input" id="description" name="description" rows="3" maxlength="2000">{{ old('description', $training->description ?? '') }}</textarea>@error('description')<span class="error">{{ $message }}</span>@enderror</div>
     <div class="field">

@@ -35,6 +35,7 @@ Route::get('/lang/{locale}', function (\Illuminate\Http\Request $request, string
 
     return redirect()->back(fallback: route('home'));
 })->name('lang');
+Route::get('/media/{key}', [\App\Http\Controllers\MediaController::class, 'show'])->whereUuid('key')->name('media');
 Route::get('/offline', fn () => view('offline'))->name('offline');
 Route::get('/trainings/{training}', [TrainingController::class, 'show'])->name('trainings.show');
 Route::get('/trainings/{training}/calendar.ics', [TrainingController::class, 'calendar'])->name('trainings.calendar');
@@ -81,6 +82,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/courses/{course}/lessons', [TrainerCourseController::class, 'storeLesson'])->name('trainer.lessons.store');
         Route::put('/courses/{course}/lessons/{lesson}', [TrainerCourseController::class, 'updateLesson'])->name('trainer.lessons.update');
         Route::delete('/courses/{course}/lessons/{lesson}', [TrainerCourseController::class, 'destroyLesson'])->name('trainer.lessons.destroy');
+        Route::get('/trainings/create', [TrainerController::class, 'create'])->name('trainer.create');
         Route::post('/trainings', [TrainerController::class, 'store'])->name('trainer.store');
         Route::delete('/trainings/{training}', [TrainerController::class, 'destroy'])->name('trainer.destroy');
         Route::get('/trainings/{training}/edit', [TrainerController::class, 'edit'])->name('trainer.edit');

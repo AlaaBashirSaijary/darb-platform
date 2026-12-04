@@ -5,7 +5,7 @@
 <div class="container pull-up"><div class="layout-2">
     <div class="main"><div class="card">
         <h2 style="font-size:24px;margin-bottom:16px">{{ __('دورة جديدة') }}</h2>
-        <form class="form" method="POST" action="{{ route('trainer.courses.store') }}">
+        <form class="form" method="POST" action="{{ route('trainer.courses.store') }}" enctype="multipart/form-data">
             @csrf
             @include('trainer._course-fields', ['course' => null])
             <button class="btn btn-primary" type="submit" style="align-self:flex-start">{{ __('إنشاء الدورة') }}</button>

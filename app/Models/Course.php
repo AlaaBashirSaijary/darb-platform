@@ -12,7 +12,7 @@ class Course extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['title', 'description', 'category', 'is_published'];
+    protected $fillable = ['title', 'description', 'category', 'is_published', 'cover_key'];
 
     protected function casts(): array
     {
@@ -48,6 +48,11 @@ class Course extends Model
     public function canViewLessons(?User $user): bool
     {
         return $this->isOwnedBy($user) || $this->isEnrolled($user);
+    }
+
+    public function getCoverUrlAttribute(): ?string
+    {
+        return Image::url($this->cover_key);
     }
 
     public function getCategoryLabelAttribute(): string

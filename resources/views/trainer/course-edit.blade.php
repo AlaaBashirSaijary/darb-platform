@@ -26,7 +26,7 @@
     </div>
     <div class="side"><div class="card">
         <h2 style="font-size:22px;margin-bottom:14px">{{ __('إعدادات الدورة') }}</h2>
-        <form class="form" method="POST" action="{{ route('trainer.courses.update', $course) }}">
+        <form class="form" method="POST" action="{{ route('trainer.courses.update', $course) }}" enctype="multipart/form-data">
             @csrf @method('PUT')
             @include('trainer._course-fields', ['course' => $course])
             <button class="btn btn-primary" type="submit" style="align-self:flex-start">{{ __('حفظ') }}</button>

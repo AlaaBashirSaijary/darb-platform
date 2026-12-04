@@ -20,6 +20,8 @@ class CourseRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:2000'],
             'category' => ['required', Rule::in(array_keys(Training::CATEGORIES))],
             'is_published' => ['sometimes', 'boolean'],
+            'cover' => ['nullable', new \App\Rules\CoverImage],
+            'remove_cover' => ['sometimes', 'boolean'],
         ];
     }
 }

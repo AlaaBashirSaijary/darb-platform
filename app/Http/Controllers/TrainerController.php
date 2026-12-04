@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTrainingRequest;
 use App\Http\Requests\UpdateTrainingRequest;
+use App\Models\Image;
 use App\Models\Training;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,14 +13,34 @@ class TrainerController extends Controller
 {
     public function index(Request $request)
     {
+        $user = $request->user();
+        $all = $user->trainings()->withCount('attendees')->orderBy('starts_at')->get();
+        $upcoming = $all->filter(fn ($t) => ! $t->hasEnded())->values();
+
         return view('trainer.index', [
-            'trainings' => $request->user()->trainings()->withCount('attendees')->orderBy('starts_at')->get(),
+            'upcoming' => $upcoming,
+            'past' => $all->filter(fn ($t) => $t->hasEnded())->sortByDesc('starts_at')->values(),
+            'next' => $upcoming->first(),
+            'stats' => [
+                'sessions' => $all->count(),
+                'upcoming' => $upcoming->count(),
+                'registrants' => (int) $all->sum('attendees_count'),
+                'courses' => $user->courses()->count(),
+                'students' => (int) $user->courses()->withCount('students')->get()->sum('students_count'),
+            ],
         ]);
+    }
+
+    public function create()
+    {
+        return view('trainer.create');
     }
 
     public function store(StoreTrainingRequest $request): RedirectResponse
     {
-        $request->user()->trainings()->create($request->validated());
+        $request->user()->trainings()->create(
+            collect($request->validated())->except(['cover', 'remove_cover'])->all() + Image::coverChanges($request, $request->user())
+        );
 
         return redirect()->route('trainer.index')->with('status', __('تم نشر التدريب.'));
     }
@@ -27,6 +48,7 @@ class TrainerController extends Controller
     public function destroy(Request $request, Training $training): RedirectResponse
     {
         abort_unless($training->isOwnedBy($request->user()), 403, __('هذا التدريب ليس من تدريباتك.'));
+        Image::forget($training->cover_key);
         $training->delete();
 
         return back()->with('status', __('تم حذف التدريب.'));
@@ -41,7 +63,10 @@ class TrainerController extends Controller
 
     public function update(UpdateTrainingRequest $request, Training $training): RedirectResponse
     {
-        $training->update($request->validated());
+        $this->authorizeOwner($request, $training);
+        $training->update(
+            collect($request->validated())->except(['cover', 'remove_cover'])->all() + Image::coverChanges($request, $request->user(), $training->cover_key)
+        );
 
         return redirect()->route('trainer.index')->with('status', __('تم تحديث التدريب.'));
     }

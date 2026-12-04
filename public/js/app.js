@@ -48,3 +48,27 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') document.querySelectorAll('details[data-menu][open]').forEach((d) => d.removeAttribute('open'));
 });
+
+// Shrink chosen cover images in the browser (max 1280px, JPEG) before upload.
+document.querySelectorAll('input[data-cover]').forEach((input) => {
+    input.addEventListener('change', () => {
+        const file = input.files && input.files[0];
+        if (!file || !window.DataTransfer || !file.type.startsWith('image/')) return;
+        const img = new Image();
+        img.onload = () => {
+            const scale = Math.min(1, 1280 / img.width);
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            c.toBlob((blob) => {
+                if (!blob) return;
+                const dt = new DataTransfer();
+                dt.items.add(new File([blob], 'cover.jpg', { type: 'image/jpeg' }));
+                input.files = dt.files;
+            }, 'image/jpeg', 0.82);
+            URL.revokeObjectURL(img.src);
+        };
+        img.src = URL.createObjectURL(file);
+    });
+});

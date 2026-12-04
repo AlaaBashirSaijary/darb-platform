@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>@yield('title', __('درب')) {{ __('— تدريبات أونلاين تفاعلية') }}</title>
+    @hasSection('og_image')<meta property="og:image" content="@yield('og_image')">@endif
     <meta name="description" content="@yield('description', __('احجز مقعدك في تدريبات أونلاين مباشرة وانضم بضغطة واحدة عبر Zoom أو Google Meet.'))">
     <meta name="theme-color" content="#0f1b3d">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
