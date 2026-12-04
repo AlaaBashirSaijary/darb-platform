@@ -6,6 +6,7 @@
     <title>@yield('title', __('درب')) {{ __('— تدريبات أونلاين تفاعلية') }}</title>
     @hasSection('og_image')<meta property="og:image" content="@yield('og_image')">@endif
     <meta name="description" content="@yield('description', __('احجز مقعدك في تدريبات أونلاين مباشرة وانضم بضغطة واحدة عبر Zoom أو Google Meet.'))">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0f1b3d">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('icons/icon.svg') }}">

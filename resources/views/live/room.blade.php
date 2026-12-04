@@ -1,0 +1,64 @@
+@extends('layouts.app')
+@section('title', $training->title)
+@section('content')
+<section class="live-wrap container">
+    <div class="live-top">
+        <div>
+            <a class="muted" href="{{ route('trainings.show', $training) }}">{{ __('← صفحة التدريب') }}</a>
+            <h1>{{ $training->title }}</h1>
+            <div class="meta"><span>{{ $training->trainer->name }}</span><span id="live-badge" class="chip chip-muted">{{ __('بانتظار البدء') }}</span><span id="live-viewers"></span></div>
+        </div>
+        @if($isTrainer)
+            <div class="live-controls">
+                <button class="btn btn-sun" id="btn-start" type="button">{{ __('ابدأ البث') }}</button>
+                <button class="btn btn-light btn-sm" id="btn-mic" type="button" hidden>🎙 {{ __('الميكروفون') }}</button>
+                <button class="btn btn-light btn-sm" id="btn-cam" type="button" hidden>📷 {{ __('الكاميرا') }}</button>
+                <button class="btn btn-light btn-sm" id="btn-screen" type="button" hidden>🖥 {{ __('مشاركة الشاشة') }}</button>
+                <button class="btn btn-danger btn-sm" id="btn-end" type="button" hidden>{{ __('إنهاء البث') }}</button>
+            </div>
+        @endif
+    </div>
+
+    <div class="live-grid">
+        <div class="live-stage">
+            <video id="stage" playsinline autoplay @if($isTrainer) muted @endif></video>
+            <div class="stage-msg" id="stage-msg">{{ $isTrainer ? __('اضغط «ابدأ البث» وامنح المتصفح إذن الكاميرا والميكروفون.') : __('سيبدأ البث هنا فور دخول المدرّب.') }}</div>
+            @unless($isTrainer)<button class="btn btn-sun stage-play" id="btn-play" type="button" hidden>▶ {{ __('اضغط لتشغيل الصوت') }}</button>@endunless
+            @unless($isTrainer)<button class="btn btn-light btn-sm stage-full" id="btn-full" type="button">⛶</button>@endunless
+        </div>
+        <aside class="live-side card">
+            @if($isTrainer)
+                <h3>{{ __('المتدرّبون') }} <span id="people-count"></span></h3>
+                <ul class="people-list" id="people"></ul>
+            @else
+                <button class="btn btn-light btn-block" id="btn-hand" type="button">✋ {{ __('ارفع يدك') }}</button>
+            @endif
+            <h3>{{ __('الدردشة') }}</h3>
+            <div class="chat-log" id="chat" aria-live="polite"></div>
+            <form class="chat-form" id="chat-form" autocomplete="off">
+                <input class="input" id="chat-input" maxlength="500" placeholder="{{ __('اكتب رسالة…') }}" required>
+                <button class="btn btn-primary btn-sm" type="submit">{{ __('إرسال') }}</button>
+            </form>
+        </aside>
+    </div>
+    <p class="muted live-note">{{ $isTrainer ? __('البث مباشر من متصفحك إلى متصفحات المتدرّبين. أبقِ هذه الصفحة مفتوحة طوال الجلسة.') : __('البث مباشر ومشفّر من متصفح المدرّب إلى متصفحك.') }}</p>
+</section>
+@php
+$liveCfg = [
+    'isTrainer' => $isTrainer,
+    'me' => auth()->id(),
+    'ice' => $iceServers,
+    'urls' => ['poll' => route('live.poll', $training), 'signal' => route('live.signal', $training), 'message' => route('live.message', $training), 'hand' => route('live.hand', $training), 'start' => route('live.start', $training), 'end' => route('live.end', $training), 'review' => route('trainings.show', $training)],
+    'i18n' => [
+        'idle' => __('بانتظار البدء'), 'live' => __('مباشر'), 'ended' => __('انتهى البث'),
+        'waiting' => __('سيبدأ البث هنا فور دخول المدرّب.'), 'connecting' => __('جارٍ الاتصال بالبث…'),
+        'offline' => __('انقطع اتصال المدرّب مؤقتاً… سيعود البث تلقائياً.'), 'endedMsg' => __('انتهى البث. شكراً لحضورك!'),
+        'viewers' => __('متابع'), 'handUp' => __('✋ أنزل يدك'), 'handDown' => __('✋ ارفع يدك'), 'lower' => __('إنزال'),
+        'noMedia' => __('تعذّر الوصول إلى الكاميرا أو الميكروفون. تحقق من الأذونات.'), 'camOff' => __('الكاميرا مغلقة'),
+        'live2' => __('أنت تبث الآن'), 'resume' => __('استئناف البث'), 'noPeople' => __('لا أحد بعد.'), 'sharing' => __('أنت تشارك شاشتك'),
+    ],
+];
+@endphp
+<script id="live-config" type="application/json">{!! json_encode($liveCfg, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+<script src="{{ asset('js/live.js') }}?v=1" defer></script>
+@endsection

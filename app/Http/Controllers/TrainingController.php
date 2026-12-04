@@ -70,7 +70,7 @@ class TrainingController extends Controller
         $end = $start->copy()->addMinutes($training->duration_minutes);
         $desc = (string) $training->description;
         if ($training->canSeeMeetingUrl($request->user())) {
-            $desc = trim($desc."\n".__('رابط الانضمام: ').$training->meeting_url);
+            $desc = trim($desc."\n".__('رابط الانضمام: ').($training->platform === 'darb' ? route('live.room', $training) : $training->meeting_url));
         }
         $lines = [
             'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Darb//AR', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',

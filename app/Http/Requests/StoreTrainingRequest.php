@@ -21,9 +21,9 @@ class StoreTrainingRequest extends FormRequest
             'category' => ['required', Rule::in(array_keys(Training::CATEGORIES))],
             'platform' => ['required', Rule::in(array_keys(Training::PLATFORMS))],
             'meeting_url' => [
-                'required', 'url:https', 'max:500',
+                Rule::requiredIf(fn () => $this->input('platform') !== 'darb'), 'nullable', 'url:https', 'max:500',
                 function (string $attribute, mixed $value, \Closure $fail) {
-                    if (! self::urlMatchesPlatform((string) $value, (string) $this->input('platform'))) {
+                    if ($this->input('platform') !== 'darb' && ! self::urlMatchesPlatform((string) $value, (string) $this->input('platform'))) {
                         $fail(__('الرابط لا يطابق المنصة المختارة (Zoom أو Google Meet).'));
                     }
                 },
@@ -34,6 +34,17 @@ class StoreTrainingRequest extends FormRequest
             'cover' => ['nullable', new \App\Rules\CoverImage],
             'remove_cover' => ['sometimes', 'boolean'],
         ];
+    }
+
+    /** Darb Live rooms have no external link. */
+    public function validated($key = null, $default = null)
+    {
+        $data = parent::validated();
+        if (($data['platform'] ?? null) === 'darb') {
+            $data['meeting_url'] = null;
+        }
+
+        return $key ? data_get($data, $key, $default) : $data;
     }
 
     public function messages(): array

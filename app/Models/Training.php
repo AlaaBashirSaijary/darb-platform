@@ -14,6 +14,7 @@ class Training extends Model
     use HasFactory;
 
     public const PLATFORMS = [
+        'darb' => 'بث درب المباشر',
         'zoom' => 'Zoom',
         'meet' => 'Google Meet',
     ];
@@ -31,7 +32,7 @@ class Training extends Model
 
     protected function casts(): array
     {
-        return ['starts_at' => 'datetime'];
+        return ['starts_at' => 'datetime', 'live_started_at' => 'datetime', 'live_ended_at' => 'datetime'];
     }
 
     public function trainer(): BelongsTo
@@ -108,6 +109,11 @@ class Training extends Model
         }
 
         return $this->isOwnedBy($user) || $this->attendees()->whereKey($user->id)->exists();
+    }
+
+    public function isLiveNow(): bool
+    {
+        return $this->platform === 'darb' && $this->live_started_at !== null && $this->live_ended_at === null;
     }
 
     public function scopeSearch(Builder $query, ?string $term): Builder

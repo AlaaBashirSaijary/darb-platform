@@ -19,16 +19,23 @@
         <span class="label">{{ __('منصة اللقاء') }}</span>
         <div class="radio-pills">
             @foreach(\App\Models\Training::PLATFORMS as $k => $l)
-                <label><input type="radio" name="platform" value="{{ $k }}" @checked(old('platform', $training->platform ?? 'zoom') === $k)><span>{{ __($l) }}</span></label>
+                <label><input type="radio" name="platform" value="{{ $k }}" @checked(old('platform', $training->platform ?? 'darb') === $k)><span>{{ __($l) }}</span></label>
             @endforeach
         </div>
         @error('platform')<span class="error">{{ $message }}</span>@enderror
     </div>
-    <div class="field">
+    <div class="field" id="meeting-url-field">
         <label for="meeting_url">{{ __('رابط الاجتماع') }}</label>
-        <input class="input ltr" type="url" id="meeting_url" name="meeting_url" value="{{ old('meeting_url', $training->meeting_url ?? '') }}" placeholder="{{ __('https://zoom.us/j/... أو https://meet.google.com/...') }}" required>
+        <input class="input ltr" type="url" id="meeting_url" name="meeting_url" value="{{ old('meeting_url', $training->meeting_url ?? '') }}" placeholder="{{ __('https://zoom.us/j/... أو https://meet.google.com/...') }}">
         <span class="hint">{{ __('أنشئ الاجتماع من حسابك على المنصة ثم الصق رابطه؛ لا يراه إلا المسجّلون.') }}</span>
         @error('meeting_url')<span class="error">{{ $message }}</span>@enderror
     </div>
     <button class="btn btn-primary" type="submit" style="align-self:flex-start">{{ $submit }}</button>
 </form>
+<script>
+(function () {
+    var radios = document.querySelectorAll('input[name=platform]'), box = document.getElementById('meeting-url-field'), url = document.getElementById('meeting_url');
+    function sync() { var darb = document.querySelector('input[name=platform]:checked').value === 'darb'; box.style.display = darb ? 'none' : ''; url.required = !darb; }
+    radios.forEach(function (r) { r.addEventListener('change', sync); }); sync();
+})();
+</script>

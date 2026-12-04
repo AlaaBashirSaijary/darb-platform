@@ -90,7 +90,11 @@
                 <div class="join-box">
                     <h2 style="font-size:22px">{{ __('رابط الانضمام') }}</h2>
                     <p style="color:#bfe3d5;margin-top:6px">{{ __('افتح الرابط قبل الموعد بدقائق.') }}</p>
+                    @if($training->platform === 'darb')
+                        <a class="btn btn-sun btn-block" href="{{ route('live.room', $training) }}">{{ $training->isLiveNow() ? '🔴 '.__('البث مباشر الآن — ادخل') : __('ادخل غرفة البث') }}</a>
+                    @else
                     <a class="btn btn-sun btn-block" href="{{ $training->meeting_url }}" target="_blank" rel="noopener noreferrer">{{ __('انضم عبر') }} {{ $training->platform_label }}</a>
+                    @endif
                 </div>
             @endif
             @auth

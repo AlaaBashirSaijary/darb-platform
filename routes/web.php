@@ -72,6 +72,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [PeopleController::class, 'editProfile'])->name('profile.edit');
     Route::put('/profile', [PeopleController::class, 'updateProfile'])->name('profile.update');
 
+    Route::prefix('live/{training}')->group(function () {
+        Route::get('/', [\App\Http\Controllers\LiveController::class, 'room'])->name('live.room');
+        Route::middleware('throttle:1500,1')->group(function () {
+            Route::get('/poll', [\App\Http\Controllers\LiveController::class, 'poll'])->name('live.poll');
+            Route::post('/signal', [\App\Http\Controllers\LiveController::class, 'signal'])->name('live.signal');
+        });
+        Route::middleware('throttle:40,1')->post('/message', [\App\Http\Controllers\LiveController::class, 'message'])->name('live.message');
+        Route::post('/hand', [\App\Http\Controllers\LiveController::class, 'hand'])->name('live.hand');
+        Route::post('/start', [\App\Http\Controllers\LiveController::class, 'start'])->name('live.start');
+        Route::post('/end', [\App\Http\Controllers\LiveController::class, 'end'])->name('live.end');
+    });
     Route::middleware('admin')->prefix('admin')->group(function () {
         Route::get('/moderation', [\App\Http\Controllers\AdminModerationController::class, 'index'])->name('admin.moderation');
         Route::post('/moderation/posts/{post}/dismiss', [\App\Http\Controllers\AdminModerationController::class, 'dismiss'])->name('admin.posts.dismiss');

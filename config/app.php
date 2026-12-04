@@ -67,6 +67,9 @@ return [
 
     'cron_token' => env('CRON_TOKEN', ''),
 
+    // WebRTC ICE servers for Darb Live. STUN only by default (no media passes through it); add a TURN server via env for strict networks.
+    'live_ice_servers' => json_decode((string) env('LIVE_ICE_SERVERS', ''), true) ?: [['urls' => 'stun:stun.l.google.com:19302']],
+
     // Comma-separated emails of platform moderators (register that account first).
     'admin_emails' => array_filter(array_map(fn ($e) => strtolower(trim($e)), explode(',', (string) env('ADMIN_EMAILS', '')))),
 

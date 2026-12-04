@@ -17,6 +17,7 @@
         </div>
     </div>
     <div class="session-actions">
+        @if($t->platform === 'darb' && ! $t->hasEnded())<a class="btn btn-sun btn-sm" href="{{ route('live.room', $t) }}">{{ $t->isLiveNow() ? '🔴 '.__('العودة للبث') : __('ابدأ البث') }}</a>@endif
         <a class="btn btn-primary btn-sm" href="{{ route('trainer.materials', $t) }}">{{ __('المواد') }}</a>
         <a class="btn btn-light btn-sm" href="{{ route('trainer.attendees', $t) }}">{{ __('المسجّلون') }}</a>
         <a class="btn btn-light btn-sm" href="{{ route('trainer.edit', $t) }}">{{ __('تعديل') }}</a>
