@@ -41,7 +41,7 @@ class CafeController extends Controller
         ]);
         $post = $request->user()->posts()->create($data);
 
-        return redirect()->route('cafe.show', $post)->with('status', 'تم نشر مشاركتك في المقهى.');
+        return redirect()->route('cafe.show', $post)->with('status', __('تم نشر مشاركتك في المقهى.'));
     }
 
     public function reply(Request $request, Post $post): RedirectResponse
@@ -52,7 +52,7 @@ class CafeController extends Controller
         $reply->user_id = $request->user()->id;
         $reply->save();
 
-        return redirect()->route('cafe.show', $post)->with('status', 'تمت إضافة ردك.');
+        return redirect()->route('cafe.show', $post)->with('status', __('تمت إضافة ردك.'));
     }
 
     public function destroy(Request $request, Post $post): RedirectResponse
@@ -60,7 +60,7 @@ class CafeController extends Controller
         abort_unless((int) $post->user_id === (int) $request->user()->id, 403);
         $post->delete();
 
-        return redirect()->route('cafe.index')->with('status', 'تم حذف المشاركة.');
+        return redirect()->route('cafe.index')->with('status', __('تم حذف المشاركة.'));
     }
 
     public function destroyReply(Request $request, Post $post, \App\Models\Reply $reply): RedirectResponse
@@ -70,7 +70,7 @@ class CafeController extends Controller
         abort_unless($me === (int) $reply->user_id || $me === (int) $post->user_id, 403);
         $reply->delete();
 
-        return back()->with('status', 'تم حذف الرد.');
+        return back()->with('status', __('تم حذف الرد.'));
     }
 
     public function report(Request $request, Post $post): RedirectResponse
@@ -84,6 +84,6 @@ class CafeController extends Controller
             }
         });
 
-        return back()->with('status', 'شكراً، وصل بلاغك. تُخفى المشاركة تلقائياً عند تكرار البلاغات.');
+        return back()->with('status', __('شكراً، وصل بلاغك. تُخفى المشاركة تلقائياً عند تكرار البلاغات.'));
     }
 }

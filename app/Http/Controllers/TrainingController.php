@@ -42,17 +42,17 @@ class TrainingController extends Controller
         });
 
         if ($result === 'full') {
-            return back()->with('error', 'عذراً، اكتملت المقاعد لهذا التدريب.');
+            return back()->with('error', __('عذراً، اكتملت المقاعد لهذا التدريب.'));
         }
 
-        return back()->with('status', 'تم حجز مقعدك. رابط الانضمام ظاهر لك الآن.');
+        return back()->with('status', __('تم حجز مقعدك. رابط الانضمام ظاهر لك الآن.'));
     }
 
     public function cancel(Request $request, Training $training): RedirectResponse
     {
         $training->attendees()->detach($request->user()->id);
 
-        return back()->with('status', 'تم إلغاء الحجز.');
+        return back()->with('status', __('تم إلغاء الحجز.'));
     }
 
     public function mine(Request $request)
@@ -70,7 +70,7 @@ class TrainingController extends Controller
         $end = $start->copy()->addMinutes($training->duration_minutes);
         $desc = (string) $training->description;
         if ($training->canSeeMeetingUrl($request->user())) {
-            $desc = trim($desc."\nرابط الانضمام: ".$training->meeting_url);
+            $desc = trim($desc."\n".__('رابط الانضمام: ').$training->meeting_url);
         }
         $lines = [
             'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Darb//AR', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',

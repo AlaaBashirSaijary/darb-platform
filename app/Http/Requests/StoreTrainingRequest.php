@@ -24,7 +24,7 @@ class StoreTrainingRequest extends FormRequest
                 'required', 'url:https', 'max:500',
                 function (string $attribute, mixed $value, \Closure $fail) {
                     if (! self::urlMatchesPlatform((string) $value, (string) $this->input('platform'))) {
-                        $fail('الرابط لا يطابق المنصة المختارة (Zoom أو Google Meet).');
+                        $fail(__('الرابط لا يطابق المنصة المختارة (Zoom أو Google Meet).'));
                     }
                 },
             ],
@@ -37,8 +37,8 @@ class StoreTrainingRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'meeting_url.url' => 'أدخل رابطاً صحيحاً يبدأ بـ https://',
-            'starts_at.after' => 'يجب أن يكون الموعد في المستقبل.',
+            'meeting_url.url' => __('أدخل رابطاً صحيحاً يبدأ بـ https://'),
+            'starts_at.after' => __('يجب أن يكون الموعد في المستقبل.'),
         ];
     }
 

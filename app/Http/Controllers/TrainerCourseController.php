@@ -22,7 +22,7 @@ class TrainerCourseController extends Controller
     {
         $course = $request->user()->courses()->create($request->safe()->except('is_published') + ['is_published' => $request->boolean('is_published')]);
 
-        return redirect()->route('trainer.courses.edit', $course)->with('status', 'تم إنشاء الدورة. أضف دروسك الآن.');
+        return redirect()->route('trainer.courses.edit', $course)->with('status', __('تم إنشاء الدورة. أضف دروسك الآن.'));
     }
 
     public function edit(Request $request, Course $course)
@@ -37,7 +37,7 @@ class TrainerCourseController extends Controller
         $this->own($request, $course);
         $course->update($request->safe()->except('is_published') + ['is_published' => $request->boolean('is_published')]);
 
-        return back()->with('status', 'تم حفظ الدورة.');
+        return back()->with('status', __('تم حفظ الدورة.'));
     }
 
     public function destroy(Request $request, Course $course): RedirectResponse
@@ -45,7 +45,7 @@ class TrainerCourseController extends Controller
         $this->own($request, $course);
         $course->delete();
 
-        return redirect()->route('trainer.courses')->with('status', 'تم حذف الدورة.');
+        return redirect()->route('trainer.courses')->with('status', __('تم حذف الدورة.'));
     }
 
     public function storeLesson(LessonRequest $request, Course $course): RedirectResponse
@@ -55,7 +55,7 @@ class TrainerCourseController extends Controller
         $data['position'] = $data['position'] ?? (($course->lessons()->max('position') ?? 0) + 1);
         $course->lessons()->create($data);
 
-        return back()->with('status', 'تمت إضافة الدرس.');
+        return back()->with('status', __('تمت إضافة الدرس.'));
     }
 
     public function updateLesson(LessonRequest $request, Course $course, Lesson $lesson): RedirectResponse
@@ -66,7 +66,7 @@ class TrainerCourseController extends Controller
         $data['position'] = $data['position'] ?? $lesson->position;
         $lesson->update($data);
 
-        return back()->with('status', 'تم تحديث الدرس.');
+        return back()->with('status', __('تم تحديث الدرس.'));
     }
 
     public function destroyLesson(Request $request, Course $course, Lesson $lesson): RedirectResponse
@@ -75,11 +75,11 @@ class TrainerCourseController extends Controller
         abort_unless((int) $lesson->course_id === (int) $course->id, 404);
         $lesson->delete();
 
-        return back()->with('status', 'تم حذف الدرس.');
+        return back()->with('status', __('تم حذف الدرس.'));
     }
 
     private function own(Request $request, Course $course): void
     {
-        abort_unless($course->isOwnedBy($request->user()), 403, 'هذه الدورة ليست من دوراتك.');
+        abort_unless($course->isOwnedBy($request->user()), 403, __('هذه الدورة ليست من دوراتك.'));
     }
 }

@@ -50,17 +50,17 @@ class PeopleController extends Controller
     public function follow(Request $request, User $user): RedirectResponse
     {
         abort_unless($user->is_public, 404);
-        abort_if((int) $user->id === (int) $request->user()->id, 422, 'لا يمكنك متابعة نفسك.');
+        abort_if((int) $user->id === (int) $request->user()->id, 422, __('لا يمكنك متابعة نفسك.'));
         $request->user()->following()->syncWithoutDetaching([$user->id]);
 
-        return back()->with('status', 'تمت المتابعة.');
+        return back()->with('status', __('تمت المتابعة.'));
     }
 
     public function unfollow(Request $request, User $user): RedirectResponse
     {
         $request->user()->following()->detach($user->id);
 
-        return back()->with('status', 'أُلغيت المتابعة.');
+        return back()->with('status', __('أُلغيت المتابعة.'));
     }
 
     public function editProfile(Request $request)
@@ -78,6 +78,6 @@ class PeopleController extends Controller
         ]);
         $request->user()->update($data + ['is_public' => $request->boolean('is_public')]);
 
-        return back()->with('status', 'تم حفظ ملفك.');
+        return back()->with('status', __('تم حفظ ملفك.'));
     }
 }

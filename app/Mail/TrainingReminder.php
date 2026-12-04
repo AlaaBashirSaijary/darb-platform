@@ -14,7 +14,7 @@ class TrainingReminder extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'يبدأ قريباً: '.$this->training->title);
+        return new Envelope(subject: __('يبدأ قريباً: ').$this->training->title);
     }
 
     public function content(): Content

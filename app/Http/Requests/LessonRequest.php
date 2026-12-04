@@ -22,7 +22,7 @@ class LessonRequest extends FormRequest
                 'nullable', 'url:https', 'max:500',
                 function (string $attribute, mixed $value, \Closure $fail) {
                     if ($value && Lesson::embedUrl((string) $value) === null) {
-                        $fail('أدخل رابط فيديو من YouTube أو Google Drive (رابط ملف).');
+                        $fail(__('أدخل رابط فيديو من YouTube أو Google Drive (رابط ملف).'));
                     }
                 },
             ],

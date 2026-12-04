@@ -31,7 +31,7 @@ class TrainerMaterialsController extends Controller
         $data = $request->validate(['summary' => ['nullable', 'string', 'max:5000']]);
         $training->update(['summary' => $data['summary'] ?? null]);
 
-        return back()->with('status', 'تم حفظ الملخص.');
+        return back()->with('status', __('تم حفظ الملخص.'));
     }
 
     public function storeResource(Request $request, Training $training): RedirectResponse
@@ -43,12 +43,12 @@ class TrainerMaterialsController extends Controller
             'title' => ['required', 'string', 'max:150'],
             'url' => ['required', 'url:https', 'max:500'],
         ], [
-            'url.url' => 'أدخل رابطاً صحيحاً يبدأ بـ https://',
+            'url.url' => __('أدخل رابطاً صحيحاً يبدأ بـ https://'),
         ]);
 
         $training->resources()->create($data);
 
-        return back()->with('status', 'تمت إضافة المادة.');
+        return back()->with('status', __('تمت إضافة المادة.'));
     }
 
     public function destroyResource(Request $request, Training $training, TrainingResource $resource): RedirectResponse
@@ -58,11 +58,11 @@ class TrainerMaterialsController extends Controller
 
         $resource->delete();
 
-        return back()->with('status', 'تم حذف المادة.');
+        return back()->with('status', __('تم حذف المادة.'));
     }
 
     private function authorizeOwner(Request $request, Training $training): void
     {
-        abort_unless($training->isOwnedBy($request->user()), 403, 'هذا التدريب ليس من تدريباتك.');
+        abort_unless($training->isOwnedBy($request->user()), 403, __('هذا التدريب ليس من تدريباتك.'));
     }
 }

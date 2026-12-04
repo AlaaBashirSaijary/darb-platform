@@ -10,11 +10,11 @@
     @endif
     @if($lesson->body)<div style="line-height:1.9">{!! nl2br(e($lesson->body)) !!}</div>@endif
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:24px;align-items:center">
-        @if($prev)<a class="btn btn-light" href="{{ route('courses.lesson', [$course, $prev]) }}">→ السابق</a>@endif
+        @if($prev)<a class="btn btn-light" href="{{ route('courses.lesson', [$course, $prev]) }}">{{ __('→ السابق') }}</a>@endif
         @if($course->isEnrolled(auth()->user()))
-            <form method="POST" action="{{ route('courses.complete', [$course, $lesson]) }}">@csrf<button class="btn {{ $completed ? 'btn-light' : 'btn-primary' }}" type="submit">{{ $completed ? '✓ مكتمل (إلغاء)' : 'أكملتُ الدرس' }}</button></form>
+            <form method="POST" action="{{ route('courses.complete', [$course, $lesson]) }}">@csrf<button class="btn {{ $completed ? 'btn-light' : 'btn-primary' }}" type="submit">{{ $completed ? __('✓ مكتمل (إلغاء)') : __('أكملتُ الدرس') }}</button></form>
         @endif
-        @if($next)<a class="btn btn-primary" href="{{ route('courses.lesson', [$course, $next]) }}">التالي ←</a>@endif
+        @if($next)<a class="btn btn-primary" href="{{ route('courses.lesson', [$course, $next]) }}">{{ __('التالي ←') }}</a>@endif
     </div>
 </div></div>
 @endsection

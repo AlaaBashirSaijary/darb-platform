@@ -40,11 +40,11 @@ class Post extends Model
 
     public function getKindLabelAttribute(): string
     {
-        return self::KINDS[$this->kind] ?? $this->kind;
+        return __(self::KINDS[$this->kind] ?? $this->kind);
     }
 
     public function getCategoryLabelAttribute(): string
     {
-        return Training::CATEGORIES[$this->category] ?? $this->category;
+        return __(Training::CATEGORIES[$this->category] ?? $this->category);
     }
 }

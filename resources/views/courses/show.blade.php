@@ -2,16 +2,16 @@
 @section('title', $course->title)
 @section('content')
 <section class="page-head"><div class="container">
-    <span class="pill">{{ $course->category_label }} · دورة مسجّلة</span>
+    <span class="pill">{{ $course->category_label }} {{ __('· دورة مسجّلة') }}</span>
     <h1>{{ $course->title }}</h1>
     @if($course->description)<p>{{ $course->description }}</p>@endif
-    @unless($course->is_published)<p style="color:var(--amber-2)">مسودة: لا يراها غيرك.</p>@endunless
+    @unless($course->is_published)<p style="color:var(--amber-2)">{{ __('مسودة: لا يراها غيرك.') }}</p>@endunless
 </div></section>
 <div class="container pull-up"><div class="layout-2">
     <div class="main"><div class="card">
-        <h2 style="font-size:24px;margin-bottom:14px">محتوى الدورة ({{ $course->lessons->count() }} درس)</h2>
+        <h2 style="font-size:24px;margin-bottom:14px">{{ __('محتوى الدورة (') }}{{ $course->lessons->count() }} {{ __('درس)') }}</h2>
         @if($course->lessons->isEmpty())
-            <p class="muted">لم تُضف دروس بعد.</p>
+            <p class="muted">{{ __('لم تُضف دروس بعد.') }}</p>
         @else
             <div class="stack">
                 @foreach($course->lessons as $i => $l)
@@ -29,21 +29,21 @@
     </div></div>
     <div class="side">
         <div class="card">
-            <div class="muted" style="font-size:14px">المدرّب</div>
+            <div class="muted" style="font-size:14px">{{ __('المدرّب') }}</div>
             <div style="font-size:20px;font-weight:800;margin-bottom:12px">{{ $course->trainer->name }}</div>
             @auth
                 @if($course->isOwnedBy(auth()->user()))
-                    <a class="btn btn-primary btn-block" href="{{ route('trainer.courses.edit', $course) }}">تحرير الدورة</a>
+                    <a class="btn btn-primary btn-block" href="{{ route('trainer.courses.edit', $course) }}">{{ __('تحرير الدورة') }}</a>
                 @elseif($canView)
                     @php($total = $course->lessons->count())
-                    <p style="font-weight:800;margin-bottom:10px">تقدّمك: {{ count($done) }} من {{ $total }}</p>
-                    @if($total > 0 && count($done) >= $total)<a class="btn btn-sun btn-block" style="margin-bottom:10px" href="{{ route('courses.certificate', $course) }}">احصل على شهادتك</a>@endif
-                    <form method="POST" action="{{ route('courses.leave', $course) }}">@csrf @method('DELETE')<button class="btn btn-danger btn-block" type="submit">إلغاء التسجيل</button></form>
+                    <p style="font-weight:800;margin-bottom:10px">{{ __('تقدّمك:') }} {{ count($done) }} {{ __('من') }} {{ $total }}</p>
+                    @if($total > 0 && count($done) >= $total)<a class="btn btn-sun btn-block" style="margin-bottom:10px" href="{{ route('courses.certificate', $course) }}">{{ __('احصل على شهادتك') }}</a>@endif
+                    <form method="POST" action="{{ route('courses.leave', $course) }}">@csrf @method('DELETE')<button class="btn btn-danger btn-block" type="submit">{{ __('إلغاء التسجيل') }}</button></form>
                 @else
-                    <form method="POST" action="{{ route('courses.enroll', $course) }}">@csrf<button class="btn btn-primary btn-block" type="submit">سجّل مجاناً</button></form>
+                    <form method="POST" action="{{ route('courses.enroll', $course) }}">@csrf<button class="btn btn-primary btn-block" type="submit">{{ __('سجّل مجاناً') }}</button></form>
                 @endif
             @else
-                <a href="{{ route('login') }}" class="btn btn-primary btn-block">سجّل دخولك للبدء</a>
+                <a href="{{ route('login') }}" class="btn btn-primary btn-block">{{ __('سجّل دخولك للبدء') }}</a>
             @endauth
         </div>
     </div>

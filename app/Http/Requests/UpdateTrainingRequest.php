@@ -29,7 +29,7 @@ class UpdateTrainingRequest extends StoreTrainingRequest
     public function messages(): array
     {
         return parent::messages() + [
-            'capacity.min' => 'لا يمكن أن يقل عدد المقاعد عن عدد المسجّلين الحاليين.',
+            'capacity.min' => __('لا يمكن أن يقل عدد المقاعد عن عدد المسجّلين الحاليين.'),
         ];
     }
 }

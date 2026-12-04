@@ -24,7 +24,7 @@ class AuthController extends Controller
         ]);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            return back()->withErrors(['email' => 'بيانات الدخول غير صحيحة.'])->onlyInput('email');
+            return back()->withErrors(['email' => __('بيانات الدخول غير صحيحة.')])->onlyInput('email');
         }
 
         $request->session()->regenerate();

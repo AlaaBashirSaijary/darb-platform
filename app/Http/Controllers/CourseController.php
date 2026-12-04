@@ -41,14 +41,14 @@ class CourseController extends Controller
         abort_unless($course->is_published, 404);
         $course->students()->syncWithoutDetaching([$request->user()->id]);
 
-        return redirect()->route('courses.show', $course)->with('status', 'تم تسجيلك في الدورة. ابدأ من الدرس الأول.');
+        return redirect()->route('courses.show', $course)->with('status', __('تم تسجيلك في الدورة. ابدأ من الدرس الأول.'));
     }
 
     public function leave(Request $request, Course $course): RedirectResponse
     {
         $course->students()->detach($request->user()->id);
 
-        return redirect()->route('courses.show', $course)->with('status', 'تم إلغاء تسجيلك من الدورة.');
+        return redirect()->route('courses.show', $course)->with('status', __('تم إلغاء تسجيلك من الدورة.'));
     }
 
     public function lesson(Request $request, Course $course, Lesson $lesson)
@@ -56,7 +56,7 @@ class CourseController extends Controller
         abort_unless((int) $lesson->course_id === (int) $course->id, 404);
         $user = $request->user();
         abort_unless($course->is_published || $course->isOwnedBy($user), 404);
-        abort_unless($course->canViewLessons($user), 403, 'سجّل في الدورة أولاً لتصل إلى الدروس.');
+        abort_unless($course->canViewLessons($user), 403, __('سجّل في الدورة أولاً لتصل إلى الدروس.'));
         $course->load('lessons');
         $list = $course->lessons->values();
         $idx = $list->search(fn ($l) => (int) $l->id === (int) $lesson->id);
@@ -74,7 +74,7 @@ class CourseController extends Controller
     {
         abort_unless((int) $lesson->course_id === (int) $course->id, 404);
         $user = $request->user();
-        abort_unless($course->isEnrolled($user), 403, 'سجّل في الدورة أولاً.');
+        abort_unless($course->isEnrolled($user), 403, __('سجّل في الدورة أولاً.'));
         $user->completedLessons()->toggle([$lesson->id]);
 
         return back();

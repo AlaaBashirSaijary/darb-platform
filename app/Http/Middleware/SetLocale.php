@@ -17,7 +17,7 @@ class SetLocale
             $locale = $request->user()?->locale;
         }
         if (! in_array($locale, $supported, true)) {
-            $locale = $request->getPreferredLanguage($supported);
+            $locale = $request->headers->has('Accept-Language') ? $request->getPreferredLanguage($supported) : null;
         }
         if (! in_array($locale, $supported, true)) {
             $locale = config('app.locale');

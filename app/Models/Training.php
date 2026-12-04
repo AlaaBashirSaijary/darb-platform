@@ -71,12 +71,12 @@ class Training extends Model
 
     public function getPlatformLabelAttribute(): string
     {
-        return self::PLATFORMS[$this->platform] ?? $this->platform;
+        return __(self::PLATFORMS[$this->platform] ?? $this->platform);
     }
 
     public function getCategoryLabelAttribute(): string
     {
-        return self::CATEGORIES[$this->category] ?? $this->category;
+        return __(self::CATEGORIES[$this->category] ?? $this->category);
     }
 
     /** Compare as ints: some PDO drivers return numeric columns as strings. */

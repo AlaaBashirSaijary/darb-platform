@@ -14,9 +14,9 @@ class FeedbackController extends Controller
     public function review(Request $request, Training $training): RedirectResponse
     {
         $user = $request->user();
-        abort_if($training->isOwnedBy($user), 403, 'لا يمكنك تقييم تدريبك.');
-        abort_unless($training->attendees()->whereKey($user->id)->exists(), 403, 'التقييم للمسجّلين في التدريب فقط.');
-        abort_unless($training->hasEnded(), 403, 'يمكنك التقييم بعد انتهاء التدريب.');
+        abort_if($training->isOwnedBy($user), 403, __('لا يمكنك تقييم تدريبك.'));
+        abort_unless($training->attendees()->whereKey($user->id)->exists(), 403, __('التقييم للمسجّلين في التدريب فقط.'));
+        abort_unless($training->hasEnded(), 403, __('يمكنك التقييم بعد انتهاء التدريب.'));
 
         $data = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
@@ -24,14 +24,14 @@ class FeedbackController extends Controller
         ]);
         Review::updateOrCreate(['user_id' => $user->id, 'training_id' => $training->id], $data);
 
-        return back()->with('status', 'شكراً، تم حفظ تقييمك.');
+        return back()->with('status', __('شكراً، تم حفظ تقييمك.'));
     }
 
     public function trainingCertificate(Request $request, Training $training)
     {
         $user = $request->user();
-        abort_unless($training->attendees()->whereKey($user->id)->exists(), 403, 'الشهادة للمسجّلين في التدريب.');
-        abort_unless($training->hasEnded(), 403, 'تصدر الشهادة بعد انتهاء التدريب.');
+        abort_unless($training->attendees()->whereKey($user->id)->exists(), 403, __('الشهادة للمسجّلين في التدريب.'));
+        abort_unless($training->hasEnded(), 403, __('تصدر الشهادة بعد انتهاء التدريب.'));
         $training->loadMissing('trainer');
         $cert = Certificate::issue($user, 'training', $training->id, $training->title, $training->trainer->name);
 
@@ -41,10 +41,10 @@ class FeedbackController extends Controller
     public function courseCertificate(Request $request, Course $course)
     {
         $user = $request->user();
-        abort_unless($course->isEnrolled($user), 403, 'الشهادة للمسجّلين في الدورة.');
+        abort_unless($course->isEnrolled($user), 403, __('الشهادة للمسجّلين في الدورة.'));
         $total = $course->lessons()->count();
         $done = $user->completedLessons()->whereIn('lessons.id', $course->lessons()->pluck('id'))->count();
-        abort_unless($total > 0 && $done >= $total, 403, 'أكمل جميع الدروس لتحصل على الشهادة.');
+        abort_unless($total > 0 && $done >= $total, 403, __('أكمل جميع الدروس لتحصل على الشهادة.'));
         $course->loadMissing('trainer');
         $cert = Certificate::issue($user, 'course', $course->id, $course->title, $course->trainer->name);
 

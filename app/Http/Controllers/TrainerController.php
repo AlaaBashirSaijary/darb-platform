@@ -21,15 +21,15 @@ class TrainerController extends Controller
     {
         $request->user()->trainings()->create($request->validated());
 
-        return redirect()->route('trainer.index')->with('status', 'تم نشر التدريب.');
+        return redirect()->route('trainer.index')->with('status', __('تم نشر التدريب.'));
     }
 
     public function destroy(Request $request, Training $training): RedirectResponse
     {
-        abort_unless($training->isOwnedBy($request->user()), 403, 'هذا التدريب ليس من تدريباتك.');
+        abort_unless($training->isOwnedBy($request->user()), 403, __('هذا التدريب ليس من تدريباتك.'));
         $training->delete();
 
-        return back()->with('status', 'تم حذف التدريب.');
+        return back()->with('status', __('تم حذف التدريب.'));
     }
 
     public function edit(Request $request, Training $training)
@@ -43,7 +43,7 @@ class TrainerController extends Controller
     {
         $training->update($request->validated());
 
-        return redirect()->route('trainer.index')->with('status', 'تم تحديث التدريب.');
+        return redirect()->route('trainer.index')->with('status', __('تم تحديث التدريب.'));
     }
 
     public function attendees(Request $request, Training $training)
@@ -64,7 +64,7 @@ class TrainerController extends Controller
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows Arabic correctly
-            fputcsv($out, ['الاسم', 'البريد', 'تاريخ التسجيل']);
+            fputcsv($out, [__('الاسم'), __('البريد'), __('تاريخ التسجيل')]);
             foreach ($rows as $u) {
                 // Neutralise spreadsheet formulas in user-controlled cells.
                 $safe = fn (string $v) => preg_match('/^[=+\-@\t\r]/', $v) ? "'".$v : $v;
@@ -76,6 +76,6 @@ class TrainerController extends Controller
 
     private function authorizeOwner(Request $request, Training $training): void
     {
-        abort_unless($training->isOwnedBy($request->user()), 403, 'هذا التدريب ليس من تدريباتك.');
+        abort_unless($training->isOwnedBy($request->user()), 403, __('هذا التدريب ليس من تدريباتك.'));
     }
 }

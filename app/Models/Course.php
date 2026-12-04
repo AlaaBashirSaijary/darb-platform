@@ -52,6 +52,6 @@ class Course extends Model
 
     public function getCategoryLabelAttribute(): string
     {
-        return Training::CATEGORIES[$this->category] ?? $this->category;
+        return __(Training::CATEGORIES[$this->category] ?? $this->category);
     }
 }
