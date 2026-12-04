@@ -26,7 +26,7 @@ class HomeController extends Controller
             ->limit(24)
             ->get();
 
-        $counts = Training::query()->upcoming()->selectRaw('category, count(*) as c')->groupBy('category')->pluck('c', 'category');
+        $counts = Training::query()->upcoming()->reorder()->selectRaw('category, count(*) as c')->groupBy('category')->pluck('c', 'category');
 
         return view('home', [
             'stats' => [
