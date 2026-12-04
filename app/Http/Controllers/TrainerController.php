@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTrainingRequest;
+use App\Http\Requests\UpdateTrainingRequest;
 use App\Models\Training;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,9 +26,56 @@ class TrainerController extends Controller
 
     public function destroy(Request $request, Training $training): RedirectResponse
     {
-        abort_unless($training->trainer_id === $request->user()->id, 403);
+        abort_unless($training->isOwnedBy($request->user()), 403, 'هذا التدريب ليس من تدريباتك.');
         $training->delete();
 
         return back()->with('status', 'تم حذف التدريب.');
+    }
+
+    public function edit(Request $request, Training $training)
+    {
+        $this->authorizeOwner($request, $training);
+
+        return view('trainer.edit', ['training' => $training]);
+    }
+
+    public function update(UpdateTrainingRequest $request, Training $training): RedirectResponse
+    {
+        $training->update($request->validated());
+
+        return redirect()->route('trainer.index')->with('status', 'تم تحديث التدريب.');
+    }
+
+    public function attendees(Request $request, Training $training)
+    {
+        $this->authorizeOwner($request, $training);
+
+        return view('trainer.attendees', [
+            'training' => $training,
+            'attendees' => $training->attendees()->orderBy('registrations.created_at')->get(),
+        ]);
+    }
+
+    public function attendeesCsv(Request $request, Training $training)
+    {
+        $this->authorizeOwner($request, $training);
+        $rows = $training->attendees()->orderBy('registrations.created_at')->get();
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows Arabic correctly
+            fputcsv($out, ['الاسم', 'البريد', 'تاريخ التسجيل']);
+            foreach ($rows as $u) {
+                // Neutralise spreadsheet formulas in user-controlled cells.
+                $safe = fn (string $v) => preg_match('/^[=+\-@\t\r]/', $v) ? "'".$v : $v;
+                fputcsv($out, [$safe($u->name), $safe($u->email), $u->pivot->created_at]);
+            }
+            fclose($out);
+        }, 'attendees-'.$training->id.'.csv', ['Content-Type' => 'text/csv; charset=utf-8']);
+    }
+
+    private function authorizeOwner(Request $request, Training $training): void
+    {
+        abort_unless($training->isOwnedBy($request->user()), 403, 'هذا التدريب ليس من تدريباتك.');
     }
 }

@@ -54,7 +54,7 @@ class TrainerMaterialsController extends Controller
     public function destroyResource(Request $request, Training $training, TrainingResource $resource): RedirectResponse
     {
         $this->authorizeOwner($request, $training);
-        abort_unless($resource->training_id === $training->id, 404);
+        abort_unless((int) $resource->training_id === (int) $training->id, 404);
 
         $resource->delete();
 
@@ -63,6 +63,6 @@ class TrainerMaterialsController extends Controller
 
     private function authorizeOwner(Request $request, Training $training): void
     {
-        abort_unless($training->trainer_id === $request->user()->id, 403);
+        abort_unless($training->isOwnedBy($request->user()), 403, 'هذا التدريب ليس من تدريباتك.');
     }
 }

@@ -18,6 +18,11 @@
                     <div class="card" style="background:#f1eeff;border:0;padding:16px"><small class="muted">الوقت</small><div style="font-size:21px;font-weight:800">{{ $training->starts_at->format('H:i') }}</div></div>
                     <div class="card" style="background:#f1eeff;border:0;padding:16px"><small class="muted">المدة</small><div style="font-size:21px;font-weight:800">{{ $training->duration_minutes }} دقيقة</div></div>
                 </div>
+                <p class="muted" style="margin-top:12px;font-size:14px">التوقيت: {{ config('app.timezone') }}</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+                    <a class="btn btn-light" href="{{ route('trainings.calendar', $training) }}">أضف إلى التقويم (.ics)</a>
+                    <a class="btn btn-light" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text={{ urlencode($training->title) }}&dates={{ $training->starts_at->copy()->utc()->format('Ymd\THis\Z') }}/{{ $training->starts_at->copy()->utc()->addMinutes($training->duration_minutes)->format('Ymd\THis\Z') }}">Google Calendar</a>
+                </div>
             </div>
             @php($past = $training->starts_at->isPast())
             @if($canSeeLink)
@@ -70,7 +75,9 @@
                             <form method="POST" action="{{ route('trainings.cancel', $training) }}">@csrf @method('DELETE')<button class="btn btn-danger btn-block" type="submit">إلغاء الحجز</button></form>
                         @else
                             <h2 style="font-size:22px;margin-bottom:10px">احجز مقعدك</h2>
-                            <form method="POST" action="{{ route('trainings.register', $training) }}">@csrf<button class="btn btn-primary btn-block" type="submit">تأكيد الحجز</button></form>
+                            @if($seatsLeft !== null)<p class="muted" style="margin-bottom:10px">{{ $seatsLeft > 0 ? 'المقاعد المتبقية: '.$seatsLeft : 'اكتملت المقاعد' }}</p>@endif
+                            <p class="muted" style="margin-bottom:10px;font-size:13px">سيرى المدرّب اسمك وبريدك كمسجّل.</p>
+                            <form method="POST" action="{{ route('trainings.register', $training) }}">@csrf<button class="btn btn-primary btn-block" type="submit" @disabled($seatsLeft === 0)>{{ $seatsLeft === 0 ? 'اكتملت المقاعد' : 'تأكيد الحجز' }}</button></form>
                         @endif
                     </div>
                 @endif

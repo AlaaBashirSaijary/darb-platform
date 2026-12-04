@@ -63,6 +63,12 @@
                 @endforeach
             </nav>
         </div>
+        <form method="GET" action="{{ route('home') }}#trainings" class="form" style="flex-direction:row;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+            <input class="input" style="flex:1 1 220px" type="search" name="q" value="{{ $q }}" placeholder="ابحث عن تدريب..." maxlength="100" aria-label="بحث">
+            <select class="input" style="flex:0 1 160px" name="platform" aria-label="المنصة"><option value="">كل المنصات</option>@foreach(\App\Models\Training::PLATFORMS as $k => $l)<option value="{{ $k }}" @selected($platform === $k)>{{ $l }}</option>@endforeach</select>
+            @if($category)<input type="hidden" name="category" value="{{ $category }}">@endif
+            <button class="btn btn-primary" type="submit">بحث</button>
+        </form>
         @if($trainings->isEmpty())
             <div class="card empty">لا توجد تدريبات قادمة في هذا القسم حالياً.</div>
         @else

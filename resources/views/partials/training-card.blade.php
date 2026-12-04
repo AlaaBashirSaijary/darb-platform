@@ -9,5 +9,6 @@
         <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18"/></svg>{{ $training->starts_at->locale('ar')->translatedFormat('l j F') }}</span>
         <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ $training->starts_at->format('H:i') }} · {{ $training->duration_minutes }} دقيقة</span>
     </div>
+    @if($training->capacity)<p class="muted" style="font-size:14px">{{ max(0, $training->capacity - ($training->attendees_count ?? 0)) > 0 ? 'متبقي '.max(0, $training->capacity - ($training->attendees_count ?? 0)).' مقعد' : 'اكتملت المقاعد' }}</p>@endif
     <a href="{{ route('trainings.show', $training) }}" class="btn btn-dark btn-block" style="margin-top:6px">التفاصيل والحجز</a>
 </article>

@@ -46,6 +46,9 @@
 </header>
 
 <main>
+    @if(session('error'))
+        <div class="container" style="padding-top:18px"><div class="alert" role="alert" style="background:#fff0f0;color:#9b1c1c;border-color:#f5c2c2">{{ session('error') }}</div></div>
+    @endif
     @if(session('status'))
         <div class="container" style="padding-top:18px"><div class="alert" role="status">{{ session('status') }}</div></div>
     @endif

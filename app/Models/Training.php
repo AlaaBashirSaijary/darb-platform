@@ -26,7 +26,7 @@ class Training extends Model
 
     protected $fillable = [
         'trainer_id', 'title', 'description', 'summary', 'category',
-        'platform', 'meeting_url', 'starts_at', 'duration_minutes',
+        'platform', 'meeting_url', 'starts_at', 'duration_minutes', 'capacity',
     ];
 
     protected function casts(): array
@@ -64,6 +64,22 @@ class Training extends Model
         return self::CATEGORIES[$this->category] ?? $this->category;
     }
 
+    /** Compare as ints: some PDO drivers return numeric columns as strings. */
+    public function isOwnedBy(?User $user): bool
+    {
+        return $user !== null && (int) $this->trainer_id === (int) $user->id;
+    }
+
+    public function isFull(): bool
+    {
+        return $this->capacity !== null && $this->attendees()->count() >= $this->capacity;
+    }
+
+    public function seatsLeft(): ?int
+    {
+        return $this->capacity === null ? null : max(0, $this->capacity - $this->attendees()->count());
+    }
+
     /** Only the trainer and registered attendees may see the meeting link. */
     public function canSeeMeetingUrl(?User $user): bool
     {
@@ -71,7 +87,19 @@ class Training extends Model
             return false;
         }
 
-        return $user->id === $this->trainer_id
-            || $this->attendees()->whereKey($user->id)->exists();
+        return $this->isOwnedBy($user) || $this->attendees()->whereKey($user->id)->exists();
+    }
+
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        $term = trim((string) $term);
+        if ($term === '') {
+            return $query;
+        }
+        $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($term)).'%';
+
+        return $query->where(function (Builder $q) use ($like) {
+            $q->whereRaw('lower(title) like ?', [$like])->orWhereRaw('lower(description) like ?', [$like]);
+        });
     }
 }
