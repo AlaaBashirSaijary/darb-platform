@@ -69,6 +69,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/cafe/{post}/report', [CafeController::class, 'report'])->name('cafe.report')->middleware('throttle:10,1');
     Route::post('/u/{user}/follow', [PeopleController::class, 'follow'])->name('people.follow');
     Route::delete('/u/{user}/follow', [PeopleController::class, 'unfollow'])->name('people.unfollow');
+    Route::get('/messages', [\App\Http\Controllers\MessageController::class, 'index'])->name('messages.index');
+    Route::get('/messages/{user}', [\App\Http\Controllers\MessageController::class, 'show'])->name('messages.show');
+    Route::get('/messages/{user}/poll', [\App\Http\Controllers\MessageController::class, 'poll'])->middleware('throttle:120,1')->name('messages.poll');
+    Route::post('/messages/{user}', [\App\Http\Controllers\MessageController::class, 'store'])->middleware('throttle:30,1')->name('messages.store');
+    Route::post('/messages/{user}/block', [\App\Http\Controllers\MessageController::class, 'block'])->name('messages.block');
+    Route::delete('/messages/{user}/block', [\App\Http\Controllers\MessageController::class, 'unblock'])->name('messages.unblock');
     Route::get('/profile', [PeopleController::class, 'editProfile'])->name('profile.edit');
     Route::put('/profile', [PeopleController::class, 'updateProfile'])->name('profile.update');
 

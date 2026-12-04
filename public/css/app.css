@@ -404,3 +404,20 @@ details > summary::-webkit-details-marker { display: none; }
 .rec-badge { inset-inline-start: auto; inset-inline-end: 14px; inset-block-start: 14px; background: rgba(15, 27, 61, .85); }
 #rec-files { margin-top: 14px; display: grid; gap: 8px; }
 #rec-files a.btn { justify-self: start; }
+
+/* Private messages */
+.dm-badge { display: inline-block; min-width: 20px; padding: 1px 6px; margin-inline-start: 6px; border-radius: 99px; background: var(--coral, #ff6a4d); color: #fff; font-size: 12px; font-weight: 700; text-align: center; }
+.dm-thread { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 14px 18px; }
+.dm-thread.is-unread { border-color: var(--blue); }
+.dm-thread-main { display: grid; min-width: 0; }
+.dm-preview { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-meta { display: grid; justify-items: end; gap: 4px; }
+.dm-wrap { padding-block: 22px 40px; max-width: 760px; }
+.dm-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+.dm-top h1 { font-size: 24px; margin: 4px 0 0; }
+.dm-log { height: min(60vh, 520px); overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+.dm-msg { max-width: 80%; background: var(--tint); padding: 8px 12px; border-radius: 14px; align-self: flex-end; word-break: break-word; }
+.dm-msg.mine { align-self: flex-start; background: var(--blue); color: #fff; }
+.dm-msg small { display: block; opacity: .7; font-size: 11px; margin-top: 2px; }
+.dm-form { display: flex; gap: 8px; margin-top: 12px; align-items: flex-end; }
+.dm-form .input { flex: 1; resize: none; }

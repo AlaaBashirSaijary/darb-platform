@@ -29,6 +29,7 @@ class User extends Authenticatable
         'city',
         'is_public',
         'locale',
+        'accepts_messages',
     ];
 
     /**
@@ -52,6 +53,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_public' => 'boolean',
+            'accepts_messages' => 'boolean',
         ];
     }
 
@@ -108,6 +110,36 @@ class User extends Authenticatable
     public function isFollowing(User $other): bool
     {
         return $this->following()->whereKey($other->id)->exists();
+    }
+
+    public function hasBlocked(User $other): bool
+    {
+        return \Illuminate\Support\Facades\DB::table('user_blocks')->where('blocker_id', $this->id)->where('blocked_id', $other->id)->exists();
+    }
+
+    public function unreadMessagesCount(): int
+    {
+        return \App\Models\DirectMessage::where('recipient_id', $this->id)->whereNull('read_at')->count();
+    }
+
+    /**
+     * Anti-spam rules for private messages: the recipient accepts messages, nobody blocked anybody, and the two
+     * already have a link (public profile, a shared training, or an existing conversation).
+     */
+    public function canMessage(User $to): bool
+    {
+        if ((int) $this->id === (int) $to->id || ! $to->accepts_messages || $this->hasBlocked($to) || $to->hasBlocked($this)) {
+            return false;
+        }
+        if ($to->is_public) {
+            return true;
+        }
+        $talked = \App\Models\DirectMessage::where(fn ($q) => $q->where('sender_id', $this->id)->where('recipient_id', $to->id))
+            ->orWhere(fn ($q) => $q->where('sender_id', $to->id)->where('recipient_id', $this->id))->exists();
+
+        return $talked
+            || $this->trainings()->whereHas('attendees', fn ($q) => $q->whereKey($to->id))->exists()
+            || $to->trainings()->whereHas('attendees', fn ($q) => $q->whereKey($this->id))->exists();
     }
 
     /** Profile pages are visible only to the owner and when the member opted in. */

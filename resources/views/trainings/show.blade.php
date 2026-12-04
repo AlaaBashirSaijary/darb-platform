@@ -83,6 +83,7 @@
             <div class="card">
                 <div class="muted" style="font-size:14px">{{ __('المدرّب') }}</div>
                 <div style="font-size:22px;font-weight:800">{{ $training->trainer->name }}</div>
+                @auth @if(auth()->user()->canMessage($training->trainer))<a class="btn btn-light btn-sm" style="margin-top:10px" href="{{ route('messages.show', $training->trainer) }}">✉ {{ __('راسل المدرّب') }}</a>@endif @endauth
             </div>
         </div>
         <div class="side">

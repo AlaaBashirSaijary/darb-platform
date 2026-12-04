@@ -10,6 +10,7 @@
         <div class="field"><label for="city">{{ __('المدينة') }}</label><input class="input" id="city" name="city" value="{{ old('city', $user->city) }}" maxlength="60"></div>
         <div class="field"><label for="bio">{{ __('نبذة') }}</label><textarea class="input" id="bio" name="bio" rows="4" maxlength="600">{{ old('bio', $user->bio) }}</textarea></div>
         <div class="field"><label style="font-weight:600"><input type="checkbox" name="is_public" value="1" @checked(old('is_public', $user->is_public))> {{ __('أظهر ملفي في دليل الأعضاء') }}</label><span class="hint">{{ __('يظهر الاسم والعنوان والمدينة والنبذة فقط.') }}</span></div>
+        <div class="field"><label style="font-weight:600"><input type="checkbox" name="accepts_messages" value="1" @checked(old('accepts_messages', $user->accepts_messages))> {{ __('اسمح للأعضاء بمراسلتي') }}</label><span class="hint">{{ __('يمكنك حظر أي عضو من صفحة المحادثة.') }}</span></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" type="submit">{{ __('حفظ') }}</button>@if($user->is_public)<a class="btn btn-light" href="{{ route('people.show', $user) }}">{{ __('عرض ملفي') }}</a>@endif</div>
     </form>
 </div></div>

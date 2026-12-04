@@ -41,6 +41,8 @@
                     <a href="{{ route('trainer.index') }}">{{ __('لوحة المدرّب') }}</a>
                     <a href="{{ route('trainer.courses') }}">{{ __('دوراتي') }}</a>
                 @endif
+                @php($unreadDm = auth()->user()->unreadMessagesCount())
+                <a href="{{ route('messages.index') }}">{{ __('الرسائل') }}@if($unreadDm)<span class="dm-badge">{{ $unreadDm }}</span>@endif</a>
                 <a href="{{ route('mine') }}">{{ __('حجوزاتي') }}</a>
                 <a href="{{ route('profile.edit') }}">{{ __('ملفي') }}</a>
                 <form method="POST" action="{{ route('logout') }}">@csrf<button class="link" type="submit">{{ __('خروج') }}</button></form>

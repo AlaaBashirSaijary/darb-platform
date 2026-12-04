@@ -26,6 +26,10 @@
         @auth
             @if($isMe)
                 <a class="btn btn-primary btn-block" style="margin-top:12px" href="{{ route('profile.edit') }}">{{ __('تعديل ملفي') }}</a>
+            @else
+                @if(auth()->user()->canMessage($person))<a class="btn btn-sun btn-block" style="margin-top:12px" href="{{ route('messages.show', $person) }}">✉ {{ __('أرسل رسالة') }}</a>@endif
+            @endif
+            @if($isMe)
             @elseif($isFollowing)
                 <form method="POST" action="{{ route('people.unfollow', $person) }}" style="margin-top:12px">@csrf @method('DELETE')<button class="btn btn-light btn-block" type="submit">{{ __('إلغاء المتابعة') }}</button></form>
             @else
