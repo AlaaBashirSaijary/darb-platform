@@ -7,8 +7,8 @@
         <div class="card">
             <div style="line-height:1.9">{!! nl2br(e($post->body)) !!}</div>
             <div class="meta" style="margin-top:14px">
-                <span>بقلم: @if($post->user->is_public)<a href="{{ route('people.show', $post->user) }}" style="color:var(--sign);font-weight:700">{{ $post->user->name }}</a>@else{{ $post->user->name }}@endif</span>
-                <span>{{ $post->created_at->locale('ar')->diffForHumans() }}</span>
+                <span>بقلم: @if($post->user->is_public)<a href="{{ route('people.show', $post->user) }}" style="color:var(--link);font-weight:700">{{ $post->user->name }}</a>@else{{ $post->user->name }}@endif</span>
+                <span>{{ $post->created_at->diffForHumans() }}</span>
             </div>
             @auth
                 <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
@@ -24,7 +24,7 @@
         @foreach($post->replies as $r)
             <div class="card" style="padding:18px">
                 <div style="line-height:1.9">{!! nl2br(e($r->body)) !!}</div>
-                <div class="meta" style="margin-top:8px"><span>{{ $r->user->name }}</span><span>{{ $r->created_at->locale('ar')->diffForHumans() }}</span>
+                <div class="meta" style="margin-top:8px"><span>{{ $r->user->name }}</span><span>{{ $r->created_at->diffForHumans() }}</span>
                     @auth @if(auth()->id() === $r->user_id || auth()->id() === $post->user_id)
                         <form method="POST" action="{{ route('cafe.reply.destroy', [$post, $r]) }}">@csrf @method('DELETE')<button class="link" type="submit" style="background:none;border:0;color:var(--danger);cursor:pointer;font:inherit">حذف</button></form>
                     @endif @endauth

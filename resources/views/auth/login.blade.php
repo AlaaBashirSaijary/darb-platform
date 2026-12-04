@@ -10,7 +10,7 @@
             <div class="field"><label for="password">كلمة المرور</label><input class="input ltr" type="password" id="password" name="password" required autocomplete="current-password"></div>
             <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="remember" value="1"> تذكّرني</label>
             <button class="btn btn-primary btn-block" type="submit">دخول</button>
-            <p class="muted">ليس لديك حساب؟ <a href="{{ route('register') }}" style="color:var(--sign);font-weight:800">أنشئ حساباً</a></p>
+            <p class="muted">ليس لديك حساب؟ <a href="{{ route('register') }}" style="color:var(--link);font-weight:800">أنشئ حساباً</a></p>
         </form>
     </div>
 </div>

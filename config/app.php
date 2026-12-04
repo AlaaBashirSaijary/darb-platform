@@ -80,7 +80,13 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    // Supported UI languages (add a lang/<code>.json file + an entry here to add a language).
+    'locales' => [
+        'ar' => ['name' => 'العربية', 'dir' => 'rtl'],
+        'en' => ['name' => 'English', 'dir' => 'ltr'],
+    ],
+
+    'locale' => env('APP_LOCALE', 'ar'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

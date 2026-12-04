@@ -14,7 +14,7 @@
             <div class="card">
                 <h2 style="font-size:26px;margin-bottom:18px">موعد التدريب</h2>
                 <div class="row">
-                    <div class="card" style="background:var(--tint);border:0;padding:16px"><small class="muted">اليوم</small><div style="font-size:21px;font-weight:800">{{ $training->starts_at->locale('ar')->translatedFormat('l j F') }}</div></div>
+                    <div class="card" style="background:var(--tint);border:0;padding:16px"><small class="muted">اليوم</small><div style="font-size:21px;font-weight:800">{{ $training->starts_at->translatedFormat('l j F') }}</div></div>
                     <div class="card" style="background:var(--tint);border:0;padding:16px"><small class="muted">الوقت</small><div style="font-size:21px;font-weight:800">{{ $training->starts_at->format('H:i') }}</div></div>
                     <div class="card" style="background:var(--tint);border:0;padding:16px"><small class="muted">المدة</small><div style="font-size:21px;font-weight:800">{{ $training->duration_minutes }} دقيقة</div></div>
                 </div>

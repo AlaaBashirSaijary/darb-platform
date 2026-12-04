@@ -28,6 +28,13 @@ Route::get('/cafe', [CafeController::class, 'index'])->name('cafe.index');
 Route::get('/cafe/{post}', [CafeController::class, 'show'])->name('cafe.show');
 Route::get('/people', [PeopleController::class, 'index'])->name('people.index');
 Route::get('/u/{user}', [PeopleController::class, 'show'])->name('people.show');
+Route::get('/lang/{locale}', function (\Illuminate\Http\Request $request, string $locale) {
+    abort_unless(array_key_exists($locale, config('app.locales')), 404);
+    $request->session()->put('locale', $locale);
+    $request->user()?->update(['locale' => $locale]);
+
+    return redirect()->back(fallback: route('home'));
+})->name('lang');
 Route::get('/offline', fn () => view('offline'))->name('offline');
 Route::get('/trainings/{training}', [TrainingController::class, 'show'])->name('trainings.show');
 Route::get('/trainings/{training}/calendar.ics', [TrainingController::class, 'calendar'])->name('trainings.calendar');

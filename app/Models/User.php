@@ -28,6 +28,7 @@ class User extends Authenticatable
         'bio',
         'city',
         'is_public',
+        'locale',
     ];
 
     /**

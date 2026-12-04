@@ -9,7 +9,7 @@
             <h1 style="font-size:clamp(28px,5vw,44px);margin:10px 0">{{ $cert->user->name }}</h1>
             <p>{{ $cert->kind === 'course' ? 'أتمّ بنجاح جميع دروس' : 'شارك في' }}</p>
             <h2 style="font-size:clamp(22px,4vw,30px);margin:8px 0 18px">{{ $cert->title }}</h2>
-            <p class="muted">المدرّب: {{ $cert->issuer }} · {{ $cert->created_at->locale('ar')->translatedFormat('j F Y') }}</p>
+            <p class="muted">المدرّب: {{ $cert->issuer }} · {{ $cert->created_at->translatedFormat('j F Y') }}</p>
             <p class="muted ltr" style="margin-top:14px;font-size:14px">رمز التحقق: {{ $cert->code }}</p>
         </div>
     </div>

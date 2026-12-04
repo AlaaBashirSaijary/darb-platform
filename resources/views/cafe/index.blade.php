@@ -13,7 +13,7 @@
                 <div class="t-top"><span class="badge recording">{{ $p->kind_label }}</span><span>{{ $p->category_label }}</span></div>
                 <h3><a href="{{ route('cafe.show', $p) }}">{{ $p->title }}</a></h3>
                 <p class="muted">{{ \Illuminate\Support\Str::limit($p->body, 160) }}</p>
-                <div class="meta"><span>{{ $p->user->name }}</span><span>{{ $p->replies_count }} رد</span><span>{{ $p->created_at->locale('ar')->diffForHumans() }}</span></div>
+                <div class="meta"><span>{{ $p->user->name }}</span><span>{{ $p->replies_count }} رد</span><span>{{ $p->created_at->diffForHumans() }}</span></div>
             </article>
         @empty
             <div class="card empty">المقهى هادئ الآن. كن أول من يبدأ الحديث.</div>

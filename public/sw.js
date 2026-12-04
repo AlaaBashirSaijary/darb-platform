@@ -1,5 +1,5 @@
 // Darb service worker: offline fallback + fast static assets.
-const VERSION = 'darb-v2';
+const VERSION = 'darb-v3';
 const PRECACHE = ['/offline', '/css/app.css', '/js/app.js', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {

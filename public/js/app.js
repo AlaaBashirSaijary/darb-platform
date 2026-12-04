@@ -29,3 +29,14 @@ installButtons.forEach((b) =>
   })
 );
 window.addEventListener('appinstalled', () => installButtons.forEach((x) => (x.hidden = true)));
+
+// Theme toggle: explicit choice is remembered; otherwise the system preference applies.
+document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const root = document.documentElement;
+    const current = root.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = current === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('darb-theme', next); } catch (e) {}
+  });
+});
