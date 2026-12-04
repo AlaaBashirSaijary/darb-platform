@@ -1,5 +1,18 @@
 @extends('layouts.app')
 @section('title', $training->title)
+@section('description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', ($training->description ?: $training->title).' — '.__('مع').' '.$training->trainer->name.' · '.$training->starts_at->translatedFormat('j F Y'))), 155))
+@push('jsonld')
+<script type="application/ld+json">{!! json_encode(array_filter([
+    '@context' => 'https://schema.org', '@type' => 'Event', 'name' => $training->title,
+    'description' => $training->description ?: $training->title,
+    'startDate' => $training->starts_at->toIso8601String(), 'endDate' => $training->endsAt()->toIso8601String(),
+    'eventStatus' => 'https://schema.org/EventScheduled', 'eventAttendanceMode' => 'https://schema.org/OnlineEventAttendanceMode',
+    'location' => ['@type' => 'VirtualLocation', 'url' => route('trainings.show', $training)],
+    'image' => $training->cover_url ? [url($training->cover_url)] : null,
+    'organizer' => ['@type' => 'Person', 'name' => $training->trainer->name],
+    'offers' => ['@type' => 'Offer', 'url' => route('trainings.show', $training), 'price' => '0', 'priceCurrency' => 'USD', 'availability' => $training->isFull() ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock'],
+]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+@endpush
 @if($training->cover_url)@section('og_image', url($training->cover_url))@endif
 @section('content')
 <section class="page-head">
@@ -12,7 +25,7 @@
 <div class="container pull-up">
     <div class="layout-2">
         <div class="main">
-            @if($training->cover_url)<img class="cover-hero" src="{{ $training->cover_url }}" alt="">@endif
+            @if($training->cover_url)<img class="cover-hero" src="{{ $training->cover_url }}" alt="{{ $training->title }}" width="1280" height="640" fetchpriority="high">@endif
             <div class="card">
                 <h2 style="font-size:26px;margin-bottom:18px">{{ __('موعد التدريب') }}</h2>
                 <div class="row">

@@ -4,8 +4,24 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>@yield('title', __('درب')) {{ __('— تدريبات أونلاين تفاعلية') }}</title>
-    @hasSection('og_image')<meta property="og:image" content="@yield('og_image')">@endif
-    <meta name="description" content="@yield('description', __('احجز مقعدك في تدريبات أونلاين مباشرة وانضم بضغطة واحدة عبر Zoom أو Google Meet.'))">
+    @php($seoTitle = trim($__env->yieldContent('title', __('درب')).' '.__('— تدريبات أونلاين تفاعلية')))
+    @php($seoDesc = trim($__env->yieldContent('description')) ?: __('منصة درب: احجز مقعدك في تدريبات أونلاين مباشرة وتفاعلية، وتعلّم من دورات مسجّلة وبث مباشر مدمج، وتعرّف على خبراء في مقهى المجتمع.'))
+    @php($seoImage = trim($__env->yieldContent('og_image')) ?: asset('icons/og-default.jpg'))
+    <meta name="description" content="{{ $seoDesc }}">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:site_name" content="{{ __('درب') }}">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDesc }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ $seoImage }}">
+    <meta property="og:locale" content="{{ app()->getLocale() === 'ar' ? 'ar_AR' : 'en_US' }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDesc }}">
+    <meta name="twitter:image" content="{{ $seoImage }}">
+    <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => __('درب'), 'url' => url('/'), 'logo' => asset('icons/icon-512.png')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+    @stack('jsonld')
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0f1b3d">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
@@ -57,7 +73,7 @@
                 <summary class="icon-btn" aria-label="{{ __('اللغة') }}" title="{{ __('اللغة') }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></summary>
                 <div class="menu-pop">
                     @foreach(config('app.locales') as $code => $meta)
-                        <a href="{{ route('lang', $code) }}" hreflang="{{ $code }}" lang="{{ $code }}" @if($code === app()->getLocale()) aria-current="true" @endif>{{ $meta['name'] }}@if($code === app()->getLocale())<span aria-hidden="true">✓</span>@endif</a>
+                        <a href="{{ route('lang', $code) }}" rel="nofollow" hreflang="{{ $code }}" lang="{{ $code }}" @if($code === app()->getLocale()) aria-current="true" @endif>{{ $meta['name'] }}@if($code === app()->getLocale())<span aria-hidden="true">✓</span>@endif</a>
                     @endforeach
                 </div>
             </details>
@@ -95,6 +111,7 @@
             </div>
             <div>
                 <h4>{{ __('للمدرّبين') }}</h4>
+                <a href="{{ route('for-trainers') }}">{{ __('لماذا تدرّب على درب؟') }}</a>
                 <a href="{{ auth()->check() && auth()->user()->isTrainer() ? route('trainer.index') : route('register') }}">{{ __('أنشئ تدريبك') }}</a>
                 @foreach(config('app.locales') as $code => $meta)
                     @if($code !== app()->getLocale())<a href="{{ route('lang', $code) }}" hreflang="{{ $code }}" lang="{{ $code }}">{{ $meta['name'] }}</a>@endif

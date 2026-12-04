@@ -1,5 +1,7 @@
 @extends('layouts.app')
 @section('title', $person->name)
+@section('description', \Illuminate\Support\Str::limit(trim(($person->headline ? $person->headline.'. ' : '').preg_replace('/\s+/u', ' ', (string) $person->bio)), 155))
+@section('og_type', 'profile')
 @section('content')
 <section class="page-head"><div class="container">
     <span class="pill">{{ $person->role === 'trainer' ? __('مدرّب') : __('متدرّب') }}@if($person->city) · {{ $person->city }}@endif</span>

@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', __('الدورات'))
+@section('description', __('دورات مسجّلة بالفيديو والنص والملفات من مدرّبين على درب. تعلّم في الوقت الذي يناسبك.'))
 @section('content')
 <section class="page-head"><div class="container"><h1>{{ __('الدورات المسجّلة') }}</h1><p>{{ __('تعلّم في الوقت الذي يناسبك: دروس مرتبة بالفيديو والنص والملفات.') }}</p></div></section>
 <div class="container pull-up">

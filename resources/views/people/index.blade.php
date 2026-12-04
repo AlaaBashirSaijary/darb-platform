@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', __('الأعضاء'))
+@section('description', __('دليل أعضاء درب: مدرّبون ومتدرّبون يشاركون خبراتهم. تعرّف وتابع وراسل.'))
 @section('content')
 <section class="page-head"><div class="container"><h1>{{ __('أعضاء درب') }}</h1><p>{{ __('تعرّف على مدرّبين ومتدرّبين يشاركونك الاهتمام، وتابع من يلهمك.') }}</p></div></section>
 <div class="container pull-up">

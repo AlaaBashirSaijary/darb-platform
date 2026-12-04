@@ -1,5 +1,15 @@
 @extends('layouts.app')
 @section('title', $course->title)
+@section('description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', $course->description ?: $course->title)), 155))
+@push('jsonld')
+<script type="application/ld+json">{!! json_encode(array_filter([
+    '@context' => 'https://schema.org', '@type' => 'Course', 'name' => $course->title,
+    'description' => $course->description ?: $course->title,
+    'provider' => ['@type' => 'Person', 'name' => $course->trainer->name],
+    'image' => $course->cover_url ? url($course->cover_url) : null,
+    'inLanguage' => 'ar',
+]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+@endpush
 @if($course->cover_url)@section('og_image', url($course->cover_url))@endif
 @section('content')
 <section class="page-head"><div class="container">
@@ -9,7 +19,7 @@
     @unless($course->is_published)<p style="color:var(--amber-2)">{{ __('مسودة: لا يراها غيرك.') }}</p>@endunless
 </div></section>
 <div class="container pull-up"><div class="layout-2">
-    <div class="main">@if($course->cover_url)<img class="cover-hero" src="{{ $course->cover_url }}" alt="">@endif<div class="card">
+    <div class="main">@if($course->cover_url)<img class="cover-hero" src="{{ $course->cover_url }}" alt="{{ $course->title }}" width="1280" height="640" fetchpriority="high">@endif<div class="card">
         <h2 style="font-size:24px;margin-bottom:14px">{{ __('محتوى الدورة (') }}{{ $course->lessons->count() }} {{ __('درس)') }}</h2>
         @if($course->lessons->isEmpty())
             <p class="muted">{{ __('لم تُضف دروس بعد.') }}</p>

@@ -1,5 +1,7 @@
 @extends('layouts.app')
 @section('title', $post->title)
+@section('description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', $post->body)), 155))
+@section('og_type', 'article')
 @section('content')
 <section class="page-head"><div class="container"><a href="{{ route('cafe.index') }}">{{ __('← المقهى') }}</a><h1>{{ $post->title }}</h1><p>{{ $post->kind_label }} · {{ $post->category_label }}</p></div></section>
 <div class="container pull-up"><div class="layout-2">

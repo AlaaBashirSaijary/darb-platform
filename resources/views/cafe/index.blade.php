@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', __('المقهى'))
+@section('description', __('مقهى درب: مجتمع الخبرات. اطرح سؤالاً، شارك تجربتك، أو ادعُ لقاءً مع أصحاب الاهتمام نفسه.'))
 @section('content')
 <section class="page-head"><div class="container"><h1>{{ __('المقهى') }}</h1><p>{{ __('مكان تلتقي فيه الخبرات: اسأل، شارك تجربتك، أو ادعُ أحدهم إلى لقاء قهوة أونلاين.') }}</p></div></section>
 <div class="container pull-up"><div class="layout-2">

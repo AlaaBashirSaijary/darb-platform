@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->redirectGuestsTo('/login');
         $middleware->appendToGroup('web', \App\Http\Middleware\SetLocale::class);
+        $middleware->appendToGroup('web', \App\Http\Middleware\SeoHeaders::class);
         // Behind a host's HTTPS proxy: trust forwarded headers so URLs stay https (required for PWA).
         $middleware->trustProxies(at: '*');
     })
