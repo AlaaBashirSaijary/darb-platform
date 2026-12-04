@@ -14,6 +14,14 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
 Route::get('/courses/{course}', [CourseController::class, 'show'])->name('courses.show');
 Route::get('/certificates/{code}', [FeedbackController::class, 'show'])->name('certificates.show');
+// Trigger from a free external cron (e.g. cron-job.org) every 10 minutes; needs CRON_TOKEN in the environment.
+Route::match(['GET', 'POST'], '/cron/reminders', function (\Illuminate\Http\Request $request) {
+    $token = (string) config('app.cron_token');
+    $given = (string) ($request->header('X-Cron-Token') ?: $request->query('token'));
+    abort_if($token === '' || ! hash_equals($token, $given), 404);
+
+    return response()->json(['sent' => \App\Console\Commands\SendTrainingReminders::dispatchReminders()]);
+})->middleware('throttle:30,1');
 Route::get('/offline', fn () => view('offline'))->name('offline');
 Route::get('/trainings/{training}', [TrainingController::class, 'show'])->name('trainings.show');
 Route::get('/trainings/{training}/calendar.ics', [TrainingController::class, 'calendar'])->name('trainings.calendar');
