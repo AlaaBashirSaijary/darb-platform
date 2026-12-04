@@ -33,6 +33,9 @@
             <a href="{{ route('people.index') }}">{{ __('الأعضاء') }}</a>
             <span class="spacer"></span>
             @auth
+                @if(auth()->user()->isAdmin())
+                    <a href="{{ route('admin.moderation') }}">{{ __('الإشراف') }}</a>
+                @endif
                 @if(auth()->user()->isTrainer())
                     <a href="{{ route('trainer.index') }}">{{ __('لوحة المدرّب') }}</a>
                     <a href="{{ route('trainer.courses') }}">{{ __('دوراتي') }}</a>

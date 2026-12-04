@@ -67,6 +67,9 @@ return [
 
     'cron_token' => env('CRON_TOKEN', ''),
 
+    // Comma-separated emails of platform moderators (register that account first).
+    'admin_emails' => array_filter(array_map(fn ($e) => strtolower(trim($e)), explode(',', (string) env('ADMIN_EMAILS', '')))),
+
     'timezone' => env('APP_TIMEZONE', 'UTC'),
 
     /*

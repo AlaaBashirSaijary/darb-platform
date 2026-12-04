@@ -72,6 +72,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [PeopleController::class, 'editProfile'])->name('profile.edit');
     Route::put('/profile', [PeopleController::class, 'updateProfile'])->name('profile.update');
 
+    Route::middleware('admin')->prefix('admin')->group(function () {
+        Route::get('/moderation', [\App\Http\Controllers\AdminModerationController::class, 'index'])->name('admin.moderation');
+        Route::post('/moderation/posts/{post}/dismiss', [\App\Http\Controllers\AdminModerationController::class, 'dismiss'])->name('admin.posts.dismiss');
+        Route::delete('/moderation/posts/{post}', [\App\Http\Controllers\AdminModerationController::class, 'destroy'])->name('admin.posts.destroy');
+        Route::delete('/moderation/replies/{reply}', [\App\Http\Controllers\AdminModerationController::class, 'destroyReply'])->name('admin.replies.destroy');
+    });
     Route::middleware('trainer')->prefix('trainer')->group(function () {
         Route::get('/', [TrainerController::class, 'index'])->name('trainer.index');
         Route::get('/courses', [TrainerCourseController::class, 'index'])->name('trainer.courses');

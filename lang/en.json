@@ -367,5 +367,19 @@
     "لا جلسات قادمة. انشر تدريبك الأول!": "No upcoming sessions. Publish your first training!",
     "انتهى": "Ended",
     "مفتوح للحجز": "Open for booking",
-    "أضف غلافاً جذاباً، والصق رابط Zoom أو Google Meet، وانشر.": "Add an eye-catching cover, paste your Zoom or Google Meet link, and publish."
+    "أضف غلافاً جذاباً، والصق رابط Zoom أو Google Meet، وانشر.": "Add an eye-catching cover, paste your Zoom or Google Meet link, and publish.",
+    "الإشراف": "Moderation",
+    "هذه الصفحة مخصصة لمشرفي المنصة.": "This page is for platform moderators.",
+    "تم تجاهل البلاغات وإعادة المشاركة.": "Reports dismissed and the post restored.",
+    "الإشراف على المقهى": "Café moderation",
+    "راجع المشاركات المُبلَّغ عنها: أعدها أو احذفها.": "Review reported posts: restore or delete them.",
+    "مشاركات مُبلَّغ عنها": "Reported posts",
+    "مخفية تلقائياً": "Auto-hidden",
+    "البلاغات": "Reports",
+    "بلاغ": "reports",
+    "مخفية": "Hidden",
+    "تجاهل البلاغات": "Dismiss reports",
+    "لا بلاغات حالياً. المقهى هادئ ☕": "No reports right now. The café is calm ☕",
+    "أحدث الردود": "Latest replies",
+    "حذف هذا الرد؟": "Delete this reply?"
 }

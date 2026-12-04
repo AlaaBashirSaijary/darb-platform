@@ -25,7 +25,7 @@ class CafeController extends Controller
 
     public function show(Post $post)
     {
-        abort_unless($post->reports_count < Post::HIDE_AT_REPORTS, 404);
+        abort_unless($post->reports_count < Post::HIDE_AT_REPORTS || auth()->user()?->isAdmin(), 404);
         $post->load('user', 'replies.user');
 
         return view('cafe.show', ['post' => $post]);

@@ -55,6 +55,11 @@ class User extends Authenticatable
         ];
     }
 
+    public function isAdmin(): bool
+    {
+        return $this->email !== null && in_array(strtolower($this->email), config('app.admin_emails', []), true);
+    }
+
     public function isTrainer(): bool
     {
         return $this->role === 'trainer';
