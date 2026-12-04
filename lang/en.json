@@ -134,7 +134,7 @@
     "تدريباتك المحجوزة وروابط الانضمام إليها.": "Your booked trainings and their join links.",
     "تدريبك «": "Your training «",
     "تذكّرني": "Remember me",
-    "تسجيل الجلسة": "Session recording",
+    "تسجيل الجلسة": "Record session",
     "تسجيل الدخول": "Sign in",
     "تصدر الشهادة بعد انتهاء التدريب.": "The certificate is issued after the training ends.",
     "تصفية": "Filter",
@@ -422,5 +422,13 @@
     "سحب الكلمة": "Take back the floor",
     "أنت تتحدث الآن": "You are speaking now",
     "يتحدث الآن": "is speaking",
-    "تعذّر استخدام الميكروفون لمنحك الكلمة.": "Could not use your microphone to give you the floor."
+    "تعذّر استخدام الميكروفون لمنحك الكلمة.": "Could not use your microphone to give you the floor.",
+    "الجلسة تُسجَّل": "Session is being recorded",
+    "إيقاف التسجيل": "Stop recording",
+    "الجزء": "Part",
+    "تنزيل": "Download",
+    "تم التسجيل. نزّل الملفات ثم ارفعها (YouTube أو Drive) وأضف الرابط من صفحة المواد:": "Recording done. Download the files, upload them (YouTube or Drive) and add the link from the materials page:",
+    "متصفحك لا يدعم التسجيل.": "Your browser does not support recording.",
+    "صفحة المواد": "Materials page",
+    "لديك تسجيل غير منزَّل. هل تريد المغادرة؟": "You have a recording that is not downloaded. Leave anyway?"
 }

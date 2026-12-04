@@ -30,8 +30,11 @@
     function setupMix() {
         ctx = new (window.AudioContext || window.webkitAudioContext)();
         mixDest = ctx.createMediaStreamDestination(); micDest = ctx.createMediaStreamDestination();
-        if (out.audio) { var src = ctx.createMediaStreamSource(out.audio); src.connect(mixDest); src.connect(micDest); }
         if (ctx.state === 'suspended') ctx.resume();
+    }
+    function connectMic() {
+        if (!out.audio) return;
+        var src = ctx.createMediaStreamSource(out.audio); src.connect(mixDest); src.connect(micDest);
     }
     /* The trainee holding the floor hears the trainer's mic only (never their own voice back); everyone else hears the mix. */
     function setSpeaker(id) {
@@ -89,12 +92,13 @@
         var v = videoTrack();
         stage.srcObject = v ? new MediaStream([v]) : null;
         msg(v ? '' : T.camOff);
+        recRestart();
     }
     function startMedia() {
         var tryGet = function (c) { return navigator.mediaDevices.getUserMedia(c); };
         return tryGet({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24 } }, audio: { echoCancellation: true, noiseSuppression: true } })
             .catch(function () { return tryGet({ audio: true }); })
-            .then(function (s) { out.cam = s.getVideoTracks().length ? s : null; out.audio = s.getAudioTracks().length ? s : null; });
+            .then(function (s) { out.cam = s.getVideoTracks().length ? s : null; out.audio = s.getAudioTracks().length ? s : null; connectMic(); });
     }
     function trainerStart() {
         $('btn-start').disabled = true;
@@ -105,7 +109,7 @@
             .then(function (d) {
                 epoch = d.epoch; status = 'live'; setBadge('live');
                 $('btn-start').hidden = true;
-                ['btn-mic', 'btn-cam', 'btn-screen', 'btn-end'].forEach(function (id) { $(id).hidden = false; });
+                ['btn-mic', 'btn-cam', 'btn-screen', 'btn-rec', 'btn-end'].forEach(function (id) { $(id).hidden = false; });
                 pushTracks(); msg(videoTrack() ? '' : T.camOff);
                 var h = document.createElement('div'); h.className = 'stage-badge'; h.textContent = '🔴 ' + T.live2; stage.parentNode.appendChild(h);
             }).catch(function () { $('btn-start').disabled = false; });
@@ -123,13 +127,53 @@
             $('btn-screen').classList.add('is-off'); pushTracks();
         }).catch(function () {});
     }
+    /* ---- local recording: the file never leaves the trainer's browser. A new segment starts whenever the video source changes. ---- */
+    var rec = { on: false, recorder: null, parts: [], seq: 0 };
+    function pickMime() {
+        var c = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+        for (var i = 0; i < c.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported(c[i])) return c[i];
+        return '';
+    }
+    function recSegmentStart() {
+        var tracks = []; var v = videoTrack(), a = audioFor(); if (v) tracks.push(v); if (a) tracks.push(a);
+        if (!tracks.length) return;
+        var mime = pickMime(), chunks = [], n = ++rec.seq;
+        var r = new MediaRecorder(new MediaStream(tracks), mime ? { mimeType: mime, videoBitsPerSecond: 1000000, audioBitsPerSecond: 96000 } : {});
+        r.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        r.onstop = function () {
+            var blob = new Blob(chunks, { type: (mime || 'video/webm').split(';')[0] }); chunks = [];
+            if (blob.size) { rec.parts.push({ n: n, blob: blob, ext: blob.type.indexOf('mp4') > -1 ? 'mp4' : 'webm' }); recRenderFiles(); }
+        };
+        r.start(4000); rec.recorder = r;
+    }
+    function recSegmentStop() { var r = rec.recorder; rec.recorder = null; if (r && r.state !== 'inactive') r.stop(); }
+    function recRestart() { if (rec.on) { recSegmentStop(); recSegmentStart(); } }
+    function recRenderFiles(done) {
+        var box = $('rec-files'); box.hidden = !rec.parts.length; box.innerHTML = '';
+        if (done || !rec.on) { var p0 = document.createElement('p'); p0.textContent = T.recDone + ' '; var m = document.createElement('a'); m.href = U.materials; m.textContent = T.materials; p0.appendChild(m); box.appendChild(p0); }
+        rec.parts.forEach(function (p) {
+            var a = document.createElement('a'); a.className = 'btn btn-light btn-sm'; a.href = URL.createObjectURL(p.blob);
+            a.download = 'darb-live-' + new Date().toISOString().slice(0, 10) + '-part' + p.n + '.' + p.ext;
+            a.textContent = '⬇ ' + T.download + ' — ' + T.part + ' ' + p.n + ' (' + Math.round(p.blob.size / 1048576) + ' MB)'; box.appendChild(a);
+        });
+    }
+    function recToggle() {
+        if (!window.MediaRecorder) { alert(T.recUnsupported); return; }
+        rec.on = !rec.on; var b = $('btn-rec');
+        if (rec.on) { recSegmentStart(); } else { recSegmentStop(); }
+        b.textContent = '⏺ ' + (rec.on ? T.recStop : T.recStart); b.classList.toggle('is-off', rec.on);
+        post(U.recording, { on: rec.on });
+        $('rec-badge').hidden = !rec.on;
+        if (!rec.on) setTimeout(function () { recRenderFiles(true); }, 400);
+    }
     function trainerEnd() {
         if (!confirm($('btn-end').textContent.trim() + ' ?')) return;
+        if (rec.on) { rec.on = false; recSegmentStop(); setTimeout(function () { recRenderFiles(true); }, 600); }
         post(U.end).then(function () {
             running = false; Object.keys(peers).forEach(function (k) { closePeer(peers[k]); });
             [out.cam, out.screen, out.audio].forEach(function (s) { if (s) s.getTracks().forEach(function (t) { t.stop(); }); });
             teardownSpeaker(); stage.srcObject = null; setBadge('ended'); msg(T.endedMsg);
-            ['btn-mic', 'btn-cam', 'btn-screen', 'btn-end'].forEach(function (id) { $(id).hidden = true; });
+            ['btn-mic', 'btn-cam', 'btn-screen', 'btn-rec', 'btn-end'].forEach(function (id) { $(id).hidden = true; });
         });
     }
 
@@ -251,7 +295,7 @@
                 else {
                     var hb = $('btn-hand'); if (hb) hb.textContent = s.hand ? T.handUp : T.handDown;
                     if (epoch !== null && s.epoch !== epoch) { closePeer(peers.trainer); peers.trainer = null; mySid = null; stage.srcObject = null; }
-                    epoch = s.epoch;
+                    epoch = s.epoch; $('rec-badge').hidden = !s.recording;
                     viewerFloor(s);
                     if (s.status !== status) { status = s.status; setBadge(status); }
                     if (status === 'idle') msg(T.waiting);
@@ -272,8 +316,8 @@
     });
     if (isTrainer) {
         $('btn-start').onclick = trainerStart; $('btn-mic').onclick = function () { toggle('mic'); }; $('btn-cam').onclick = function () { toggle('cam'); };
-        $('btn-screen').onclick = toggleScreen; $('btn-end').onclick = trainerEnd;
-        window.addEventListener('beforeunload', function (e) { if (status === 'live' && running) { e.preventDefault(); e.returnValue = ''; } });
+        $('btn-rec').onclick = recToggle; $('btn-screen').onclick = toggleScreen; $('btn-end').onclick = trainerEnd;
+        window.addEventListener('beforeunload', function (e) { if ((status === 'live' && running) || rec.parts.length || rec.on) { e.preventDefault(); e.returnValue = T.recWarn; } });
     } else {
         var hand = false;
         $('btn-hand').onclick = function () { hand = $('btn-hand').textContent !== T.handUp; post(U.hand, { raised: hand }).then(function () { $('btn-hand').textContent = hand ? T.handUp : T.handDown; }); };

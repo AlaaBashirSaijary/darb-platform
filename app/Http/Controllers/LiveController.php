@@ -67,6 +67,7 @@ class LiveController extends Controller
         return response()->json([
             'status' => $training->live_ended_at ? 'ended' : ($training->live_started_at ? 'live' : 'idle'),
             'epoch' => (int) $training->live_epoch,
+            'recording' => (bool) $training->live_recording && ! $training->live_ended_at,
             'trainer_online' => $trainerSeen,
             'trainer_id' => (int) $training->trainer_id,
             'viewers' => $online->count(),
@@ -88,6 +89,7 @@ class LiveController extends Controller
             $training->forceFill([
                 'live_started_at' => $training->live_started_at && ! $training->live_ended_at ? $training->live_started_at : now(),
                 'live_ended_at' => null,
+                'live_recording' => false,
                 'live_epoch' => $training->live_epoch + 1,
             ])->save();
         });
@@ -98,7 +100,7 @@ class LiveController extends Controller
     public function end(Request $request, Training $training): JsonResponse
     {
         abort_unless($training->isOwnedBy($request->user()), 403);
-        $training->forceFill(['live_ended_at' => now()])->save();
+        $training->forceFill(['live_ended_at' => now(), 'live_recording' => false])->save();
         DB::table('live_viewers')->where('training_id', $training->id)->update(['speaker' => false]);
         DB::table('live_signals')->where('training_id', $training->id)->delete();
 
@@ -188,6 +190,15 @@ class LiveController extends Controller
         }
 
         return response()->json(['ok' => true]);
+    }
+
+    /** Trainer flags that the session is being recorded locally so every attendee sees a notice. */
+    public function recording(Request $request, Training $training): JsonResponse
+    {
+        abort_unless($training->isOwnedBy($request->user()) && $training->live_started_at && ! $training->live_ended_at, 403);
+        $training->forceFill(['live_recording' => $request->boolean('on')])->save();
+
+        return response()->json(['recording' => (bool) $training->live_recording]);
     }
 
     private function authorizeMember(Request $request, Training $training): void

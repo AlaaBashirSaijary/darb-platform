@@ -400,3 +400,7 @@ details > summary::-webkit-details-marker { display: none; }
 .stage-release { position: absolute; inset-block-end: 16px; inset-inline-start: 16px; }
 .speaker-banner { inset-inline-start: auto; inset-inline-end: 14px; background: rgba(53, 82, 245, .95); }
 .row-actions { display: inline-flex; gap: 10px; }
+
+.rec-badge { inset-inline-start: auto; inset-inline-end: 14px; inset-block-start: 14px; background: rgba(15, 27, 61, .85); }
+#rec-files { margin-top: 14px; display: grid; gap: 8px; }
+#rec-files a.btn { justify-self: start; }

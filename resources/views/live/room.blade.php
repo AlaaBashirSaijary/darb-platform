@@ -14,6 +14,7 @@
                 <button class="btn btn-light btn-sm" id="btn-mic" type="button" hidden>🎙 {{ __('الميكروفون') }}</button>
                 <button class="btn btn-light btn-sm" id="btn-cam" type="button" hidden>📷 {{ __('الكاميرا') }}</button>
                 <button class="btn btn-light btn-sm" id="btn-screen" type="button" hidden>🖥 {{ __('مشاركة الشاشة') }}</button>
+                <button class="btn btn-light btn-sm" id="btn-rec" type="button" hidden>⏺ {{ __('تسجيل الجلسة') }}</button>
                 <button class="btn btn-danger btn-sm" id="btn-end" type="button" hidden>{{ __('إنهاء البث') }}</button>
             </div>
         @endif
@@ -22,6 +23,7 @@
     <div class="live-grid">
         <div class="live-stage">
             <video id="stage" playsinline autoplay @if($isTrainer) muted @endif></video>
+            <div class="stage-badge rec-badge" id="rec-badge" hidden>⏺ {{ __('الجلسة تُسجَّل') }}</div>
             <div class="stage-msg" id="stage-msg">{{ $isTrainer ? __('اضغط «ابدأ البث» وامنح المتصفح إذن الكاميرا والميكروفون.') : __('سيبدأ البث هنا فور دخول المدرّب.') }}</div>
             @unless($isTrainer)<div class="stage-badge speaker-banner" id="speaker-banner" hidden></div><button class="btn btn-danger btn-sm stage-release" id="btn-release" type="button" hidden>{{ __('إنهاء مشاركتي') }}</button>@endunless
             @unless($isTrainer)<button class="btn btn-sun stage-play" id="btn-play" type="button" hidden>▶ {{ __('اضغط لتشغيل الصوت') }}</button>@endunless
@@ -42,6 +44,7 @@
             </form>
         </aside>
     </div>
+    <div class="card" id="rec-files" hidden></div>
     <p class="muted live-note">{{ $isTrainer ? __('البث مباشر من متصفحك إلى متصفحات المتدرّبين. أبقِ هذه الصفحة مفتوحة طوال الجلسة.') : __('البث مباشر ومشفّر من متصفح المدرّب إلى متصفحك.') }}</p>
 </section>
 @php
@@ -49,14 +52,14 @@ $liveCfg = [
     'isTrainer' => $isTrainer,
     'me' => auth()->id(),
     'ice' => $iceServers,
-    'urls' => ['poll' => route('live.poll', $training), 'signal' => route('live.signal', $training), 'message' => route('live.message', $training), 'hand' => route('live.hand', $training), 'speaker' => route('live.speaker', $training), 'start' => route('live.start', $training), 'end' => route('live.end', $training), 'review' => route('trainings.show', $training)],
+    'urls' => ['poll' => route('live.poll', $training), 'signal' => route('live.signal', $training), 'message' => route('live.message', $training), 'hand' => route('live.hand', $training), 'recording' => route('live.recording', $training), 'materials' => $isTrainer ? route('trainer.materials', $training) : null, 'speaker' => route('live.speaker', $training), 'start' => route('live.start', $training), 'end' => route('live.end', $training), 'review' => route('trainings.show', $training)],
     'i18n' => [
         'idle' => __('بانتظار البدء'), 'live' => __('مباشر'), 'ended' => __('انتهى البث'),
         'waiting' => __('سيبدأ البث هنا فور دخول المدرّب.'), 'connecting' => __('جارٍ الاتصال بالبث…'),
         'offline' => __('انقطع اتصال المدرّب مؤقتاً… سيعود البث تلقائياً.'), 'endedMsg' => __('انتهى البث. شكراً لحضورك!'),
         'viewers' => __('متابع'), 'handUp' => __('✋ أنزل يدك'), 'handDown' => __('✋ ارفع يدك'), 'lower' => __('إنزال'),
         'noMedia' => __('تعذّر الوصول إلى الكاميرا أو الميكروفون. تحقق من الأذونات.'), 'camOff' => __('الكاميرا مغلقة'),
-        'live2' => __('أنت تبث الآن'), 'grant' => __('امنح الكلمة'), 'revoke' => __('سحب الكلمة'), 'youSpeak' => __('أنت تتحدث الآن'), 'speaking' => __('يتحدث الآن'), 'noMic' => __('تعذّر استخدام الميكروفون لمنحك الكلمة.'), 'resume' => __('استئناف البث'), 'noPeople' => __('لا أحد بعد.'), 'sharing' => __('أنت تشارك شاشتك'),
+        'live2' => __('أنت تبث الآن'), 'recStop' => __('إيقاف التسجيل'), 'recStart' => __('تسجيل الجلسة'), 'part' => __('الجزء'), 'download' => __('تنزيل'), 'recDone' => __('تم التسجيل. نزّل الملفات ثم ارفعها (YouTube أو Drive) وأضف الرابط من صفحة المواد:'), 'recUnsupported' => __('متصفحك لا يدعم التسجيل.'), 'materials' => __('صفحة المواد'), 'recWarn' => __('لديك تسجيل غير منزَّل. هل تريد المغادرة؟'), 'grant' => __('امنح الكلمة'), 'revoke' => __('سحب الكلمة'), 'youSpeak' => __('أنت تتحدث الآن'), 'speaking' => __('يتحدث الآن'), 'noMic' => __('تعذّر استخدام الميكروفون لمنحك الكلمة.'), 'resume' => __('استئناف البث'), 'noPeople' => __('لا أحد بعد.'), 'sharing' => __('أنت تشارك شاشتك'),
     ],
 ];
 @endphp

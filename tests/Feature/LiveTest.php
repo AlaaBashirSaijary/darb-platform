@@ -116,4 +116,16 @@ class LiveTest extends TestCase
         $this->actingAs($trainee)->getJson("/live/{$training->id}/poll")->assertJsonPath('speaking', false);
         $this->actingAs($trainee)->postJson($url, ['to' => $trainer->id, 'type' => 'uice', 'payload' => '{}'])->assertStatus(422);
     }
+
+    public function test_recording_flag_is_trainer_only_and_visible_to_attendees(): void
+    {
+        [$trainer, $trainee, $training] = $this->setupRoom();
+        $this->actingAs($trainer)->postJson("/live/{$training->id}/recording", ['on' => true])->assertForbidden(); // not live yet
+        $this->actingAs($trainer)->postJson("/live/{$training->id}/start");
+        $this->actingAs($trainee)->postJson("/live/{$training->id}/recording", ['on' => true])->assertForbidden();
+        $this->actingAs($trainer)->postJson("/live/{$training->id}/recording", ['on' => true])->assertOk();
+        $this->actingAs($trainee)->getJson("/live/{$training->id}/poll")->assertJsonPath('recording', true);
+        $this->actingAs($trainer)->postJson("/live/{$training->id}/end");
+        $this->actingAs($trainee)->getJson("/live/{$training->id}/poll")->assertJsonPath('recording', false);
+    }
 }

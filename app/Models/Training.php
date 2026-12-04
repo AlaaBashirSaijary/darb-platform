@@ -32,7 +32,7 @@ class Training extends Model
 
     protected function casts(): array
     {
-        return ['starts_at' => 'datetime', 'live_started_at' => 'datetime', 'live_ended_at' => 'datetime'];
+        return ['starts_at' => 'datetime', 'live_started_at' => 'datetime', 'live_ended_at' => 'datetime', 'live_recording' => 'boolean'];
     }
 
     public function trainer(): BelongsTo
