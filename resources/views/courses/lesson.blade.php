@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', $lesson->title)
 @section('content')
-<section class="page-head"><div class="container"><a href="{{ route('courses.show', $course) }}" style="color:#d9d3ff;font-weight:700">← {{ $course->title }}</a><h1>{{ $lesson->title }}</h1></div></section>
+<section class="page-head"><div class="container"><a href="{{ route('courses.show', $course) }}" style="color:#bfe3d5;font-weight:700">← {{ $course->title }}</a><h1>{{ $lesson->title }}</h1></div></section>
 <div class="container pull-up"><div class="card">
     @if($lesson->embed_url)
         <div style="position:relative;padding-top:56.25%;margin-bottom:20px;border-radius:14px;overflow:hidden;background:#000">

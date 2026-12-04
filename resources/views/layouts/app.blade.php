@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>@yield('title', 'درب') — تدريبات أونلاين تفاعلية</title>
     <meta name="description" content="@yield('description', 'احجز مقعدك في تدريبات أونلاين مباشرة وانضم بضغطة واحدة عبر Zoom أو Google Meet.')">
-    <meta name="theme-color" content="#1b1245">
+    <meta name="theme-color" content="#0c2a24">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('icons/icon.svg') }}">
     <link rel="apple-touch-icon" href="{{ asset('icons/icon-192.png') }}">
@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-title" content="درب">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
@@ -40,7 +40,7 @@
                 <form method="POST" action="{{ route('logout') }}">@csrf<button class="link" type="submit">خروج</button></form>
             @else
                 <a href="{{ route('login') }}">دخول</a>
-                <a href="{{ route('register') }}" class="btn btn-sun" style="min-height:44px;color:#130f2e">حساب جديد</a>
+                <a href="{{ route('register') }}" class="btn btn-sun" style="min-height:44px;color:var(--ink)">حساب جديد</a>
             @endauth
             <button type="button" class="link install-btn" data-install hidden>تثبيت التطبيق</button>
         </nav>
@@ -49,7 +49,7 @@
 
 <main>
     @if(session('error'))
-        <div class="container" style="padding-top:18px"><div class="alert" role="alert" style="background:#fff0f0;color:#9b1c1c;border-color:#f5c2c2">{{ session('error') }}</div></div>
+        <div class="container" style="padding-top:18px"><div class="alert" role="alert" style="background:#fdecea;color:var(--danger);border-color:#efc4bf">{{ session('error') }}</div></div>
     @endif
     @if(session('status'))
         <div class="container" style="padding-top:18px"><div class="alert" role="status">{{ session('status') }}</div></div>
@@ -59,7 +59,7 @@
 
 <footer class="site-footer">
     <div class="container">
-        <strong style="font-size:22px;color:#fff">درب</strong>
+        <strong style="font-size:22px;color:#fff;font-family:var(--font-display)">درب</strong>
         <span>منصة التدريب الأونلاين التفاعلي</span>
     </div>
 </footer>

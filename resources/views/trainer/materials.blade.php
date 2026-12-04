@@ -3,7 +3,7 @@
 @section('content')
 <section class="page-head">
     <div class="container">
-        <a href="{{ route('trainer.index') }}" style="color:#d9d3ff;font-weight:700">← لوحة المدرّب</a>
+        <a href="{{ route('trainer.index') }}" style="color:#bfe3d5;font-weight:700">← لوحة المدرّب</a>
         <h1>مواد: {{ $training->title }}</h1>
         <p>أضف تسجيل الجلسة والملفات والملخص ليصل إليها {{ $attendeesCount }} مسجّل، خصوصاً من فاتتهم الجلسة.</p>
     </div>
@@ -50,7 +50,7 @@
             <div class="card">
                 <h2 style="font-size:22px;margin-bottom:14px">المواد الحالية</h2>
                 @forelse($training->resources as $r)
-                    <div class="card" style="background:#f8f7ff;padding:14px;margin-bottom:10px">
+                    <div class="card" style="background:var(--tint);padding:14px;margin-bottom:10px">
                         <span class="badge zoom" style="margin-bottom:6px">{{ $r->type_label }}</span>
                         <div style="font-weight:800">{{ $r->title }}</div>
                         <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">

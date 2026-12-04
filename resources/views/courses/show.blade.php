@@ -5,7 +5,7 @@
     <span class="pill">{{ $course->category_label }} · دورة مسجّلة</span>
     <h1>{{ $course->title }}</h1>
     @if($course->description)<p>{{ $course->description }}</p>@endif
-    @unless($course->is_published)<p style="color:#ffd88a">مسودة: لا يراها غيرك.</p>@endunless
+    @unless($course->is_published)<p style="color:var(--amber-2)">مسودة: لا يراها غيرك.</p>@endunless
 </div></section>
 <div class="container pull-up"><div class="layout-2">
     <div class="main"><div class="card">
@@ -16,12 +16,12 @@
             <div class="stack">
                 @foreach($course->lessons as $i => $l)
                     @if($canView)
-                        <a class="card" style="padding:14px;background:#f8f7ff;display:flex;justify-content:space-between;gap:10px" href="{{ route('courses.lesson', [$course, $l]) }}">
+                        <a class="card" style="padding:14px;background:var(--tint);display:flex;justify-content:space-between;gap:10px" href="{{ route('courses.lesson', [$course, $l]) }}">
                             <span><strong>{{ $i + 1 }}. {{ $l->title }}</strong></span>
                             <span>{{ in_array($l->id, $done, true) ? '✓' : '←' }}</span>
                         </a>
                     @else
-                        <div class="card" style="padding:14px;background:#f8f7ff"><strong>{{ $i + 1 }}. {{ $l->title }}</strong></div>
+                        <div class="card" style="padding:14px;background:var(--tint)"><strong>{{ $i + 1 }}. {{ $l->title }}</strong></div>
                     @endif
                 @endforeach
             </div>

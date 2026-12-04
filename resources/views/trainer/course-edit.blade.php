@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'تحرير الدورة')
 @section('content')
-<section class="page-head"><div class="container"><a href="{{ route('trainer.courses') }}" style="color:#d9d3ff;font-weight:700">← دوراتي</a><h1>{{ $course->title }}</h1><p><a href="{{ route('courses.show', $course) }}" style="color:#fff;text-decoration:underline">معاينة صفحة الدورة</a></p></div></section>
+<section class="page-head"><div class="container"><a href="{{ route('trainer.courses') }}" style="color:#bfe3d5;font-weight:700">← دوراتي</a><h1>{{ $course->title }}</h1><p><a href="{{ route('courses.show', $course) }}" style="color:#fff;text-decoration:underline">معاينة صفحة الدورة</a></p></div></section>
 <div class="container pull-up"><div class="layout-2">
     <div class="main">
         <div class="card">

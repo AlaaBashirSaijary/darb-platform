@@ -14,9 +14,9 @@
             <div class="card">
                 <h2 style="font-size:26px;margin-bottom:18px">موعد التدريب</h2>
                 <div class="row">
-                    <div class="card" style="background:#f1eeff;border:0;padding:16px"><small class="muted">اليوم</small><div style="font-size:21px;font-weight:800">{{ $training->starts_at->locale('ar')->translatedFormat('l j F') }}</div></div>
-                    <div class="card" style="background:#f1eeff;border:0;padding:16px"><small class="muted">الوقت</small><div style="font-size:21px;font-weight:800">{{ $training->starts_at->format('H:i') }}</div></div>
-                    <div class="card" style="background:#f1eeff;border:0;padding:16px"><small class="muted">المدة</small><div style="font-size:21px;font-weight:800">{{ $training->duration_minutes }} دقيقة</div></div>
+                    <div class="card" style="background:var(--tint);border:0;padding:16px"><small class="muted">اليوم</small><div style="font-size:21px;font-weight:800">{{ $training->starts_at->locale('ar')->translatedFormat('l j F') }}</div></div>
+                    <div class="card" style="background:var(--tint);border:0;padding:16px"><small class="muted">الوقت</small><div style="font-size:21px;font-weight:800">{{ $training->starts_at->format('H:i') }}</div></div>
+                    <div class="card" style="background:var(--tint);border:0;padding:16px"><small class="muted">المدة</small><div style="font-size:21px;font-weight:800">{{ $training->duration_minutes }} دقيقة</div></div>
                 </div>
                 <p class="muted" style="margin-top:12px;font-size:14px">التوقيت: {{ config('app.timezone') }}</p>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
@@ -36,7 +36,7 @@
                         @endif
                         <div class="stack">
                             @foreach($training->resources as $r)
-                                <a class="card" style="padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f8f7ff" href="{{ $r->url }}" target="_blank" rel="noopener noreferrer nofollow">
+                                <a class="card" style="padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--tint)" href="{{ $r->url }}" target="_blank" rel="noopener noreferrer nofollow">
                                     <span><span class="badge {{ $r->type === 'recording' ? 'zoom' : 'meet' }}" style="margin-inline-end:8px">{{ $r->type_label }}</span><strong>{{ $r->title }}</strong></span>
                                     <span aria-hidden="true">←</span>
                                 </a>
@@ -63,7 +63,7 @@
             @if($canSeeLink)
                 <div class="join-box">
                     <h2 style="font-size:22px">رابط الانضمام</h2>
-                    <p style="color:#d9d3ff;margin-top:6px">افتح الرابط قبل الموعد بدقائق.</p>
+                    <p style="color:#bfe3d5;margin-top:6px">افتح الرابط قبل الموعد بدقائق.</p>
                     <a class="btn btn-sun btn-block" href="{{ $training->meeting_url }}" target="_blank" rel="noopener noreferrer">انضم عبر {{ $training->platform_label }}</a>
                 </div>
             @endif

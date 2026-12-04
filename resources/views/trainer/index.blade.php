@@ -14,7 +14,7 @@
             <div class="card">
                 <h2 style="font-size:22px;margin-bottom:14px">جلساتي</h2>
                 @forelse($trainings as $t)
-                    <div class="card" style="background:#f8f7ff;padding:16px;margin-bottom:12px">
+                    <div class="card" style="background:var(--tint);padding:16px;margin-bottom:12px">
                         <div style="font-weight:800">{{ $t->title }}</div>
                         <div class="muted" style="font-size:14px">{{ $t->starts_at->format('Y-m-d H:i') }} · {{ $t->platform_label }} · {{ $t->attendees_count }}{{ $t->capacity ? ' / '.$t->capacity : '' }} مسجّل</div>
                         <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">

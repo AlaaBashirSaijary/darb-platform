@@ -18,7 +18,7 @@
                 </div>
             </div>
             <button class="btn btn-primary btn-block" type="submit">إنشاء الحساب</button>
-            <p class="muted">لديك حساب؟ <a href="{{ route('login') }}" style="color:#5b3bf0;font-weight:800">سجّل دخولك</a></p>
+            <p class="muted">لديك حساب؟ <a href="{{ route('login') }}" style="color:var(--sign);font-weight:800">سجّل دخولك</a></p>
         </form>
     </div>
 </div>
