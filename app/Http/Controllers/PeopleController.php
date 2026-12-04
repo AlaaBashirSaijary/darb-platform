@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Course;
+use App\Models\Training;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+class PeopleController extends Controller
+{
+    public function index(Request $request)
+    {
+        $q = mb_substr(trim((string) $request->query('q', '')), 0, 100);
+        $role = $request->query('role');
+        $people = User::query()->where('is_public', true)
+            ->when($q !== '', function ($query) use ($q) {
+                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($q)).'%';
+                $query->where(fn ($w) => $w->whereRaw('lower(name) like ?', [$like])->orWhereRaw('lower(coalesce(headline, \'\')) like ?', [$like])->orWhereRaw('lower(coalesce(city, \'\')) like ?', [$like]));
+            })
+            ->when(in_array($role, ['trainer', 'trainee'], true), fn ($query) => $query->where('role', $role))
+            ->orderBy('name')->limit(60)->get(['id', 'name', 'role', 'headline', 'city']);
+
+        return view('people.index', ['people' => $people, 'q' => $q, 'role' => $role]);
+    }
+
+    public function show(Request $request, User $user)
+    {
+        $viewer = $request->user();
+        abort_unless($user->profileVisibleTo($viewer), 404);
+        $trainings = $user->isTrainer() ? Training::where('trainer_id', $user->id)->upcoming()->limit(6)->get() : collect();
+        $courses = $user->isTrainer() ? Course::where('trainer_id', $user->id)->where('is_published', true)->limit(6)->get() : collect();
+        $rating = $user->isTrainer()
+            ? \App\Models\Review::whereIn('training_id', Training::where('trainer_id', $user->id)->select('id'))->selectRaw('avg(rating) as a, count(*) as c')->first()
+            : null;
+
+        return view('people.show', [
+            'person' => $user,
+            'trainings' => $trainings,
+            'courses' => $courses,
+            'rating' => $rating,
+            'posts' => $user->posts()->visible()->latest()->limit(5)->get(),
+            'followersCount' => $user->followers()->count(),
+            'isFollowing' => $viewer ? $viewer->isFollowing($user) : false,
+            'isMe' => $viewer && (int) $viewer->id === (int) $user->id,
+        ]);
+    }
+
+    public function follow(Request $request, User $user): RedirectResponse
+    {
+        abort_unless($user->is_public, 404);
+        abort_if((int) $user->id === (int) $request->user()->id, 422, 'لا يمكنك متابعة نفسك.');
+        $request->user()->following()->syncWithoutDetaching([$user->id]);
+
+        return back()->with('status', 'تمت المتابعة.');
+    }
+
+    public function unfollow(Request $request, User $user): RedirectResponse
+    {
+        $request->user()->following()->detach($user->id);
+
+        return back()->with('status', 'أُلغيت المتابعة.');
+    }
+
+    public function editProfile(Request $request)
+    {
+        return view('profile.edit', ['user' => $request->user()]);
+    }
+
+    public function updateProfile(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'headline' => ['nullable', 'string', 'max:120'],
+            'bio' => ['nullable', 'string', 'max:600'],
+            'city' => ['nullable', 'string', 'max:60'],
+        ]);
+        $request->user()->update($data + ['is_public' => $request->boolean('is_public')]);
+
+        return back()->with('status', 'تم حفظ ملفك.');
+    }
+}

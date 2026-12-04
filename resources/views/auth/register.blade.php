@@ -17,6 +17,7 @@
                     <label><input type="radio" name="role" value="trainer" @checked(old('role') === 'trainer')><span>مدرّب</span></label>
                 </div>
             </div>
+            <div class="field"><label style="font-weight:600"><input type="checkbox" name="is_public" value="1" @checked(old('is_public', '1'))> أظهر اسمي ونبذتي في دليل الأعضاء ليتعرّف عليّ الآخرون (لا يظهر بريدك أبداً، ويمكنك التغيير لاحقاً)</label></div>
             <button class="btn btn-primary btn-block" type="submit">إنشاء الحساب</button>
             <p class="muted">لديك حساب؟ <a href="{{ route('login') }}" style="color:var(--sign);font-weight:800">سجّل دخولك</a></p>
         </form>

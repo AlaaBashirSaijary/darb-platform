@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CafeController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PeopleController;
 use App\Http\Controllers\TrainerController;
 use App\Http\Controllers\TrainerCourseController;
 use App\Http\Controllers\TrainerMaterialsController;
@@ -22,6 +24,10 @@ Route::match(['GET', 'POST'], '/cron/reminders', function (\Illuminate\Http\Requ
 
     return response()->json(['sent' => \App\Console\Commands\SendTrainingReminders::dispatchReminders()]);
 })->middleware('throttle:30,1');
+Route::get('/cafe', [CafeController::class, 'index'])->name('cafe.index');
+Route::get('/cafe/{post}', [CafeController::class, 'show'])->name('cafe.show');
+Route::get('/people', [PeopleController::class, 'index'])->name('people.index');
+Route::get('/u/{user}', [PeopleController::class, 'show'])->name('people.show');
 Route::get('/offline', fn () => view('offline'))->name('offline');
 Route::get('/trainings/{training}', [TrainingController::class, 'show'])->name('trainings.show');
 Route::get('/trainings/{training}/calendar.ics', [TrainingController::class, 'calendar'])->name('trainings.calendar');
@@ -47,6 +53,16 @@ Route::middleware('auth')->group(function () {
     Route::post('/trainings/{training}/reviews', [FeedbackController::class, 'review'])->name('trainings.review');
     Route::get('/trainings/{training}/certificate', [FeedbackController::class, 'trainingCertificate'])->name('trainings.certificate');
     Route::get('/courses/{course}/certificate', [FeedbackController::class, 'courseCertificate'])->name('courses.certificate');
+
+    Route::post('/cafe', [CafeController::class, 'store'])->name('cafe.store')->middleware('throttle:10,1');
+    Route::post('/cafe/{post}/replies', [CafeController::class, 'reply'])->name('cafe.reply')->middleware('throttle:20,1');
+    Route::delete('/cafe/{post}', [CafeController::class, 'destroy'])->name('cafe.destroy');
+    Route::delete('/cafe/{post}/replies/{reply}', [CafeController::class, 'destroyReply'])->name('cafe.reply.destroy');
+    Route::post('/cafe/{post}/report', [CafeController::class, 'report'])->name('cafe.report')->middleware('throttle:10,1');
+    Route::post('/u/{user}/follow', [PeopleController::class, 'follow'])->name('people.follow');
+    Route::delete('/u/{user}/follow', [PeopleController::class, 'unfollow'])->name('people.unfollow');
+    Route::get('/profile', [PeopleController::class, 'editProfile'])->name('profile.edit');
+    Route::put('/profile', [PeopleController::class, 'updateProfile'])->name('profile.update');
 
     Route::middleware('trainer')->prefix('trainer')->group(function () {
         Route::get('/', [TrainerController::class, 'index'])->name('trainer.index');

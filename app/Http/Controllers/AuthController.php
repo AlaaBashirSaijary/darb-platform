@@ -50,6 +50,7 @@ class AuthController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => $data['password'],
+            'is_public' => $request->boolean('is_public'),
         ]);
         // role is intentionally not mass-assignable
         $user->forceFill(['role' => $data['role']])->save();

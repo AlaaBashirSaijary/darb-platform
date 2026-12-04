@@ -88,6 +88,13 @@
 
 <section class="section" style="padding-top:0">
     <div class="container">
+        <div class="head-row"><div><h2>المقهى: حيث تلتقي الخبرات</h2><p class="muted" style="max-width:620px;margin-top:6px">اسأل من سبقك، شارك ما تعلّمته، أو ادعُ أحدهم إلى لقاء قهوة أونلاين. تعرّف على الأعضاء وتابع من يلهمك.</p></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-dark" href="{{ route('cafe.index') }}">ادخل المقهى</a><a class="btn btn-light" href="{{ route('people.index') }}">تعرّف على الأعضاء</a></div></div>
+    </div>
+</section>
+
+<section class="section" style="padding-top:0">
+    <div class="container">
         <div class="cta">
             <div style="flex:1 1 380px">
                 <h2>هل أنت مدرّب؟ أنشئ تدريبك خلال دقائق</h2>

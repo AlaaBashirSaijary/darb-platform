@@ -1,0 +1,39 @@
+@extends('layouts.app')
+@section('title', $person->name)
+@section('content')
+<section class="page-head"><div class="container">
+    <span class="pill">{{ $person->role === 'trainer' ? 'مدرّب' : 'متدرّب' }}@if($person->city) · {{ $person->city }}@endif</span>
+    <h1>{{ $person->name }}</h1>
+    @if($person->headline)<p>{{ $person->headline }}</p>@endif
+    @unless($person->is_public)<p style="color:var(--amber-2)">ملفك غير ظاهر للآخرين حالياً.</p>@endunless
+</div></section>
+<div class="container pull-up"><div class="layout-2">
+    <div class="main">
+        @if($person->bio)<div class="card"><h2 style="font-size:22px;margin-bottom:8px">نبذة</h2><div style="line-height:1.9">{!! nl2br(e($person->bio)) !!}</div></div>@endif
+        @if($trainings->isNotEmpty())
+            <div class="card"><h2 style="font-size:22px;margin-bottom:12px">تدريبات قادمة</h2><div class="stack">@foreach($trainings as $t)<a class="card" style="padding:14px;background:var(--tint)" href="{{ route('trainings.show', $t) }}"><strong>{{ $t->title }}</strong> <span class="muted">{{ $t->starts_at->format('Y-m-d H:i') }}</span></a>@endforeach</div></div>
+        @endif
+        @if($courses->isNotEmpty())
+            <div class="card"><h2 style="font-size:22px;margin-bottom:12px">دورات</h2><div class="stack">@foreach($courses as $c)<a class="card" style="padding:14px;background:var(--tint)" href="{{ route('courses.show', $c) }}"><strong>{{ $c->title }}</strong></a>@endforeach</div></div>
+        @endif
+        @if($posts->isNotEmpty())
+            <div class="card"><h2 style="font-size:22px;margin-bottom:12px">من المقهى</h2><div class="stack">@foreach($posts as $p)<a class="card" style="padding:14px;background:var(--tint)" href="{{ route('cafe.show', $p) }}"><strong>{{ $p->title }}</strong></a>@endforeach</div></div>
+        @endif
+    </div>
+    <div class="side"><div class="card">
+        <p><strong>{{ $followersCount }}</strong> متابع</p>
+        @if($rating && $rating->c)<p style="margin-top:6px">تقييم المدرّب: <strong>{{ number_format($rating->a, 1) }}</strong> من 5 ({{ $rating->c }})</p>@endif
+        @auth
+            @if($isMe)
+                <a class="btn btn-primary btn-block" style="margin-top:12px" href="{{ route('profile.edit') }}">تعديل ملفي</a>
+            @elseif($isFollowing)
+                <form method="POST" action="{{ route('people.unfollow', $person) }}" style="margin-top:12px">@csrf @method('DELETE')<button class="btn btn-light btn-block" type="submit">إلغاء المتابعة</button></form>
+            @else
+                <form method="POST" action="{{ route('people.follow', $person) }}" style="margin-top:12px">@csrf<button class="btn btn-primary btn-block" type="submit">تابع</button></form>
+            @endif
+        @else
+            <a class="btn btn-primary btn-block" style="margin-top:12px" href="{{ route('login') }}">سجّل دخولك للمتابعة</a>
+        @endauth
+    </div></div>
+</div></div>
+@endsection

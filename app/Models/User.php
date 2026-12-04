@@ -24,6 +24,10 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'headline',
+        'bio',
+        'city',
+        'is_public',
     ];
 
     /**
@@ -46,6 +50,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_public' => 'boolean',
         ];
     }
 
@@ -77,5 +82,31 @@ class User extends Authenticatable
     public function completedLessons(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
         return $this->belongsToMany(Lesson::class, 'lesson_completions')->withTimestamps();
+    }
+
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class);
+    }
+
+    public function following(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'follows', 'follower_id', 'followed_id')->withTimestamps();
+    }
+
+    public function followers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'follows', 'followed_id', 'follower_id')->withTimestamps();
+    }
+
+    public function isFollowing(User $other): bool
+    {
+        return $this->following()->whereKey($other->id)->exists();
+    }
+
+    /** Profile pages are visible only to the owner and when the member opted in. */
+    public function profileVisibleTo(?User $viewer): bool
+    {
+        return $this->is_public || ($viewer && (int) $viewer->id === (int) $this->id);
     }
 }
