@@ -76,7 +76,12 @@ class User extends Authenticatable
 
     public function registeredTrainings(): BelongsToMany
     {
-        return $this->belongsToMany(Training::class, 'registrations')->withTimestamps();
+        return $this->belongsToMany(Training::class, 'registrations')->wherePivotIn('status', ['confirmed', 'pending'])->withPivot('status')->withTimestamps();
+    }
+
+    public function registrationFor(Training $training): ?Registration
+    {
+        return Registration::where('user_id', $this->id)->where('training_id', $training->id)->first();
     }
 
     public function courses(): \Illuminate\Database\Eloquent\Relations\HasMany

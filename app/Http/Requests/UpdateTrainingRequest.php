@@ -21,7 +21,7 @@ class UpdateTrainingRequest extends StoreTrainingRequest
         $rules['starts_at'] = ['required', 'date'];
         /** @var Training $training */
         $training = $this->route('training');
-        $rules['capacity'] = ['nullable', 'integer', 'min:'.max(1, $training->attendees()->count()), 'max:1000'];
+        $rules['capacity'] = ['nullable', 'integer', 'min:'.max(1, $training->holders()->count()), 'max:1000'];
 
         return $rules;
     }

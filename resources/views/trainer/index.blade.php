@@ -7,6 +7,7 @@
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
         <a class="btn btn-primary" href="{{ route('trainer.create') }}">＋ {{ __('تدريب جديد') }}</a>
         <a class="btn btn-light" href="{{ route('trainer.courses') }}">{{ __('دوراتي المسجّلة') }}</a>
+        <a class="btn btn-light" href="{{ route('trainer.earnings') }}">{{ __('أرباحي') }}</a>
     </div>
 </div></section>
 <div class="container pull-up">

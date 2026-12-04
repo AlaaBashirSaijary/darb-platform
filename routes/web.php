@@ -64,6 +64,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/my', [TrainingController::class, 'mine'])->name('mine');
+    Route::get('/registrations/{registration}/proof', [\App\Http\Controllers\PaymentController::class, 'proof'])->name('registrations.proof');
     Route::post('/trainings/{training}/register', [TrainingController::class, 'register'])->name('trainings.register');
     Route::delete('/trainings/{training}/register', [TrainingController::class, 'cancel'])->name('trainings.cancel');
 
@@ -112,6 +113,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/blog/{article}/edit', [\App\Http\Controllers\AdminBlogController::class, 'edit'])->name('admin.blog.edit');
         Route::put('/blog/{article}', [\App\Http\Controllers\AdminBlogController::class, 'update'])->name('admin.blog.update');
         Route::delete('/blog/{article}', [\App\Http\Controllers\AdminBlogController::class, 'destroy'])->name('admin.blog.destroy');
+        Route::get('/earnings', [\App\Http\Controllers\AdminEarningsController::class, 'index'])->name('admin.earnings');
+        Route::post('/earnings/settle', [\App\Http\Controllers\AdminEarningsController::class, 'settle'])->name('admin.earnings.settle');
         Route::get('/moderation', [\App\Http\Controllers\AdminModerationController::class, 'index'])->name('admin.moderation');
         Route::post('/moderation/posts/{post}/dismiss', [\App\Http\Controllers\AdminModerationController::class, 'dismiss'])->name('admin.posts.dismiss');
         Route::delete('/moderation/posts/{post}', [\App\Http\Controllers\AdminModerationController::class, 'destroy'])->name('admin.posts.destroy');
@@ -134,6 +137,10 @@ Route::middleware('auth')->group(function () {
         Route::put('/trainings/{training}', [TrainerController::class, 'update'])->name('trainer.update');
         Route::get('/trainings/{training}/attendees', [TrainerController::class, 'attendees'])->name('trainer.attendees');
         Route::get('/trainings/{training}/attendees.csv', [TrainerController::class, 'attendeesCsv'])->name('trainer.attendees.csv');
+
+        Route::get('/earnings', [\App\Http\Controllers\PaymentController::class, 'earnings'])->name('trainer.earnings');
+        Route::post('/registrations/{registration}/confirm', [\App\Http\Controllers\PaymentController::class, 'confirm'])->name('trainer.payments.confirm');
+        Route::post('/registrations/{registration}/reject', [\App\Http\Controllers\PaymentController::class, 'reject'])->name('trainer.payments.reject');
 
         Route::get('/trainings/{training}/materials', [TrainerMaterialsController::class, 'edit'])->name('trainer.materials');
         Route::put('/trainings/{training}/summary', [TrainerMaterialsController::class, 'updateSummary'])->name('trainer.summary');

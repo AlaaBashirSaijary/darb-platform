@@ -18,7 +18,7 @@ class HomeController extends Controller
 
         $trainings = Training::query()
             ->with('trainer')
-            ->withCount('attendees')
+            ->withCount('holders as attendees_count')
             ->upcoming()
             ->search($q)
             ->when(is_string($category) && array_key_exists($category, Training::CATEGORIES), fn ($query) => $query->where('category', $category))

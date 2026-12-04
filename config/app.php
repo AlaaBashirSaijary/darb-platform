@@ -73,6 +73,11 @@ return [
     // Comma-separated emails of platform moderators (register that account first).
     'admin_emails' => array_filter(array_map(fn ($e) => strtolower(trim($e)), explode(',', (string) env('ADMIN_EMAILS', '')))),
 
+    // Paid trainings: the platform's cut of each confirmed booking, and how trainers pay it.
+    'commission_percent' => (float) env('COMMISSION_PERCENT', 10),
+    'commission_pay_info' => env('COMMISSION_PAY_INFO', ''),
+    'currencies' => ['USD', 'SYP', 'EUR', 'TRY'],
+
     'timezone' => env('APP_TIMEZONE', 'UTC'),
 
     /*

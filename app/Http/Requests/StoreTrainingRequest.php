@@ -31,6 +31,9 @@ class StoreTrainingRequest extends FormRequest
             'starts_at' => ['required', 'date', 'after:now'],
             'duration_minutes' => ['required', 'integer', 'between:15,480'],
             'capacity' => ['nullable', 'integer', 'between:1,1000'],
+            'price' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            'currency' => ['required_with:price', Rule::in(config('app.currencies'))],
+            'pay_instructions' => [Rule::requiredIf(fn () => (float) $this->input('price') > 0), 'nullable', 'string', 'max:1000'],
             'cover' => ['nullable', new \App\Rules\CoverImage],
             'remove_cover' => ['sometimes', 'boolean'],
         ];
@@ -44,6 +47,12 @@ class StoreTrainingRequest extends FormRequest
             $data['meeting_url'] = null;
         }
 
+        $data['price'] = round((float) ($data['price'] ?? 0), 2);
+        $data['currency'] = $data['currency'] ?? 'USD';
+        if ($data['price'] <= 0) {
+            $data['pay_instructions'] = null;
+        }
+
         return $key ? data_get($data, $key, $default) : $data;
     }
 
@@ -51,6 +60,7 @@ class StoreTrainingRequest extends FormRequest
     {
         return [
             'meeting_url.url' => __('أدخل رابطاً صحيحاً يبدأ بـ https://'),
+            'pay_instructions.required' => __('اكتب طريقة الدفع (رقم المحفظة أو الحساب) ليعرف المتدرّب أين يحوّل.'),
             'starts_at.after' => __('يجب أن يكون الموعد في المستقبل.'),
         ];
     }

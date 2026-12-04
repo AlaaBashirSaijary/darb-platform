@@ -32,7 +32,7 @@ class Training extends Model
 
     protected $fillable = [
         'trainer_id', 'title', 'description', 'summary', 'category',
-        'platform', 'meeting_url', 'starts_at', 'duration_minutes', 'capacity', 'cover_key',
+        'platform', 'meeting_url', 'starts_at', 'duration_minutes', 'capacity', 'cover_key', 'price', 'currency', 'pay_instructions',
     ];
 
     protected function casts(): array
@@ -45,9 +45,36 @@ class Training extends Model
         return $this->belongsTo(User::class, 'trainer_id');
     }
 
+    /** Confirmed attendees only (free bookings, or paid ones the trainer approved). */
     public function attendees(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'registrations')->withTimestamps();
+        return $this->belongsToMany(User::class, 'registrations')->wherePivot('status', 'confirmed')->withTimestamps();
+    }
+
+    /** Everyone holding a seat: confirmed plus those waiting for payment approval. */
+    public function holders(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'registrations')->wherePivotIn('status', ['confirmed', 'pending']);
+    }
+
+    public function registrations(): HasMany
+    {
+        return $this->hasMany(Registration::class);
+    }
+
+    public function isPaid(): bool
+    {
+        return (float) $this->price > 0;
+    }
+
+    public function priceLabel(): string
+    {
+        if (! $this->isPaid()) {
+            return __('مجاني');
+        }
+        $n = (float) $this->price;
+
+        return rtrim(rtrim(number_format($n, 2, '.', ''), '0'), '.').' '.$this->currency;
     }
 
     public function resources(): HasMany
@@ -98,12 +125,12 @@ class Training extends Model
 
     public function isFull(): bool
     {
-        return $this->capacity !== null && $this->attendees()->count() >= $this->capacity;
+        return $this->capacity !== null && $this->holders()->count() >= $this->capacity;
     }
 
     public function seatsLeft(): ?int
     {
-        return $this->capacity === null ? null : max(0, $this->capacity - $this->attendees()->count());
+        return $this->capacity === null ? null : max(0, $this->capacity - $this->holders()->count());
     }
 
     /** Only the trainer and registered attendees may see the meeting link. */

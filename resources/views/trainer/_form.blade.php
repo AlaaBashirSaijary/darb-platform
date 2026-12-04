@@ -16,6 +16,20 @@
     </div>
     <div class="field"><label for="capacity">{{ __('عدد المقاعد (اختياري)') }}</label><input class="input" type="number" id="capacity" name="capacity" value="{{ old('capacity', $training->capacity ?? '') }}" min="1" max="1000" placeholder="{{ __('اتركه فارغاً لعدد غير محدود') }}"><span class="hint">{{ __('عند اكتمال المقاعد يتوقف الحجز تلقائياً.') }}</span>@error('capacity')<span class="error">{{ $message }}</span>@enderror</div>
     <div class="field">
+        <span class="label">{{ __('السعر') }}</span>
+        <div class="row">
+            <div class="field"><input class="input" type="number" step="0.01" min="0" name="price" id="price" value="{{ old('price', isset($training) && $training->isPaid() ? (float) $training->price : 0) }}" aria-label="{{ __('السعر') }}"></div>
+            <div class="field"><select class="input" name="currency" aria-label="{{ __('العملة') }}">@foreach(config('app.currencies') as $c)<option value="{{ $c }}" @selected(old('currency', $training->currency ?? 'USD') === $c)>{{ $c }}</option>@endforeach</select></div>
+        </div>
+        <span class="hint">{{ __('اتركه 0 لتدريب مجاني. للتدريب المدفوع يحوّل المتدرّب إليك مباشرة ثم ترفع المنصة حجزه عندما تؤكد وصول المبلغ، وتُقتطع عمولة المنصة') }} ({{ rtrim(rtrim(number_format(config('app.commission_percent'), 2), '0'), '.') }}%).</span>
+        @error('price')<span class="error">{{ $message }}</span>@enderror
+    </div>
+    <div class="field" id="pay-field">
+        <label for="pay_instructions">{{ __('طريقة الدفع (تظهر للمتدرّب)') }}</label>
+        <textarea class="input" id="pay_instructions" name="pay_instructions" rows="3" maxlength="1000" placeholder="{{ __('مثال: سيرياتيل كاش 09xxxxxxxx باسم ... أو حوالة / USDT على الشبكة ...') }}">{{ old('pay_instructions', $training->pay_instructions ?? '') }}</textarea>
+        @error('pay_instructions')<span class="error">{{ $message }}</span>@enderror
+    </div>
+    <div class="field">
         <span class="label">{{ __('منصة اللقاء') }}</span>
         <div class="radio-pills">
             @foreach(\App\Models\Training::PLATFORMS as $k => $l)
@@ -37,5 +51,8 @@
     var radios = document.querySelectorAll('input[name=platform]'), box = document.getElementById('meeting-url-field'), url = document.getElementById('meeting_url');
     function sync() { var darb = document.querySelector('input[name=platform]:checked').value === 'darb'; box.style.display = darb ? 'none' : ''; url.required = !darb; }
     radios.forEach(function (r) { r.addEventListener('change', sync); }); sync();
+    var price = document.getElementById('price'), pay = document.getElementById('pay-field'), payText = document.getElementById('pay_instructions');
+    function syncPay() { var paid = parseFloat(price.value) > 0; pay.style.display = paid ? '' : 'none'; payText.required = paid; }
+    price.addEventListener('input', syncPay); syncPay();
 })();
 </script>

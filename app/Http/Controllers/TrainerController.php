@@ -14,7 +14,7 @@ class TrainerController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        $all = $user->trainings()->withCount('attendees')->orderBy('starts_at')->get();
+        $all = $user->trainings()->withCount(['holders as attendees_count', 'registrations as pending_count' => fn ($q) => $q->where('status', 'pending')])->orderBy('starts_at')->get();
         $upcoming = $all->filter(fn ($t) => ! $t->hasEnded())->values();
 
         return view('trainer.index', [
@@ -78,6 +78,7 @@ class TrainerController extends Controller
         return view('trainer.attendees', [
             'training' => $training,
             'attendees' => $training->attendees()->orderBy('registrations.created_at')->get(),
+            'pending' => $training->registrations()->with('user')->where('status', 'pending')->orderBy('created_at')->get(),
         ]);
     }
 

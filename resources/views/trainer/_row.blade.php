@@ -12,7 +12,7 @@
             @elseif($full)<span class="chip chip-warn">{{ __('اكتملت المقاعد') }}</span>
             @else<span class="chip chip-ok">{{ __('مفتوح للحجز') }}</span>@endif
         </div>
-        <div class="seat-line"><span>{{ $t->attendees_count }}{{ $t->capacity ? ' / '.$t->capacity : '' }} {{ __('مسجّل') }}</span>
+        <div class="seat-line"><span>{{ $t->attendees_count }}{{ $t->capacity ? ' / '.$t->capacity : '' }} {{ __('مسجّل') }}@if(($t->pending_count ?? 0) > 0) · <strong style="color:#b3261e">{{ $t->pending_count }} {{ __('بانتظار تأكيد الدفع') }}</strong>@endif</span>
             @if($t->capacity)<div class="progress"><i style="width:{{ min(100, round($t->attendees_count / $t->capacity * 100)) }}%"></i></div>@endif
         </div>
     </div>

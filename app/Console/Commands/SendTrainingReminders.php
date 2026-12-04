@@ -30,7 +30,7 @@ class SendTrainingReminders extends Command
             ->get();
 
         foreach ($trainings as $training) {
-            $rows = DB::table('registrations')->where('training_id', $training->id)->whereNull('reminded_at')->get();
+            $rows = DB::table('registrations')->where('training_id', $training->id)->where('status', 'confirmed')->whereNull('reminded_at')->get();
             foreach ($rows as $row) {
                 // Claim the row first so overlapping runs can't email twice.
                 $claimed = DB::table('registrations')->where('id', $row->id)->whereNull('reminded_at')->update(['reminded_at' => now()]);

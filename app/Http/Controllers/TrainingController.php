@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Image;
+use App\Models\Registration;
 use App\Models\Training;
+use App\Rules\ProofImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,29 +26,54 @@ class TrainingController extends Controller
             'myReview' => $user ? $training->reviews->firstWhere('user_id', $user->id) : null,
             'seatsLeft' => $training->seatsLeft(),
             'registered' => $user ? $training->attendees()->whereKey($user->id)->exists() : false,
+            'registration' => $user ? $user->registrationFor($training) : null,
         ]);
     }
 
     public function register(Request $request, Training $training): RedirectResponse
     {
-        $userId = $request->user()->id;
+        $user = $request->user();
+        $paid = $training->isPaid();
+        if ($paid) {
+            $request->validate([
+                'payment_ref' => ['nullable', 'string', 'max:120'],
+                'proof' => ['nullable', new ProofImage],
+            ]);
+            if (! $request->filled('payment_ref') && ! $request->hasFile('proof')) {
+                return back()->withErrors(['payment_ref' => __('أدخل رقم العملية أو ارفع صورة الإيصال ليتحقق المدرّب من الدفع.')]);
+            }
+        }
 
-        $result = DB::transaction(function () use ($training, $userId) {
+        $result = DB::transaction(function () use ($training, $user, $paid, $request) {
             // Lock the row so two simultaneous bookings can't exceed the capacity.
             $locked = Training::query()->lockForUpdate()->findOrFail($training->id);
-            if ($locked->attendees()->whereKey($userId)->exists()) {
+            $existing = Registration::where('user_id', $user->id)->where('training_id', $locked->id)->first();
+            if ($existing && $existing->status !== 'rejected') {
                 return 'already';
             }
             if ($locked->isFull()) {
                 return 'full';
             }
-            $locked->attendees()->attach($userId);
+            $data = ['status' => 'confirmed', 'amount' => null, 'currency' => null, 'commission' => 0, 'payment_ref' => null, 'reject_reason' => null, 'confirmed_at' => now()];
+            if ($paid) {
+                Image::forget($existing?->proof_key);
+                $data = [
+                    'status' => 'pending', 'amount' => $locked->price, 'currency' => $locked->currency, 'commission' => 0,
+                    'payment_ref' => $request->filled('payment_ref') ? trim($request->string('payment_ref')) : null,
+                    'proof_key' => $request->hasFile('proof') ? Image::storeUpload($request->file('proof'), $user, Image::PROOF_MAX_BYTES) : null,
+                    'reject_reason' => null, 'confirmed_at' => null,
+                ];
+            }
+            Registration::updateOrCreate(['user_id' => $user->id, 'training_id' => $locked->id], $data);
 
-            return 'ok';
+            return $paid ? 'pending' : 'ok';
         });
 
         if ($result === 'full') {
             return back()->with('error', __('عذراً، اكتملت المقاعد لهذا التدريب.'));
+        }
+        if ($result === 'pending') {
+            return back()->with('status', __('وصل إثبات الدفع للمدرّب. سيُفتح لك رابط الانضمام فور تأكيده.'));
         }
 
         return back()->with('status', __('تم حجز مقعدك. رابط الانضمام ظاهر لك الآن.'));
@@ -53,7 +81,14 @@ class TrainingController extends Controller
 
     public function cancel(Request $request, Training $training): RedirectResponse
     {
-        $training->attendees()->detach($request->user()->id);
+        $reg = $request->user()->registrationFor($training);
+        if ($reg && $reg->isConfirmed() && $reg->amount !== null && (float) $reg->amount > 0) {
+            return back()->with('error', __('الحجز مدفوع. للاسترجاع تواصل مع المدرّب.'));
+        }
+        if ($reg) {
+            Image::forget($reg->proof_key);
+            $reg->delete();
+        }
 
         return back()->with('status', __('تم إلغاء الحجز.'));
     }

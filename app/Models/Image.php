@@ -9,16 +9,19 @@ class Image extends \Illuminate\Database\Eloquent\Model
 {
     public const MAX_BYTES = 400 * 1024;
 
+    /** Payment receipts are phone screenshots, so allow more room than covers. */
+    public const PROOF_MAX_BYTES = 900 * 1024;
+
     public const TYPES = [IMAGETYPE_JPEG => 'image/jpeg', IMAGETYPE_PNG => 'image/png', IMAGETYPE_WEBP => 'image/webp'];
 
     protected $fillable = ['key', 'mime', 'width', 'height', 'data'];
 
     /** Validate with core PHP only (no GD / fileinfo needed) and store; returns the new key. */
-    public static function storeUpload(UploadedFile $file, User $owner): string
+    public static function storeUpload(UploadedFile $file, User $owner, int $max = self::MAX_BYTES): string
     {
         $info = @getimagesize($file->getRealPath());
         $bytes = (string) file_get_contents($file->getRealPath());
-        if (! $info || ! isset(self::TYPES[$info[2]]) || strlen($bytes) > self::MAX_BYTES) {
+        if (! $info || ! isset(self::TYPES[$info[2]]) || strlen($bytes) > $max) {
             throw new \InvalidArgumentException('invalid image');
         }
 

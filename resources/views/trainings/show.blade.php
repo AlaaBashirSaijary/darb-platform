@@ -10,7 +10,7 @@
     'location' => ['@type' => 'VirtualLocation', 'url' => route('trainings.show', $training)],
     'image' => $training->cover_url ? [url($training->cover_url)] : null,
     'organizer' => ['@type' => 'Person', 'name' => $training->trainer->name],
-    'offers' => ['@type' => 'Offer', 'url' => route('trainings.show', $training), 'price' => '0', 'priceCurrency' => 'USD', 'availability' => $training->isFull() ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock'],
+    'offers' => ['@type' => 'Offer', 'url' => route('trainings.show', $training), 'price' => (string) (float) $training->price, 'priceCurrency' => $training->currency, 'availability' => $training->isFull() ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock'],
 ]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @endpush
 @if($training->cover_url)@section('og_image', url($training->cover_url))@endif
@@ -114,9 +114,28 @@
             @auth
                 @if(! $canSeeLink || $registered)
                     <div class="card">
-                        @if($registered)
-                            <p style="font-weight:800;margin-bottom:12px">{{ __('أنت مسجّل في هذا التدريب ✓') }}</p>
+                        @if($registration && $registration->isPending())
+                            <p style="font-weight:800;margin-bottom:8px">{{ __('بانتظار تأكيد الدفع') }} ⏳</p>
+                            <p class="muted" style="margin-bottom:12px;font-size:14px">{{ __('أرسلنا إثبات الدفع للمدرّب. سيصلك بريد ويُفتح رابط الانضمام فور التأكيد.') }}</p>
                             <form method="POST" action="{{ route('trainings.cancel', $training) }}">@csrf @method('DELETE')<button class="btn btn-danger btn-block" type="submit">{{ __('إلغاء الحجز') }}</button></form>
+                        @elseif($registered)
+                            <p style="font-weight:800;margin-bottom:12px">{{ __('أنت مسجّل في هذا التدريب ✓') }}</p>
+                            @unless($training->isPaid())<form method="POST" action="{{ route('trainings.cancel', $training) }}">@csrf @method('DELETE')<button class="btn btn-danger btn-block" type="submit">{{ __('إلغاء الحجز') }}</button></form>
+                            @else<p class="muted" style="font-size:13px">{{ __('الحجز مدفوع. للاسترجاع تواصل مع المدرّب.') }}</p>@endunless
+                        @elseif($training->isPaid())
+                            <h2 style="font-size:22px;margin-bottom:10px">{{ __('احجز مقعدك') }} · {{ $training->priceLabel() }}</h2>
+                            @if($registration && $registration->status === 'rejected')<p class="error" style="margin-bottom:10px">{{ __('لم يؤكَّد دفعك السابق.') }} {{ $registration->reject_reason }}</p>@endif
+                            @if($seatsLeft !== null)<p class="muted" style="margin-bottom:10px">{{ $seatsLeft > 0 ? __('المقاعد المتبقية: ').$seatsLeft : __('اكتملت المقاعد') }}</p>@endif
+                            <ol class="muted" style="margin:0 0 12px;padding-inline-start:20px;font-size:14px;line-height:1.9">
+                                <li>{{ __('حوّل') }} <strong>{{ $training->priceLabel() }}</strong> {{ __('إلى المدرّب مباشرة:') }}</li>
+                            </ol>
+                            <div class="card" style="background:var(--tint);padding:12px;margin-bottom:12px;white-space:pre-line;font-size:14px">{{ $training->pay_instructions }}</div>
+                            <form class="form" method="POST" action="{{ route('trainings.register', $training) }}" enctype="multipart/form-data">@csrf
+                                <div class="field"><label for="payment_ref">{{ __('2) رقم العملية / اسم المحوِّل') }}</label><input class="input" id="payment_ref" name="payment_ref" maxlength="120" value="{{ old('payment_ref') }}">@error('payment_ref')<span class="error">{{ $message }}</span>@enderror</div>
+                                <div class="field"><label for="proof">{{ __('أو صورة الإيصال (اختياري)') }}</label><input class="input" type="file" id="proof" name="proof" accept="image/jpeg,image/png,image/webp">@error('proof')<span class="error">{{ $message }}</span>@enderror</div>
+                                <button class="btn btn-primary btn-block" type="submit" @disabled($seatsLeft === 0)>{{ $seatsLeft === 0 ? __('اكتملت المقاعد') : __('3) أرسل إثبات الدفع') }}</button>
+                            </form>
+                            <p class="muted" style="margin-top:10px;font-size:12px">{{ __('الدفع يتم بينك وبين المدرّب مباشرة، والمنصة لا تستلم أموالك. تأكّد من هوية المدرّب قبل التحويل.') }}</p>
                         @else
                             <h2 style="font-size:22px;margin-bottom:10px">{{ __('احجز مقعدك') }}</h2>
                             @if($seatsLeft !== null)<p class="muted" style="margin-bottom:10px">{{ $seatsLeft > 0 ? __('المقاعد المتبقية: ').$seatsLeft : __('اكتملت المقاعد') }}</p>@endif
