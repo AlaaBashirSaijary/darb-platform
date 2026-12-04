@@ -89,4 +89,31 @@ class LiveTest extends TestCase
         $this->actingAs($trainer)->getJson("/live/{$training->id}/poll")->assertJsonPath('people.0.hand', false);
         $this->actingAs(User::factory()->create())->postJson("/live/{$training->id}/message", ['body' => 'x'])->assertForbidden();
     }
+
+    public function test_floor_can_only_be_given_by_trainer_and_gates_upstream_signals(): void
+    {
+        [$trainer, $trainee, $training] = $this->setupRoom();
+        $this->actingAs($trainer)->postJson("/live/{$training->id}/start");
+        $this->actingAs($trainee)->getJson("/live/{$training->id}/poll");
+        $url = "/live/{$training->id}/signal";
+
+        // No floor yet: upstream offer refused.
+        $this->actingAs($trainee)->postJson($url, ['to' => $trainer->id, 'type' => 'uoffer', 'payload' => '{}'])->assertStatus(422);
+        $this->actingAs($trainee)->postJson("/live/{$training->id}/speaker", ['user' => $trainee->id])->assertOk(); // trainee path only releases
+        $this->actingAs($trainee)->postJson($url, ['to' => $trainer->id, 'type' => 'uoffer', 'payload' => '{}'])->assertStatus(422);
+
+        $this->actingAs($trainer)->postJson("/live/{$training->id}/speaker", ['user' => $trainee->id])->assertOk();
+        $this->actingAs($trainee)->postJson($url, ['to' => $trainer->id, 'type' => 'uoffer', 'payload' => '{}'])->assertOk();
+        $this->actingAs($trainer)->postJson($url, ['to' => $trainee->id, 'type' => 'uanswer', 'payload' => '{}'])->assertOk();
+        $this->actingAs($trainee)->getJson("/live/{$training->id}/poll")->assertJsonPath('speaking', true)->assertJsonPath('speaker.id', $trainee->id);
+        $this->actingAs($trainer)->getJson("/live/{$training->id}/poll")->assertJsonPath('people.0.speaker', true);
+
+        // Not an attendee: cannot be given the floor.
+        $this->actingAs($trainer)->postJson("/live/{$training->id}/speaker", ['user' => User::factory()->create()->id])->assertStatus(422);
+
+        // Trainer takes it back.
+        $this->actingAs($trainer)->postJson("/live/{$training->id}/speaker", [])->assertOk();
+        $this->actingAs($trainee)->getJson("/live/{$training->id}/poll")->assertJsonPath('speaking', false);
+        $this->actingAs($trainee)->postJson($url, ['to' => $trainer->id, 'type' => 'uice', 'payload' => '{}'])->assertStatus(422);
+    }
 }

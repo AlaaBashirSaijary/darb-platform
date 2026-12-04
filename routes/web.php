@@ -80,6 +80,7 @@ Route::middleware('auth')->group(function () {
         });
         Route::middleware('throttle:40,1')->post('/message', [\App\Http\Controllers\LiveController::class, 'message'])->name('live.message');
         Route::post('/hand', [\App\Http\Controllers\LiveController::class, 'hand'])->name('live.hand');
+        Route::post('/speaker', [\App\Http\Controllers\LiveController::class, 'speaker'])->name('live.speaker');
         Route::post('/start', [\App\Http\Controllers\LiveController::class, 'start'])->name('live.start');
         Route::post('/end', [\App\Http\Controllers\LiveController::class, 'end'])->name('live.end');
     });

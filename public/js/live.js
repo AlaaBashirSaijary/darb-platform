@@ -10,6 +10,7 @@
     var sigCursor = 0, msgCursor = 0, epoch = null, status = 'idle', running = true, timer = null;
     var peers = {};            // trainer: viewerId -> {pc, sid, pending[]};  viewer: single entry under key 'trainer'
     var out = { cam: null, screen: null, audio: null };  // trainer media
+    var ctx = null, mixDest = null, micDest = null, speakerId = null, speakerPeer = null, upstream = null; // audio mixing / floor
 
     function post(url, data) {
         return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf || '' }, body: JSON.stringify(data || {}) });
@@ -24,14 +25,47 @@
 
     /* ---------------- trainer ---------------- */
     function videoTrack() { return out.screen ? out.screen.getVideoTracks()[0] : (out.cam ? out.cam.getVideoTracks()[0] : null); }
-    function audioTrack() { return out.audio ? out.audio.getAudioTracks()[0] : null; }
+    function audioFor(id) { var d = (id !== undefined && id === speakerId) ? micDest : mixDest; return d ? d.stream.getAudioTracks()[0] : null; }
+    function audioTrack() { return audioFor(); }
+    function setupMix() {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        mixDest = ctx.createMediaStreamDestination(); micDest = ctx.createMediaStreamDestination();
+        if (out.audio) { var src = ctx.createMediaStreamSource(out.audio); src.connect(mixDest); src.connect(micDest); }
+        if (ctx.state === 'suspended') ctx.resume();
+    }
+    /* The trainee holding the floor hears the trainer's mic only (never their own voice back); everyone else hears the mix. */
+    function setSpeaker(id) {
+        if (id === speakerId) return;
+        var prev = speakerId; speakerId = id;
+        [prev, id].forEach(function (k) { var p = k && peers[k]; if (p && p.senders && p.senders.audio) p.senders.audio.replaceTrack(audioFor(k)).catch(function () {}); });
+        if (id === null) teardownSpeaker();
+    }
+    function teardownSpeaker() {
+        if (speakerPeer) { closePeer(speakerPeer); try { speakerPeer.node && speakerPeer.node.disconnect(); } catch (e) {} speakerPeer = null; }
+    }
+    function trainerAcceptSpeaker(from, d) {
+        setSpeaker(from); // server only relays uoffer from the trainee who holds the floor
+        teardownSpeaker();
+        var pc = newPC(), sp = speakerPeer = { pc: pc, sid: d.sid, from: from, pending: [], remote: false };
+        pc.ontrack = function (e) {
+            var stream = e.streams[0] || new MediaStream([e.track]);
+            var a = new Audio(); a.srcObject = stream; a.muted = true; a.play().catch(function () {}); // keeps the remote stream flowing in Chrome
+            sp.node = ctx.createMediaStreamSource(stream); sp.node.connect(mixDest); sp.node.connect(ctx.destination);
+        };
+        pc.onicecandidate = function (e) { if (e.candidate) sendSignal(from, 'uice', { sid: d.sid, c: e.candidate }); };
+        pc.setRemoteDescription(d.sdp).then(function () {
+            sp.remote = true; sp.pending.splice(0).forEach(function (c) { pc.addIceCandidate(c).catch(function () {}); });
+            return pc.createAnswer();
+        }).then(function (a) { return pc.setLocalDescription(a); })
+          .then(function () { sendSignal(from, 'uanswer', { sid: d.sid, sdp: pc.localDescription }); }).catch(function () {});
+    }
 
     function trainerAccept(viewerId, sid) {
         closePeer(peers[viewerId]);
         var pc = newPC(), p = peers[viewerId] = { pc: pc, sid: sid, pending: [], senders: {} };
         var stream = new MediaStream();
         ['audio', 'video'].forEach(function (kind) {
-            var track = kind === 'audio' ? audioTrack() : videoTrack();
+            var track = kind === 'audio' ? audioFor(viewerId) : videoTrack();
             var tr = pc.addTransceiver(track || kind, { direction: 'sendonly', streams: [stream] });
             p.senders[kind] = tr.sender;
         });
@@ -50,7 +84,7 @@
         Object.keys(peers).forEach(function (id) {
             var p = peers[id]; if (!p.senders) return;
             if (p.senders.video) p.senders.video.replaceTrack(videoTrack()).then(function () { capBitrate(p); }).catch(function () {});
-            if (p.senders.audio) p.senders.audio.replaceTrack(audioTrack()).catch(function () {});
+            if (p.senders.audio) p.senders.audio.replaceTrack(audioFor(Number(id))).catch(function () {});
         });
         var v = videoTrack();
         stage.srcObject = v ? new MediaStream([v]) : null;
@@ -64,6 +98,7 @@
     }
     function trainerStart() {
         $('btn-start').disabled = true;
+        setupMix();
         startMedia().catch(function () { msg(T.noMedia); $('btn-start').disabled = false; throw 0; })
             .then(function () { return post(U.start); })
             .then(function (r) { return r.json(); })
@@ -93,7 +128,7 @@
         post(U.end).then(function () {
             running = false; Object.keys(peers).forEach(function (k) { closePeer(peers[k]); });
             [out.cam, out.screen, out.audio].forEach(function (s) { if (s) s.getTracks().forEach(function (t) { t.stop(); }); });
-            stage.srcObject = null; setBadge('ended'); msg(T.endedMsg);
+            teardownSpeaker(); stage.srcObject = null; setBadge('ended'); msg(T.endedMsg);
             ['btn-mic', 'btn-cam', 'btn-screen', 'btn-end'].forEach(function (id) { $(id).hidden = true; });
         });
     }
@@ -118,6 +153,30 @@
         }).then(function (a) { return pc.setLocalDescription(a); })
           .then(function () { sendSignal(from, 'answer', { sid: mySid, sdp: pc.localDescription }); }).catch(function () {});
     }
+    function viewerFloor(s) {
+        var banner = $('speaker-banner'), rel = $('btn-release');
+        if (s.speaking && !upstream) startSpeaking();
+        else if (!s.speaking && upstream) stopSpeaking();
+        if (upstream && upstream.pc && (upstream.pc.connectionState === 'failed' || upstream.pc.connectionState === 'closed')) stopSpeaking(true);
+        banner.hidden = !s.speaker;
+        banner.textContent = s.speaker ? (s.speaking ? '🎤 ' + T.youSpeak : '🎤 ' + s.speaker.name + ' ' + T.speaking) : '';
+        rel.hidden = !s.speaking;
+    }
+    function startSpeaking() {
+        var sid = Math.random().toString(36).slice(2) + Date.now().toString(36), mine = upstream = { sid: sid, pc: null, stream: null };
+        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (stream) {
+            if (upstream !== mine) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+            var pc = mine.pc = newPC(); mine.stream = stream;
+            stream.getTracks().forEach(function (t) { pc.addTrack(t, stream); });
+            pc.onicecandidate = function (e) { if (e.candidate) sendSignal(cfg.trainerId, 'uice', { sid: sid, c: e.candidate }); };
+            return pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).then(function () { sendSignal(cfg.trainerId, 'uoffer', { sid: sid, sdp: pc.localDescription }); });
+        }).catch(function () { upstream = null; post(U.speaker, {}); msg(T.noMic); });
+    }
+    function stopSpeaking(retry) {
+        var u = upstream; upstream = null; if (!u) return;
+        closePeer(u); if (u.stream) u.stream.getTracks().forEach(function (t) { t.stop(); });
+        if (!retry) return;
+    }
     function tryPlay() {
         var pr = stage.play(); var b = $('btn-play');
         if (pr && pr.catch) pr.then(function () { if (b) b.hidden = true; }).catch(function () { if (b) b.hidden = false; });
@@ -134,14 +193,18 @@
     function handleSignal(s) {
         var d; try { d = JSON.parse(s.payload); } catch (e) { return; }
         if (isTrainer) {
-            if (s.type === 'join') trainerAccept(s.from, d.sid);
+            if (s.type === 'uoffer') trainerAcceptSpeaker(s.from, d);
+            else if (s.type === 'uice') { var sp = speakerPeer; if (sp && sp.from === s.from && sp.sid === d.sid) { if (sp.remote) sp.pc.addIceCandidate(d.c).catch(function () {}); else sp.pending.push(d.c); } }
+            else if (s.type === 'join') trainerAccept(s.from, d.sid);
             else {
                 var p = peers[s.from]; if (!p || p.sid !== d.sid) return;
                 if (s.type === 'answer') p.pc.setRemoteDescription(d.sdp).then(function () { p.remote = true; p.pending.splice(0).forEach(function (c) { p.pc.addIceCandidate(c).catch(function () {}); }); }).catch(function () {});
                 else if (s.type === 'ice') { if (p.pc.remoteDescription) p.pc.addIceCandidate(d.c).catch(function () {}); else p.pending.push(d.c); }
             }
         } else {
-            if (s.type === 'offer') viewerOffer(s.from, d);
+            if (s.type === 'uanswer') { if (upstream && upstream.sid === d.sid) upstream.pc.setRemoteDescription(d.sdp).catch(function () {}); }
+            else if (s.type === 'uice') { if (upstream && upstream.sid === d.sid) upstream.pc.addIceCandidate(d.c).catch(function () {}); }
+            else if (s.type === 'offer') viewerOffer(s.from, d);
             else if (s.type === 'ice' && d.sid === mySid && peers.trainer) { var q = peers.trainer; if (q.remote) q.pc.addIceCandidate(d.c).catch(function () {}); else q.pending.push(d.c); }
         }
     }
@@ -162,8 +225,11 @@
         ul.innerHTML = '';
         if (!people.length) { var li0 = document.createElement('li'); li0.className = 'muted'; li0.textContent = T.noPeople; ul.appendChild(li0); return; }
         people.sort(function (a, b) { return (b.hand ? 1 : 0) - (a.hand ? 1 : 0); }).forEach(function (p) {
-            var li = document.createElement('li'); li.textContent = (p.hand ? '✋ ' : '') + p.name;
-            if (p.hand) { li.className = 'has-hand'; var b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = T.lower; b.onclick = function () { post(U.hand, { user: p.id }); }; li.appendChild(b); }
+            var li = document.createElement('li'); var nm = document.createElement('span'); nm.textContent = (p.speaker ? '🎤 ' : p.hand ? '✋ ' : '') + p.name; li.appendChild(nm);
+            var box = document.createElement('span'); box.className = 'row-actions'; li.appendChild(box);
+            function btn(label, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = label; b.onclick = fn; box.appendChild(b); }
+            if (p.speaker) { li.className = 'has-hand'; btn(T.revoke, function () { post(U.speaker, {}); }); }
+            else if (p.hand) { li.className = 'has-hand'; btn(T.grant, function () { post(U.speaker, { user: p.id }); }); btn(T.lower, function () { post(U.hand, { user: p.id }); }); }
             ul.appendChild(li);
         });
     }
@@ -178,18 +244,22 @@
                 s.signals.forEach(function (x) { sigCursor = Math.max(sigCursor, x.id); handleSignal(x); });
                 addMessages(s.messages);
                 $('live-viewers').textContent = s.viewers ? s.viewers + ' ' + T.viewers : '';
-                if (isTrainer) { renderPeople(s.people); fast = status === 'live'; }
+                if (isTrainer) {
+                    var sp = s.people.filter(function (x) { return x.speaker; })[0]; setSpeaker(sp ? sp.id : null);
+                    renderPeople(s.people); fast = status === 'live';
+                }
                 else {
                     var hb = $('btn-hand'); if (hb) hb.textContent = s.hand ? T.handUp : T.handDown;
                     if (epoch !== null && s.epoch !== epoch) { closePeer(peers.trainer); peers.trainer = null; mySid = null; stage.srcObject = null; }
                     epoch = s.epoch;
+                    viewerFloor(s);
                     if (s.status !== status) { status = s.status; setBadge(status); }
                     if (status === 'idle') msg(T.waiting);
-                    else if (status === 'ended') { closePeer(peers.trainer); stage.srcObject = null; msg(T.endedMsg); running = false; }
+                    else if (status === 'ended') { closePeer(peers.trainer); stopSpeaking(); stage.srcObject = null; msg(T.endedMsg); running = false; }
                     else if (!s.trainer_online) { msg(T.offline); }
                     else if (!peers.trainer || !stage.srcObject) { if (stageMsg.hidden || stageMsg.textContent === T.waiting || stageMsg.textContent === T.offline) msg(T.connecting); }
                     viewerWatchdog(s);
-                    fast = status === 'live' && (!peers.trainer || peers.trainer.pc.connectionState !== 'connected');
+                    fast = status === 'live' && (s.hand || s.speaking || !peers.trainer || peers.trainer.pc.connectionState !== 'connected');
                 }
             }).catch(function () {})
             .then(function () { if (running) timer = setTimeout(poll, isTrainer ? 1000 : (fast ? 800 : 3000)); });
@@ -207,6 +277,7 @@
     } else {
         var hand = false;
         $('btn-hand').onclick = function () { hand = $('btn-hand').textContent !== T.handUp; post(U.hand, { raised: hand }).then(function () { $('btn-hand').textContent = hand ? T.handUp : T.handDown; }); };
+        $('btn-release').onclick = function () { post(U.speaker, {}).then(function () { stopSpeaking(); }); };
         $('btn-play').onclick = function () { stage.muted = false; tryPlay(); };
         $('btn-full').onclick = function () { var el = stage.parentNode; (el.requestFullscreen || el.webkitRequestFullscreen || function () {}).call(el); };
         window.addEventListener('beforeunload', function () { running = false; });

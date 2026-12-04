@@ -61,7 +61,7 @@ class LiveController extends Controller
         $online = DB::table('live_viewers')->join('users', 'users.id', '=', 'live_viewers.user_id')
             ->where('training_id', $training->id)->where('last_seen_at', '>=', $cutoff)
             ->where('live_viewers.user_id', '!=', $training->trainer_id)->orderBy('first_seen_at')
-            ->get(['users.id', 'users.name', 'live_viewers.hand_raised']);
+            ->get(['users.id', 'users.name', 'live_viewers.hand_raised', 'live_viewers.speaker']);
         $trainerSeen = DB::table('live_viewers')->where('training_id', $training->id)->where('user_id', $training->trainer_id)->where('last_seen_at', '>=', $cutoff)->exists();
 
         return response()->json([
@@ -70,7 +70,9 @@ class LiveController extends Controller
             'trainer_online' => $trainerSeen,
             'trainer_id' => (int) $training->trainer_id,
             'viewers' => $online->count(),
-            'people' => $isTrainer ? $online->map(fn ($v) => ['id' => $v->id, 'name' => $v->name, 'hand' => (bool) $v->hand_raised])->values() : [],
+            'people' => $isTrainer ? $online->map(fn ($v) => ['id' => $v->id, 'name' => $v->name, 'hand' => (bool) $v->hand_raised, 'speaker' => (bool) $v->speaker])->values() : [],
+            'speaker' => $online->firstWhere('speaker', true) ? ['id' => $online->firstWhere('speaker', true)->id, 'name' => $online->firstWhere('speaker', true)->name] : null,
+            'speaking' => $isTrainer ? false : (bool) $online->firstWhere('id', $me->id)?->speaker,
             'hand' => $isTrainer ? false : (bool) $online->firstWhere('id', $me->id)?->hand_raised,
             'signals' => $signals,
             'messages' => $messages,
@@ -82,7 +84,7 @@ class LiveController extends Controller
         abort_unless($training->isOwnedBy($request->user()) && $training->platform === 'darb', 403);
         DB::transaction(function () use ($training) {
             DB::table('live_signals')->where('training_id', $training->id)->delete();
-            DB::table('live_viewers')->where('training_id', $training->id)->update(['hand_raised' => false]);
+            DB::table('live_viewers')->where('training_id', $training->id)->update(['hand_raised' => false, 'speaker' => false]);
             $training->forceFill([
                 'live_started_at' => $training->live_started_at && ! $training->live_ended_at ? $training->live_started_at : now(),
                 'live_ended_at' => null,
@@ -97,6 +99,7 @@ class LiveController extends Controller
     {
         abort_unless($training->isOwnedBy($request->user()), 403);
         $training->forceFill(['live_ended_at' => now()])->save();
+        DB::table('live_viewers')->where('training_id', $training->id)->update(['speaker' => false]);
         DB::table('live_signals')->where('training_id', $training->id)->delete();
 
         return response()->json(['ok' => true]);
@@ -107,7 +110,7 @@ class LiveController extends Controller
         $this->authorizeMember($request, $training);
         $data = $request->validate([
             'to' => ['required', 'integer'],
-            'type' => ['required', 'in:join,offer,answer,ice'],
+            'type' => ['required', 'in:join,offer,answer,ice,uoffer,uanswer,uice'],
             'payload' => ['required', 'string', 'max:20000'],
         ]);
         $me = $request->user();
@@ -119,6 +122,13 @@ class LiveController extends Controller
             abort_unless($training->attendees()->whereKey($to)->exists(), 422);
         } else {
             abort_unless($to === (int) $training->trainer_id, 422);
+        }
+        // Upstream (trainee voice) signals are only valid for the trainee currently given the floor.
+        if (str_starts_with($data['type'], 'u')) {
+            $isSpeaker = $training->isOwnedBy($me)
+                ? DB::table('live_viewers')->where('training_id', $training->id)->where('user_id', $to)->where('speaker', true)->exists()
+                : DB::table('live_viewers')->where('training_id', $training->id)->where('user_id', $me->id)->where('speaker', true)->exists();
+            abort_unless($isSpeaker, 422);
         }
 
         DB::table('live_signals')->insert([
@@ -154,6 +164,28 @@ class LiveController extends Controller
             $raise = $request->boolean('raised');
         }
         DB::table('live_viewers')->where('training_id', $training->id)->where('user_id', $target)->update(['hand_raised' => $raise]);
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** Trainer gives the floor to one raised-hand trainee (or takes it back); a trainee may release it. */
+    public function speaker(Request $request, Training $training): JsonResponse
+    {
+        $this->authorizeMember($request, $training);
+        $me = $request->user();
+        if ($training->isOwnedBy($me)) {
+            DB::transaction(function () use ($request, $training) {
+                DB::table('live_viewers')->where('training_id', $training->id)->update(['speaker' => false]);
+                if ($request->filled('user')) {
+                    $ok = $training->attendees()->whereKey((int) $request->input('user'))->exists();
+                    abort_unless($ok, 422);
+                    DB::table('live_viewers')->where('training_id', $training->id)->where('user_id', (int) $request->input('user'))
+                        ->update(['speaker' => true, 'hand_raised' => false]);
+                }
+            });
+        } else {
+            DB::table('live_viewers')->where('training_id', $training->id)->where('user_id', $me->id)->update(['speaker' => false]);
+        }
 
         return response()->json(['ok' => true]);
     }

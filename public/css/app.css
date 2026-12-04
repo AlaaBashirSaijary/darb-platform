@@ -396,3 +396,7 @@ details > summary::-webkit-details-marker { display: none; }
 .live-note { margin-top: 14px; font-size: 14px; }
 @media (max-width: 900px) { .live-grid { grid-template-columns: 1fr; } .live-side { max-height: none; } }
 [hidden] { display: none !important; }
+
+.stage-release { position: absolute; inset-block-end: 16px; inset-inline-start: 16px; }
+.speaker-banner { inset-inline-start: auto; inset-inline-end: 14px; background: rgba(53, 82, 245, .95); }
+.row-actions { display: inline-flex; gap: 10px; }

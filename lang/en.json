@@ -416,5 +416,11 @@
     "أنت تبث الآن": "You are live",
     "استئناف البث": "Resume broadcast",
     "لا أحد بعد.": "Nobody yet.",
-    "أنت تشارك شاشتك": "You are sharing your screen"
+    "أنت تشارك شاشتك": "You are sharing your screen",
+    "إنهاء مشاركتي": "Stop speaking",
+    "امنح الكلمة": "Give the floor",
+    "سحب الكلمة": "Take back the floor",
+    "أنت تتحدث الآن": "You are speaking now",
+    "يتحدث الآن": "is speaking",
+    "تعذّر استخدام الميكروفون لمنحك الكلمة.": "Could not use your microphone to give you the floor."
 }
