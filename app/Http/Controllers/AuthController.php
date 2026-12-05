@@ -56,10 +56,33 @@ class AuthController extends Controller
         // role is intentionally not mass-assignable
         $user->forceFill(['role' => $data['role'], 'terms_accepted_at' => now()])->save();
 
+        rescue(fn () => \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\VerifyEmail($user)));
+
         Auth::login($user);
         $request->session()->regenerate();
 
         return redirect($user->isTrainer() ? route('trainer.index') : route('home'));
+    }
+
+    public function verifyEmail(Request $request, int $id, string $hash): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless((int) $user->id === $id && hash_equals(sha1((string) $user->email), $hash), 403);
+        if (! $user->email_verified_at) {
+            $user->forceFill(['email_verified_at' => now()])->save();
+        }
+
+        return redirect()->route('profile.edit')->with('status', __('تم تأكيد بريدك الإلكتروني.'));
+    }
+
+    public function resendVerification(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        if (! $user->email_verified_at) {
+            rescue(fn () => \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\VerifyEmail($user)));
+        }
+
+        return back()->with('status', __('أرسلنا رابط التأكيد إلى بريدك.'));
     }
 
     public function logout(Request $request): RedirectResponse

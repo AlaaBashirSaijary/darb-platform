@@ -971,5 +971,12 @@
     "المسارات تجمع عدة جلسات مباشرة في حجز واحد وشهادة واحدة.": "Tracks bundle several live sessions into one booking and one certificate.",
     "اجمع عدة جلسات في مسار واحد بسعر واحد وشهادة واحدة.": "Bundle several sessions into one track with one price and one certificate.",
     "ستظهر هنا الدورات المسجّلة فور نشرها.": "Recorded courses will appear here once published.",
-    "أنشئ دورتك": "Create your course"
+    "أنشئ دورتك": "Create your course",
+    "أكّد بريدك الإلكتروني في درب": "Confirm your email on Darb",
+    "أكّد بريدك الإلكتروني": "Confirm your email",
+    "اضغط الزر لتأكيد أن هذا البريد لك. الرابط صالح يومين.": "Press the button to confirm this email is yours. The link is valid for two days.",
+    "تأكيد البريد": "Confirm email",
+    "إن لم تنشئ حساباً في درب فتجاهل هذه الرسالة.": "If you did not create a Darb account, ignore this message.",
+    "تم تأكيد بريدك الإلكتروني.": "Your email has been confirmed.",
+    "أرسلنا رابط التأكيد إلى بريدك.": "We sent a confirmation link to your email."
 }

@@ -20,6 +20,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Brute-force guard: per email+IP and per IP, so one account cannot be hammered from many addresses nor one IP spray many accounts.
+        \Illuminate\Support\Facades\RateLimiter::for('login', fn (\Illuminate\Http\Request $r) => [
+            \Illuminate\Cache\RateLimiting\Limit::perMinute(6)->by('login|'.strtolower((string) $r->input('email')).'|'.$r->ip()),
+            \Illuminate\Cache\RateLimiting\Limit::perMinute(30)->by('login-ip|'.$r->ip()),
+        ]);
         \Illuminate\Support\Facades\URL::formatPathUsing(fn (string $path, $route = null) => \App\Support\LocaleLinks::formatPath($path, $route));
         // Behind an HTTPS host: generate https URLs whenever APP_URL is https
         // (not tied to APP_ENV, so hosts that auto-run `artisan migrate` without --force can use APP_ENV=staging).

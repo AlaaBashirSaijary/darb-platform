@@ -1,0 +1,15 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
+
+/** Accounts created before email verification existed keep working (admin rights now need a verified email). */
+return new class extends Migration
+{
+    public function up(): void
+    {
+        DB::table('users')->whereNull('email_verified_at')->update(['email_verified_at' => DB::raw('created_at')]);
+    }
+
+    public function down(): void {}
+};

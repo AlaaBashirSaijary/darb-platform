@@ -63,7 +63,8 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->email !== null && in_array(strtolower($this->email), config('app.admin_emails', []), true);
+        // An unverified address could be claimed by anyone, so admin rights require a verified email.
+        return $this->email !== null && $this->email_verified_at !== null && in_array(strtolower($this->email), config('app.admin_emails', []), true);
     }
 
     public function isTrainer(): bool

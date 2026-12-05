@@ -62,13 +62,15 @@ Route::get('/trainings/{training}/calendar.ics', [TrainingController::class, 'ca
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1');
 });
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])->middleware(['signed', 'throttle:10,1'])->name('verification.verify');
+    Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])->middleware('throttle:3,10')->name('verification.send');
     Route::get('/my', [TrainingController::class, 'mine'])->name('mine');
     Route::get('/registrations/{registration}/proof', [\App\Http\Controllers\PaymentController::class, 'proof'])->name('registrations.proof');
     Route::get('/enrollments/{enrollment}/proof', [\App\Http\Controllers\PaymentController::class, 'enrollmentProof'])->name('enrollments.proof');
