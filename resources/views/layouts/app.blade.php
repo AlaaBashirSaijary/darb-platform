@@ -52,29 +52,40 @@
         <nav class="nav-links" id="nav-links" aria-label="{{ __('التنقل الرئيسي') }}">
             <a href="{{ route('home') }}#trainings">{{ __('التدريبات') }}</a>
             <a href="{{ route('courses.index') }}">{{ __('الدورات') }}</a>
-            <a href="{{ route('cafe.index') }}">{{ __('المقهى') }}</a>
-            <a href="{{ route('people.index') }}">{{ __('الأعضاء') }}</a>
             <a href="{{ route('tracks.index') }}">{{ __('المسارات') }}</a>
-            <a href="{{ route('blog.index') }}">{{ __('المدوّنة') }}</a>
+            <details class="menu nav-menu" data-menu>
+                <summary>{{ __('المجتمع') }} <span aria-hidden="true">▾</span></summary>
+                <div class="menu-pop">
+                    <a href="{{ route('cafe.index') }}">☕ {{ __('المقهى') }}</a>
+                    <a href="{{ route('people.index') }}">👥 {{ __('الأعضاء') }}</a>
+                    <a href="{{ route('blog.index') }}">✍ {{ __('المدوّنة') }}</a>
+                </div>
+            </details>
             <span class="spacer"></span>
             @auth
-                @if(auth()->user()->isAdmin())
-                    <a href="{{ route('admin.moderation') }}">{{ __('الإشراف') }}</a>
-                @endif
-                @if(auth()->user()->isTrainer())
-                    <a href="{{ route('trainer.index') }}">{{ __('لوحة المدرّب') }}</a>
-                    <a href="{{ route('trainer.courses') }}">{{ __('دوراتي') }}</a>
-                @endif
                 @php($unreadDm = auth()->user()->unreadMessagesCount())
-                <a href="{{ route('messages.index') }}">{{ __('الرسائل') }}@if($unreadDm)<span class="dm-badge">{{ $unreadDm }}</span>@endif</a>
-                <a href="{{ route('mine') }}">{{ __('حجوزاتي') }}</a>
-                <a href="{{ route('profile.edit') }}">{{ __('ملفي') }}</a>
-                <form method="POST" action="{{ route('logout') }}">@csrf<button class="link" type="submit">{{ __('خروج') }}</button></form>
+                <a href="{{ route('messages.index') }}" class="nav-msg">✉ {{ __('الرسائل') }}@if($unreadDm)<span class="dm-badge">{{ $unreadDm }}</span>@endif</a>
+                <details class="menu nav-menu user-menu" data-menu>
+                    <summary>@include('partials.avatar', ['name' => auth()->user()->name]) <span class="user-name">{{ \Illuminate\Support\Str::limit(auth()->user()->name, 14) }}</span> <span aria-hidden="true">▾</span></summary>
+                    <div class="menu-pop">
+                        @if(auth()->user()->isTrainer())
+                            <a href="{{ route('trainer.index') }}">{{ __('لوحة المدرّب') }}</a>
+                            <a href="{{ route('trainer.courses') }}">{{ __('دوراتي') }}</a>
+                        @endif
+                        @if(auth()->user()->isAdmin())
+                            <a href="{{ route('admin.moderation') }}">{{ __('الإشراف') }}</a>
+                        @endif
+                        <a href="{{ route('mine') }}">{{ __('حجوزاتي') }}</a>
+                        <a href="{{ route('profile.edit') }}">{{ __('ملفي') }}</a>
+                        <button type="button" class="link install-btn" data-install hidden>{{ __('تثبيت التطبيق') }}</button>
+                        <form method="POST" action="{{ route('logout') }}">@csrf<button class="link" type="submit">{{ __('خروج') }}</button></form>
+                    </div>
+                </details>
             @else
                 <a href="{{ route('login') }}">{{ __('دخول') }}</a>
                 <a href="{{ route('register') }}" class="btn btn-primary btn-sm">{{ __('حساب جديد') }}</a>
+                <button type="button" class="link install-btn" data-install hidden>{{ __('تثبيت التطبيق') }}</button>
             @endauth
-            <button type="button" class="link install-btn" data-install hidden>{{ __('تثبيت التطبيق') }}</button>
         </nav>
         <div class="nav-tools">
             <details class="menu" data-menu>

@@ -545,3 +545,27 @@ details > summary::-webkit-details-marker { display: none; }
 .next-card > small, .next-card > h2, .next-card > p { grid-column: 1; margin: 0; }
 .next-card > .btn { grid-column: 2; grid-row: 1 / span 3; }
 @media (max-width: 600px) { .next-card { grid-template-columns: 1fr; } .next-card > .btn { grid-column: 1; grid-row: auto; margin-top: 10px; justify-self: start; } }
+
+/* ---------- Compact header ---------- */
+.nav { gap: 10px; }
+.nav-links a, .nav-links .nav-menu > summary { white-space: nowrap; }
+.nav-menu > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; min-height: 40px; border-radius: 10px; color: var(--muted); font-weight: 600; font-size: 16px; }
+.nav-menu > summary::-webkit-details-marker { display: none; }
+.nav-menu > summary:hover, .nav-menu[open] > summary { background: var(--tint); color: var(--text); }
+.nav-menu .menu-pop { inset-inline-end: auto; inset-inline-start: 0; min-width: 190px; }
+.user-menu .menu-pop { inset-inline-start: auto; inset-inline-end: 0; }
+.user-menu > summary { padding: 4px 10px 4px 6px; border: 1px solid var(--line); background: var(--card); border-radius: 999px; color: var(--text); }
+.menu-pop a, .menu-pop button.link, .menu-pop form { width: 100%; }
+.menu-pop button.link { display: flex; text-align: start; padding: 10px 12px; border: 0; background: none; border-radius: 10px; font: inherit; font-weight: 600; color: var(--danger); cursor: pointer; }
+.menu-pop button.link[data-install] { color: var(--text); }
+.menu-pop button.link:hover { background: var(--tint); }
+.menu-pop a { color: var(--text); }
+.nav-links .nav-msg { position: relative; }
+@media (max-width: 1100px) { .user-name { display: none; } }
+@media (max-width: 900px) {
+  .nav-links { gap: 2px; max-height: calc(100vh - 90px); overflow: auto; }
+  .nav-links .nav-menu > .menu-pop { position: static; box-shadow: none; border: 0; padding: 0 12px 0 0; min-width: 0; }
+  .nav-links .nav-menu > summary { width: 100%; justify-content: space-between; }
+  .user-menu > summary { border-radius: 10px; border: 0; background: none; }
+  .user-menu .user-name { display: inline; }
+}
