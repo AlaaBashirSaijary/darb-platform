@@ -569,3 +569,5 @@ details > summary::-webkit-details-marker { display: none; }
   .user-menu > summary { border-radius: 10px; border: 0; background: none; }
   .user-menu .user-name { display: inline; }
 }
+.layout-2 > .main > .empty-state { min-height: 280px; justify-content: center; }
+.tabs { margin-bottom: 4px; }

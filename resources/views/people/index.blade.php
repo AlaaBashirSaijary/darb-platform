@@ -10,7 +10,7 @@
         <button class="btn btn-primary" type="submit">{{ __('بحث') }}</button>
     </form>
     @if($people->isEmpty())
-        <div class="card empty">{{ __('لا يوجد أعضاء مطابقون بعد.') }}</div>
+        <div class="empty-state"><span class="ico">👥</span><strong>{{ __('لا يوجد أعضاء مطابقون بعد.') }}</strong><p>{{ __('كن من أوائل الأعضاء الظاهرين: فعّل «أظهر ملفي في دليل الأعضاء» من صفحة ملفي.') }}</p><a class="btn btn-primary" href="{{ route('profile.edit') }}">{{ __('عدّل ملفي') }}</a></div>
     @else
         <div class="grid sm">
             @foreach($people as $p)

@@ -20,7 +20,7 @@
                 </div>
             </a>
         @empty
-            <div class="card empty">{{ __('المقهى هادئ الآن. كن أول من يبدأ الحديث.') }}</div>
+            <div class="empty-state"><span class="ico">☕</span><strong>{{ __('المقهى هادئ الآن. كن أول من يبدأ الحديث.') }}</strong><p>{{ __('اطرح سؤالاً، شارك تجربة، أو ادعُ أحدهم إلى لقاء قهوة أونلاين.') }}</p><a class="btn btn-primary" href="#title" onclick="document.getElementById('title')?.focus()">{{ __('ابدأ حديثاً') }}</a></div>
         @endforelse
     </div>
     <div class="side"><div class="card">

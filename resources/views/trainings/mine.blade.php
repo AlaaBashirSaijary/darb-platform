@@ -12,7 +12,7 @@
         </div>
     @endif
     @if($trainings->isEmpty())
-        <div class="card empty">{{ __('لم تحجز أي تدريب بعد.') }} <a href="{{ route('home') }}#trainings" style="color:var(--link);font-weight:800">{{ __('تصفّح التدريبات') }}</a></div>
+        <div class="empty-state"><span class="ico">🎟</span><strong>{{ __('لم تحجز أي تدريب بعد.') }}</strong><p>{{ __('احجز مقعدك في جلسة مباشرة أو سجّل في مسار كامل، وستظهر هنا مع روابط الانضمام.') }}</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn btn-primary" href="{{ route('home') }}#trainings">{{ __('تصفّح التدريبات') }}</a><a class="btn btn-light" href="{{ route('tracks.index') }}">{{ __('المسارات') }}</a></div></div>
     @else
         <div class="grid">
             @foreach($trainings as $training)
