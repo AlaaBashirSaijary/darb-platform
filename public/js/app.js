@@ -72,3 +72,44 @@ document.querySelectorAll('input[data-cover]').forEach((input) => {
         img.src = URL.createObjectURL(file);
     });
 });
+
+// Password show/hide + strength meter.
+document.querySelectorAll('[data-pw]').forEach((b) => b.addEventListener('click', () => {
+    const i = b.parentElement.querySelector('input');
+    i.type = i.type === 'password' ? 'text' : 'password';
+}));
+document.querySelectorAll('[data-meter]').forEach((m) => {
+    const i = m.parentElement.querySelector('input[type=password], input[type=text]');
+    i.addEventListener('input', () => {
+        const v = i.value;
+        let s = 0;
+        if (v.length >= 8) s++;
+        if (/[a-z]/.test(v) && /[A-Z]/.test(v)) s++;
+        if (/\d/.test(v)) s++;
+        if (/[^A-Za-z0-9]/.test(v) || v.length >= 12) s++;
+        m.dataset.s = v ? s || 1 : 0;
+    });
+});
+
+// Drag & drop file fields with preview.
+document.querySelectorAll('[data-dz]').forEach((dz) => {
+    const input = dz.querySelector('input[type=file]');
+    const empty = dz.querySelector('.dz-empty');
+    const box = dz.querySelector('.dz-file');
+    const show = () => {
+        const f = input.files && input.files[0];
+        dz.classList.toggle('has-file', !!f);
+        empty.hidden = !!f;
+        box.hidden = !f;
+        if (!f) return;
+        dz.querySelector('.dz-name').textContent = f.name;
+        dz.querySelector('.dz-size').textContent = f.size > 1048576 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(f.size / 1024)) + ' KB';
+        const t = dz.querySelector('.dz-thumb');
+        if (t.dataset.u) URL.revokeObjectURL(t.dataset.u);
+        t.dataset.u = t.src = URL.createObjectURL(f);
+    };
+    input.addEventListener('change', show);
+    ['dragenter', 'dragover'].forEach((e) => dz.addEventListener(e, () => dz.classList.add('is-over')));
+    ['dragleave', 'drop'].forEach((e) => dz.addEventListener(e, () => dz.classList.remove('is-over')));
+    dz.querySelector('.dz-clear').addEventListener('click', () => { input.value = ''; show(); });
+});

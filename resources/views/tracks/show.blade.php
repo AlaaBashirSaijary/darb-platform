@@ -102,7 +102,7 @@
                     <div class="card" style="background:var(--tint);padding:12px;margin-bottom:12px;white-space:pre-line;font-size:14px">{{ $track->pay_instructions }}</div>
                     <form class="form" method="POST" action="{{ route('tracks.enroll', $track) }}" enctype="multipart/form-data">@csrf
                         <div class="field"><label for="payment_ref">{{ __('2) رقم العملية / اسم المحوِّل') }}</label><input class="input" id="payment_ref" name="payment_ref" maxlength="120" value="{{ old('payment_ref') }}">@error('payment_ref')<span class="error">{{ $message }}</span>@enderror</div>
-                        <div class="field"><label for="proof">{{ __('أو صورة الإيصال (اختياري)') }}</label><input class="input" type="file" id="proof" name="proof" accept="image/jpeg,image/png,image/webp">@error('proof')<span class="error">{{ $message }}</span>@enderror</div>
+                        @include('partials.dropzone', ['name' => 'proof', 'id' => 'proof', 'label' => __('أو صورة الإيصال (اختياري)')])
                         <button class="btn btn-primary btn-block" type="submit" @disabled($seatsLeft === 0)>{{ $seatsLeft === 0 ? __('اكتملت المقاعد') : __('3) أرسل إثبات الدفع') }}</button>
                     </form>
                     <p class="muted" style="margin-top:10px;font-size:12px">{{ __('الدفع يتم بينك وبين المدرّب مباشرة، والمنصة لا تستلم أموالك. تأكّد من هوية المدرّب قبل التحويل.') }}</p>
