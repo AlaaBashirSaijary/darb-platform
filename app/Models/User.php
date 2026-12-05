@@ -31,6 +31,7 @@ class User extends Authenticatable
         'locale',
         'accepts_messages',
         'notify_messages',
+        'show_certificates',
     ];
 
     /**
@@ -56,6 +57,7 @@ class User extends Authenticatable
             'is_public' => 'boolean',
             'accepts_messages' => 'boolean',
             'notify_messages' => 'boolean',
+            'show_certificates' => 'boolean',
         ];
     }
 
@@ -150,6 +152,11 @@ class User extends Authenticatable
     }
 
     /** Profile pages are visible only to the owner and when the member opted in. */
+    public function certificates(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Certificate::class);
+    }
+
     public function profileVisibleTo(?User $viewer): bool
     {
         return $this->is_public || ($viewer && (int) $viewer->id === (int) $this->id);

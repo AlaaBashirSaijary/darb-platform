@@ -795,5 +795,13 @@
     "احضر جلسة هذا الأسبوع لتحافظ على سلسلتك.": "Attend a session this week to keep your streak.",
     "ابدأ سلسلة جديدة بحضور جلسة هذا الأسبوع.": "Start a new streak by attending a session this week.",
     "أفضل سلسلة:": "Best streak:",
-    "جلسات حضرتها:": "Sessions attended:"
+    "جلسات حضرتها:": "Sessions attended:",
+    "اعرض شهاداتي الموثّقة في ملفي العام": "Show my verified certificates on my public profile",
+    "تظهر عناوين الشهادات وتواريخها ورابط التحقق منها، فيمكنك مشاركة ملفك مع أصحاب العمل.": "Certificate titles, dates and verification links are shown, so you can share your profile with employers.",
+    "الشهادات الموثّقة": "Verified certificates",
+    "أسبوع": "weeks",
+    "شهادة موثّقة": "verified certificate(s)",
+    "رابط ملفك للمشاركة": "Your shareable profile link",
+    "حضور موثّق": "Attendance verified",
+    "شهاداتك تظهر في ملفك العام فقط إن اخترت ذلك، لكن رمز أي شهادة يتيح لكل من يملكه التحقق منها وعرض اسمك وعنوانها.": "Your certificates appear on your public profile only if you choose so, but anyone who has a certificate's code can verify it and see your name and its title."
 }

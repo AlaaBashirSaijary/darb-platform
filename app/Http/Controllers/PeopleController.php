@@ -41,6 +41,9 @@ class PeopleController extends Controller
             'courses' => $courses,
             'rating' => $rating,
             'posts' => $user->posts()->visible()->latest()->limit(5)->get(),
+            // Certificates are public only when the owner opted in (and the profile itself is public or it's their own view).
+            'certificates' => $user->show_certificates ? $user->certificates()->orderByDesc('created_at')->limit(30)->get() : collect(),
+            'streak' => $user->show_certificates ? \App\Support\Streak::for($user) : null,
             'followersCount' => $user->followers()->count(),
             'isFollowing' => $viewer ? $viewer->isFollowing($user) : false,
             'isMe' => $viewer && (int) $viewer->id === (int) $user->id,
@@ -76,7 +79,7 @@ class PeopleController extends Controller
             'bio' => ['nullable', 'string', 'max:600'],
             'city' => ['nullable', 'string', 'max:60'],
         ]);
-        $request->user()->update($data + ['is_public' => $request->boolean('is_public'), 'accepts_messages' => $request->boolean('accepts_messages'), 'notify_messages' => $request->boolean('notify_messages')]);
+        $request->user()->update($data + ['is_public' => $request->boolean('is_public'), 'accepts_messages' => $request->boolean('accepts_messages'), 'notify_messages' => $request->boolean('notify_messages'), 'show_certificates' => $request->boolean('show_certificates')]);
 
         return back()->with('status', __('تم حفظ ملفك.'));
     }
