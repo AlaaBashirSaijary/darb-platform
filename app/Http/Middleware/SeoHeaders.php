@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 class SeoHeaders
 {
     public const PRIVATE_PATHS = [
-        'trainer*', 'admin*', 'live*', 'messages*', 'login', 'register', 'my', 'profile', 'cron*', 'offline', 'lang/*', 'logout',
+        'trainer*', 'admin*', 'security*', 'forgot-password', 'reset-password/*', 'two-factor-challenge', 'email/*', 'live*', 'messages*', 'login', 'register', 'my', 'profile', 'cron*', 'offline', 'lang/*', 'logout',
         'certificates/*', 'registrations/*', 'enrollments/*', 'courses/*/lessons/*', 'media/*',
     ];
 

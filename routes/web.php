@@ -65,10 +65,21 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1');
+    Route::get('/forgot-password', [\App\Http\Controllers\PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [\App\Http\Controllers\PasswordResetController::class, 'email'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [\App\Http\Controllers\PasswordResetController::class, 'form'])->name('password.reset');
+    Route::post('/reset-password', [\App\Http\Controllers\PasswordResetController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
+    Route::get('/two-factor-challenge', [\App\Http\Controllers\TwoFactorController::class, 'challenge'])->name('two-factor.challenge');
+    Route::post('/two-factor-challenge', [\App\Http\Controllers\TwoFactorController::class, 'verify'])->middleware('throttle:two-factor');
 });
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/security', [\App\Http\Controllers\TwoFactorController::class, 'show'])->name('security');
+    Route::post('/security/two-factor', [\App\Http\Controllers\TwoFactorController::class, 'start'])->middleware('throttle:10,1')->name('two-factor.start');
+    Route::post('/security/two-factor/confirm', [\App\Http\Controllers\TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('two-factor.confirm');
+    Route::post('/security/two-factor/recovery', [\App\Http\Controllers\TwoFactorController::class, 'regenerate'])->middleware('throttle:5,1')->name('two-factor.recovery');
+    Route::delete('/security/two-factor', [\App\Http\Controllers\TwoFactorController::class, 'disable'])->middleware('throttle:5,1')->name('two-factor.disable');
     Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])->middleware(['signed', 'throttle:10,1'])->name('verification.verify');
     Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])->middleware('throttle:3,10')->name('verification.send');
     Route::get('/my', [TrainingController::class, 'mine'])->name('mine');

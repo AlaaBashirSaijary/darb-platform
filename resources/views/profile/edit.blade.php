@@ -26,5 +26,6 @@
         <ul class="tips"><li>{{ __('أضف عنواناً مهنياً ونبذة قصيرة.') }}</li><li>{{ __('اعرض شهاداتك الموثّقة ليراها أصحاب العمل.') }}</li><li>{{ __('بريدك لا يظهر لأحد أبداً.') }}</li></ul>
     </div>
     <a class="btn btn-light btn-block" href="{{ route('mine') }}">{{ __('حجوزاتي') }}</a>
+    <a class="btn btn-light btn-block" href="{{ route('security') }}">{{ __('الأمان والتحقق بخطوتين') }}</a>
 </div></div></div>
 @endsection

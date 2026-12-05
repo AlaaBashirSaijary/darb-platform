@@ -11,7 +11,7 @@
     <div class="field"><label for="password">{{ __('كلمة المرور') }}</label>
         <div class="pw"><input class="input ltr" type="password" id="password" name="password" required autocomplete="current-password"><button type="button" class="pw-toggle" data-pw aria-label="{{ __('إظهار/إخفاء كلمة المرور') }}">👁</button></div>
     </div>
-    <label class="check"><input type="checkbox" name="remember" value="1"> {{ __('تذكّرني') }}</label>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><label class="check"><input type="checkbox" name="remember" value="1"> {{ __('تذكّرني') }}</label><a href="{{ route('password.request') }}">{{ __('نسيت كلمة المرور؟') }}</a></div>
     <button class="btn btn-primary btn-block" type="submit">{{ __('دخول') }}</button>
     <p class="muted auth-alt">{{ __('ليس لديك حساب؟') }} <a href="{{ route('register') }}">{{ __('أنشئ حساباً') }}</a></p>
 </form>

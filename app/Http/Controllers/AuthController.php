@@ -23,9 +23,18 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        $user = User::where('email', $credentials['email'])->first();
+        if (! $user || ! \Illuminate\Support\Facades\Hash::check($credentials['password'], $user->password)) {
             return back()->withErrors(['email' => __('بيانات الدخول غير صحيحة.')])->onlyInput('email');
         }
+        if ($user->hasTwoFactor()) {
+            // Password is right, but nobody is logged in until the second factor is proven.
+            $request->session()->regenerate();
+            $request->session()->put(['two_factor.id' => $user->id, 'two_factor.remember' => $request->boolean('remember')]);
+
+            return redirect()->route('two-factor.challenge');
+        }
+        Auth::login($user, $request->boolean('remember'));
 
         $request->session()->regenerate();
 

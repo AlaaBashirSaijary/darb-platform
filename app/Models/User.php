@@ -42,6 +42,8 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
     ];
 
     /**
@@ -58,6 +60,9 @@ class User extends Authenticatable
             'accepts_messages' => 'boolean',
             'notify_messages' => 'boolean',
             'show_certificates' => 'boolean',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 
@@ -65,6 +70,16 @@ class User extends Authenticatable
     {
         // An unverified address could be claimed by anyone, so admin rights require a verified email.
         return $this->email !== null && $this->email_verified_at !== null && in_array(strtolower($this->email), config('app.admin_emails', []), true);
+    }
+
+    public function hasTwoFactor(): bool
+    {
+        return $this->two_factor_secret !== null && $this->two_factor_confirmed_at !== null;
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        \Illuminate\Support\Facades\Mail::to($this->email)->send(new \App\Mail\PasswordResetLink($this, $token));
     }
 
     public function isTrainer(): bool
