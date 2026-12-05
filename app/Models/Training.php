@@ -32,7 +32,7 @@ class Training extends Model
 
     protected $fillable = [
         'trainer_id', 'title', 'description', 'summary', 'category',
-        'platform', 'meeting_url', 'starts_at', 'duration_minutes', 'capacity', 'cover_key', 'price', 'currency', 'pay_instructions',
+        'platform', 'meeting_url', 'starts_at', 'duration_minutes', 'capacity', 'cover_key', 'price', 'currency', 'pay_instructions', 'track_id',
     ];
 
     protected function casts(): array
@@ -55,6 +55,11 @@ class Training extends Model
     public function holders(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'registrations')->wherePivotIn('status', ['confirmed', 'pending']);
+    }
+
+    public function track(): BelongsTo
+    {
+        return $this->belongsTo(Track::class);
     }
 
     public function qa(): HasMany

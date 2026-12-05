@@ -54,6 +54,7 @@
             <a href="{{ route('courses.index') }}">{{ __('الدورات') }}</a>
             <a href="{{ route('cafe.index') }}">{{ __('المقهى') }}</a>
             <a href="{{ route('people.index') }}">{{ __('الأعضاء') }}</a>
+            <a href="{{ route('tracks.index') }}">{{ __('المسارات') }}</a>
             <a href="{{ route('blog.index') }}">{{ __('المدوّنة') }}</a>
             <span class="spacer"></span>
             @auth
@@ -113,6 +114,7 @@
                 <h4>{{ __('استكشف') }}</h4>
                 <a href="{{ route('home') }}#trainings">{{ __('التدريبات') }}</a>
                 <a href="{{ route('courses.index') }}">{{ __('الدورات') }}</a>
+                <a href="{{ route('tracks.index') }}">{{ __('المسارات') }}</a>
                 <a href="{{ route('cafe.index') }}">{{ __('المقهى') }}</a>
                 <a href="{{ route('people.index') }}">{{ __('الأعضاء') }}</a>
                 <a href="{{ route('guide') }}">{{ __('دليل المتدرّب') }}</a>

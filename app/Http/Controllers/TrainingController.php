@@ -17,7 +17,7 @@ class TrainingController extends Controller
         if ($redirect = $training->canonicalRedirect($request, 'trainings.show', 'training')) {
             return $redirect;
         }
-        $training->load(['trainer', 'resources', 'reviews.user']);
+        $training->load(['trainer', 'resources', 'reviews.user', 'track']);
         $answered = $training->qa()->whereNotNull('answer')->where('answer', '!=', '')->get();
         $user = $request->user();
 
@@ -35,6 +35,9 @@ class TrainingController extends Controller
     public function register(Request $request, Training $training): RedirectResponse
     {
         $user = $request->user();
+        if ($training->track_id) {
+            return redirect()->route('tracks.show', $training->track)->with('error', __('هذه الجلسة جزء من مسار؛ سجّل في المسار لتحضر جميع جلساته.'));
+        }
         $paid = $training->isPaid();
         if ($paid) {
             $request->validate([

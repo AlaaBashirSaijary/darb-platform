@@ -81,6 +81,11 @@ class User extends Authenticatable
         return $this->belongsToMany(Training::class, 'registrations')->wherePivotIn('status', ['confirmed', 'pending'])->withPivot('status')->withTimestamps();
     }
 
+    public function tracks(): HasMany
+    {
+        return $this->hasMany(Track::class, 'trainer_id');
+    }
+
     public function registrationFor(Training $training): ?Registration
     {
         return Registration::where('user_id', $this->id)->where('training_id', $training->id)->first();

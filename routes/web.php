@@ -32,6 +32,8 @@ foreach (['' => '', 'en' => 'en.'] as $prefix => $namePrefix) {
         Route::get('/people', [PeopleController::class, 'index'])->name('people.index');
         Route::get('/u/{user}', [PeopleController::class, 'show'])->name('people.show');
         Route::get('/trainings/{training}', [TrainingController::class, 'show'])->name('trainings.show');
+        Route::get('/tracks', [\App\Http\Controllers\TrackController::class, 'index'])->name('tracks.index');
+        Route::get('/tracks/{track}', [\App\Http\Controllers\TrackController::class, 'show'])->name('tracks.show');
     });
 }
 Route::get('/robots.txt', [\App\Http\Controllers\SeoController::class, 'robots']);
@@ -69,6 +71,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/my', [TrainingController::class, 'mine'])->name('mine');
     Route::get('/registrations/{registration}/proof', [\App\Http\Controllers\PaymentController::class, 'proof'])->name('registrations.proof');
+    Route::get('/enrollments/{enrollment}/proof', [\App\Http\Controllers\PaymentController::class, 'enrollmentProof'])->name('enrollments.proof');
+    Route::post('/tracks/{track}/enroll', [\App\Http\Controllers\TrackController::class, 'enroll'])->name('tracks.enroll');
+    Route::delete('/tracks/{track}/enroll', [\App\Http\Controllers\TrackController::class, 'cancel'])->name('tracks.cancel');
+    Route::post('/tracks/{track}/posts', [\App\Http\Controllers\TrackController::class, 'post'])->middleware('throttle:20,1')->name('tracks.post');
+    Route::delete('/tracks/{track}/posts/{post}', [\App\Http\Controllers\TrackController::class, 'destroyPost'])->name('tracks.post.destroy');
+    Route::get('/tracks/{track}/certificate', [\App\Http\Controllers\TrackController::class, 'certificate'])->name('tracks.certificate');
     Route::post('/trainings/{training}/register', [TrainingController::class, 'register'])->name('trainings.register');
     Route::delete('/trainings/{training}/register', [TrainingController::class, 'cancel'])->name('trainings.cancel');
 
@@ -126,6 +134,14 @@ Route::middleware('auth')->group(function () {
     });
     Route::middleware('trainer')->prefix('trainer')->group(function () {
         Route::get('/', [TrainerController::class, 'index'])->name('trainer.index');
+        Route::get('/tracks', [\App\Http\Controllers\TrainerTrackController::class, 'index'])->name('trainer.tracks.index');
+        Route::get('/tracks/create', [\App\Http\Controllers\TrainerTrackController::class, 'create'])->name('trainer.tracks.create');
+        Route::post('/tracks', [\App\Http\Controllers\TrainerTrackController::class, 'store'])->name('trainer.tracks.store');
+        Route::get('/tracks/{track}/edit', [\App\Http\Controllers\TrainerTrackController::class, 'edit'])->name('trainer.tracks.edit');
+        Route::put('/tracks/{track}', [\App\Http\Controllers\TrainerTrackController::class, 'update'])->name('trainer.tracks.update');
+        Route::delete('/tracks/{track}', [\App\Http\Controllers\TrainerTrackController::class, 'destroy'])->name('trainer.tracks.destroy');
+        Route::post('/enrollments/{enrollment}/confirm', [\App\Http\Controllers\PaymentController::class, 'confirmEnrollment'])->name('trainer.enrollments.confirm');
+        Route::post('/enrollments/{enrollment}/reject', [\App\Http\Controllers\PaymentController::class, 'rejectEnrollment'])->name('trainer.enrollments.reject');
         Route::get('/courses', [TrainerCourseController::class, 'index'])->name('trainer.courses');
         Route::post('/courses', [TrainerCourseController::class, 'store'])->name('trainer.courses.store');
         Route::get('/courses/{course}/edit', [TrainerCourseController::class, 'edit'])->name('trainer.courses.edit');

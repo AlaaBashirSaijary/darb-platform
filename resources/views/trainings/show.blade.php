@@ -115,6 +115,11 @@
                     @endif
                 </div>
             @endif
+            @if($training->track_id && ! $registered && ! $training->isOwnedBy(auth()->user()))
+                <div class="card"><h2 style="font-size:22px;margin-bottom:8px">{{ __('جلسة ضمن مسار') }}</h2>
+                    <p class="muted" style="margin-bottom:12px">{{ __('تُحجز هذه الجلسة مع المسار كاملاً:') }} <strong>{{ $training->track->title }}</strong></p>
+                    <a class="btn btn-primary btn-block" href="{{ route('tracks.show', $training->track) }}">{{ __('عرض المسار والتسجيل') }}</a></div>
+            @else
             @auth
                 @if(! $canSeeLink || $registered)
                     <div class="card">
@@ -155,6 +160,7 @@
                     <a href="{{ route('login') }}" class="btn btn-primary btn-block">{{ __('تسجيل الدخول') }}</a>
                 </div>
             @endauth
+            @endif
         </div>
     </div>
 </div>

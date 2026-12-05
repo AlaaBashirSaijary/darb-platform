@@ -10,7 +10,7 @@ class SeoHeaders
 {
     public const PRIVATE_PATHS = [
         'trainer*', 'admin*', 'live*', 'messages*', 'login', 'register', 'my', 'profile', 'cron*', 'offline', 'lang/*', 'logout',
-        'certificates/*', 'registrations/*', 'courses/*/lessons/*', 'media/*',
+        'certificates/*', 'registrations/*', 'enrollments/*', 'courses/*/lessons/*', 'media/*',
     ];
 
     public function handle(Request $request, Closure $next)

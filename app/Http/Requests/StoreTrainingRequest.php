@@ -34,6 +34,7 @@ class StoreTrainingRequest extends FormRequest
             'price' => ['nullable', 'numeric', 'min:0', 'max:100000'],
             'currency' => ['required_with:price', Rule::in(config('app.currencies'))],
             'pay_instructions' => [Rule::requiredIf(fn () => (float) $this->input('price') > 0), 'nullable', 'string', 'max:1000'],
+            'track_id' => ['nullable', Rule::exists('tracks', 'id')->where('trainer_id', $this->user()?->id)],
             'cover' => ['nullable', new \App\Rules\CoverImage],
             'remove_cover' => ['sometimes', 'boolean'],
         ];
@@ -49,6 +50,10 @@ class StoreTrainingRequest extends FormRequest
 
         $data['price'] = round((float) ($data['price'] ?? 0), 2);
         $data['currency'] = $data['currency'] ?? 'USD';
+        $data['track_id'] = $data['track_id'] ?? null;
+        if ($data['track_id']) {
+            $data['price'] = 0; // sessions of a track are paid through the track itself
+        }
         if ($data['price'] <= 0) {
             $data['pay_instructions'] = null;
         }

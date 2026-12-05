@@ -31,16 +31,17 @@ class TrainerController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('trainer.create');
+        return view('trainer.create', ['preTrack' => $request->user()->tracks()->whereKey((int) $request->query('track'))->value('id')]);
     }
 
     public function store(StoreTrainingRequest $request): RedirectResponse
     {
-        $request->user()->trainings()->create(
+        $training = $request->user()->trainings()->create(
             collect($request->validated())->except(['cover', 'remove_cover'])->all() + Image::coverChanges($request, $request->user())
         );
+        $training->track?->grantSession($training);
 
         return redirect()->route('trainer.index')->with('status', __('تم نشر التدريب.'));
     }
@@ -64,9 +65,14 @@ class TrainerController extends Controller
     public function update(UpdateTrainingRequest $request, Training $training): RedirectResponse
     {
         $this->authorizeOwner($request, $training);
+        $oldTrack = $training->track;
         $training->update(
             collect($request->validated())->except(['cover', 'remove_cover'])->all() + Image::coverChanges($request, $request->user(), $training->cover_key)
         );
+        if ((int) ($oldTrack?->id) !== (int) $training->track_id) {
+            $oldTrack?->revokeSession($training);
+            $training->refresh()->track?->grantSession($training);
+        }
 
         return redirect()->route('trainer.index')->with('status', __('تم تحديث التدريب.'));
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\Review;
+use App\Support\Attendance;
 use App\Models\Training;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,13 +38,10 @@ class FeedbackController extends Controller
         $extra = [];
         if ($training->platform === 'darb') {
             // Darb Live knows who really attended, so the certificate proves presence, not just a booking.
-            $live = $training->live_started_at ? max(1, (int) ceil(($training->live_ended_at ?? now())->diffInSeconds($training->live_started_at, true) / 60)) : 0;
-            abort_unless($live > 0, 403, __('لم تُعقد جلسة البث بعد.'));
-            $seconds = (int) DB::table('live_viewers')->where('training_id', $training->id)->where('user_id', $user->id)->value('seconds_present');
-            $attended = intdiv($seconds, 60);
-            $needed = max(1, (int) ceil(min($live, $training->duration_minutes) * 0.5));
-            abort_unless($attended >= $needed, 403, __('تُمنح الشهادة لمن حضر نصف الجلسة على الأقل. حضورك المسجّل: :a دقيقة من :n المطلوبة.', ['a' => $attended, 'n' => $needed]));
-            $extra = ['attended_minutes' => $attended, 'session_minutes' => $live];
+            $a = Attendance::darb($training, $user);
+            abort_unless($a['live'] > 0, 403, __('لم تُعقد جلسة البث بعد.'));
+            abort_unless($a['ok'], 403, __('تُمنح الشهادة لمن حضر نصف الجلسة على الأقل. حضورك المسجّل: :a دقيقة من :n المطلوبة.', ['a' => $a['attended'], 'n' => $a['needed']]));
+            $extra = ['attended_minutes' => $a['attended'], 'session_minutes' => $a['live']];
         }
         $cert = Certificate::issue($user, 'training', $training->id, $training->title, $training->trainer->name, $extra);
 

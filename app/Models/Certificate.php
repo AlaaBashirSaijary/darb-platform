@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 class Certificate extends Model
 {
-    protected $fillable = ['code', 'user_id', 'kind', 'subject_id', 'title', 'issuer', 'attended_minutes', 'session_minutes'];
+    protected $fillable = ['code', 'user_id', 'kind', 'subject_id', 'title', 'issuer', 'attended_minutes', 'session_minutes', 'sessions_attended', 'sessions_total'];
 
     public function user(): BelongsTo
     {

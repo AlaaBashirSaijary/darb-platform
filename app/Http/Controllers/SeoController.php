@@ -42,12 +42,14 @@ class SeoController extends Controller
             $add('people.index', null, null, 'weekly', '0.5');
             $add('for-trainers', null, null, 'monthly', '0.8');
             $add('blog.index', null, null, 'daily', '0.8');
+            $add('tracks.index', null, null, 'daily', '0.8');
             $add('guide', null, null, 'monthly', '0.8');
             $add('faq', null, null, 'monthly', '0.8');
             foreach (['terms', 'privacy', 'refunds'] as $legal) {
                 $add($legal, null, null, 'yearly', '0.3');
             }
             Training::where('starts_at', '>=', now()->subDays(30))->orderByDesc('starts_at')->limit(2000)->get()->each(fn ($t) => $add('trainings.show', $t, $t->updated_at, 'daily', '0.9'));
+            \App\Models\Track::where('is_published', true)->has('sessions')->limit(2000)->get()->each(fn ($k) => $add('tracks.show', $k, $k->updated_at, 'weekly', '0.8'));
             Course::where('is_published', true)->limit(2000)->get()->each(fn ($c) => $add('courses.show', $c, $c->updated_at, 'weekly', '0.8'));
             Post::visible()->latest()->limit(2000)->get()->each(fn ($p) => $add('cafe.show', $p, $p->updated_at, 'weekly', '0.4'));
             User::where('is_public', true)->limit(2000)->get()->each(fn ($u) => $add('people.show', $u, $u->updated_at, 'weekly', '0.4'));

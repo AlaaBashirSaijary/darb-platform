@@ -3,9 +3,9 @@
 <div style="max-width:520px;margin:auto;background:#fff;border-radius:16px;padding:28px;border-top:6px solid {{ $registration->isConfirmed() ? '#17a673' : '#d64545' }}">
     <h2 style="margin-top:0">{{ $registration->user->name }}</h2>
     @if($registration->isConfirmed())
-        <p>{{ __('أكّد المدرّب وصول دفعتك، وحجزك في') }} <strong>{{ $registration->training->title }}</strong> {{ __('أصبح مؤكَّداً. رابط الانضمام ظاهر لك في صفحة التدريب.') }}</p>
+        <p>{{ __('أكّد المدرّب وصول دفعتك، وحجزك في') }} <strong>{{ $title }}</strong> {{ __('أصبح مؤكَّداً. رابط الانضمام ظاهر لك في صفحة التدريب.') }}</p>
     @else
-        <p>{{ __('لم يتمكن المدرّب من تأكيد دفعتك لتدريب') }} <strong>{{ $registration->training->title }}</strong>.</p>
+        <p>{{ __('لم يتمكن المدرّب من تأكيد دفعتك لتدريب') }} <strong>{{ $title }}</strong>.</p>
         @if($registration->reject_reason)<p>{{ __('السبب:') }} {{ $registration->reject_reason }}</p>@endif
         <p>{{ __('يمكنك إرسال إثبات دفع جديد من صفحة التدريب.') }}</p>
     @endif
