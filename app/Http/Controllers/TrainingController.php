@@ -97,6 +97,7 @@ class TrainingController extends Controller
     {
         return view('trainings.mine', [
             'trainings' => $request->user()->registeredTrainings()->with('trainer')->orderBy('starts_at')->get(),
+            'streak' => \App\Support\Streak::for($request->user()),
         ]);
     }
 

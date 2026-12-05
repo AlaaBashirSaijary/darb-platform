@@ -22,18 +22,31 @@ class SendTrainingReminders extends Command
         return self::SUCCESS;
     }
 
+    /** Both reminder kinds: "tomorrow" (about a day ahead) and "starting soon". */
     public static function dispatchReminders(int $minutes = 60): int
     {
+        return self::send($minutes, 'hour') + self::sendDayAhead();
+    }
+
+    /** Sessions between 90 minutes and 24 hours away, for people who booked at least 2 hours ago. */
+    private static function sendDayAhead(): int
+    {
+        return self::send(24 * 60, 'day');
+    }
+
+    private static function send(int $minutes, string $kind): int
+    {
         $sent = 0;
-        $trainings = Training::query()
-            ->whereBetween('starts_at', [now(), now()->addMinutes($minutes)])
-            ->get();
+        $column = $kind === 'day' ? 'day_reminded_at' : 'reminded_at';
+        $from = $kind === 'day' ? now()->addMinutes(90) : now();
+        $trainings = Training::query()->whereBetween('starts_at', [$from, now()->addMinutes($minutes)])->get();
 
         foreach ($trainings as $training) {
-            $rows = DB::table('registrations')->where('training_id', $training->id)->where('status', 'confirmed')->whereNull('reminded_at')->get();
+            $rows = DB::table('registrations')->where('training_id', $training->id)->where('status', 'confirmed')->whereNull($column)
+                ->when($kind === 'day', fn ($q) => $q->where('created_at', '<=', now()->subHours(2)))->get();
             foreach ($rows as $row) {
                 // Claim the row first so overlapping runs can't email twice.
-                $claimed = DB::table('registrations')->where('id', $row->id)->whereNull('reminded_at')->update(['reminded_at' => now()]);
+                $claimed = DB::table('registrations')->where('id', $row->id)->whereNull($column)->update([$column => now()]);
                 if (! $claimed) {
                     continue;
                 }
@@ -42,10 +55,10 @@ class SendTrainingReminders extends Command
                     continue;
                 }
                 try {
-                    Mail::to($user->email)->send(new TrainingReminder($training, $user));
+                    Mail::to($user->email)->send(new TrainingReminder($training, $user, $kind, \App\Support\Streak::for($user)));
                     $sent++;
                 } catch (\Throwable $e) {
-                    DB::table('registrations')->where('id', $row->id)->update(['reminded_at' => null]);
+                    DB::table('registrations')->where('id', $row->id)->update([$column => null]);
                     report($e);
                 }
             }

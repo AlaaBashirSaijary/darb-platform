@@ -786,5 +786,14 @@
     "تحقّق": "Verify",
     "وضع توفير البيانات (صوت فقط)": "Data saver mode (audio only)",
     "أعد الفيديو": "Turn video back on",
-    "وضع الصوت فقط لتوفير بياناتك. اضغط «أعد الفيديو» لرؤية المدرّب.": "Audio-only mode to save your data. Press “Turn video back on” to see the trainer."
+    "وضع الصوت فقط لتوفير بياناتك. اضغط «أعد الفيديو» لرؤية المدرّب.": "Audio-only mode to save your data. Press “Turn video back on” to see the trainer.",
+    "غداً: ": "Tomorrow: ",
+    "سلسلة مواظبتك": "Your learning streak",
+    "أسابيع متتالية. لا تكسرها!": "weeks in a row. Don't break it!",
+    "أسبوع متتالٍ من التعلّم": "consecutive weeks of learning",
+    "أحسنت! حضرت هذا الأسبوع.": "Well done! You attended this week.",
+    "احضر جلسة هذا الأسبوع لتحافظ على سلسلتك.": "Attend a session this week to keep your streak.",
+    "ابدأ سلسلة جديدة بحضور جلسة هذا الأسبوع.": "Start a new streak by attending a session this week.",
+    "أفضل سلسلة:": "Best streak:",
+    "جلسات حضرتها:": "Sessions attended:"
 }
