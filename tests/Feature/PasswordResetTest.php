@@ -69,6 +69,13 @@ class PasswordResetTest extends TestCase
         $this->assertCount(7, $u->fresh()->two_factor_recovery_codes);
     }
 
+    public function test_setup_page_shows_qr_code(): void
+    {
+        $u = User::factory()->create();
+        $this->actingAs($u)->post('/security/two-factor');
+        $this->actingAs($u)->get('/security')->assertOk()->assertSee('<svg', false);
+    }
+
     public function test_disable_requires_password(): void
     {
         $u = User::factory()->create(['password' => Hash::make('secret123')]);

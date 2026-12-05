@@ -64,6 +64,17 @@ class Totp
         return null;
     }
 
+    /** Inline SVG QR code for an otpauth URI, rendered server-side so the secret never leaves our server. */
+    public static function qrSvg(string $uri): string
+    {
+        $renderer = new \BaconQrCode\Renderer\ImageRenderer(
+            new \BaconQrCode\Renderer\RendererStyle\RendererStyle(200, 2),
+            new \BaconQrCode\Renderer\Image\SvgImageBackEnd
+        );
+
+        return preg_replace('/^<\?xml[^>]*\?>\s*/', '', (new \BaconQrCode\Writer($renderer))->writeString($uri));
+    }
+
     public static function uri(string $secret, string $email): string
     {
         $issuer = rawurlencode(config('app.name', 'Darb'));

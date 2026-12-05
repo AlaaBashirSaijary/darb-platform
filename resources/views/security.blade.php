@@ -21,9 +21,10 @@
             <button class="btn btn-light" type="submit">{{ __('إيقاف التحقق بخطوتين') }}</button>
         </form>
     @elseif($secret)
+        <div class="ltr" style="width:200px;height:200px;margin:0 auto 14px;background:#fff;padding:6px;border-radius:12px;border:1px solid var(--line,#e5e7ef)" role="img" aria-label="{{ __('رمز QR للتفعيل') }}">{!! $qr !!}</div>
         <ol class="tips">
-            <li>{{ __('افتح تطبيق المصادقة (Google Authenticator أو Authy أو غيرهما) واختر إضافة حساب بمفتاح.') }}</li>
-            <li>{{ __('أدخل هذا المفتاح:') }} <b class="ltr" style="font-family:monospace;word-break:break-all">{{ $secret }}</b> <a class="ltr" href="{{ $uri }}">otpauth</a></li>
+            <li>{{ __('افتح تطبيق المصادقة (Google Authenticator أو Authy أو غيرهما) وامسح الرمز أعلاه، أو اختر إضافة حساب بمفتاح.') }}</li>
+            <li>{{ __('أو أدخل هذا المفتاح:') }} <b class="ltr" style="font-family:monospace;word-break:break-all">{{ $secret }}</b> <a class="ltr" href="{{ $uri }}">otpauth</a></li>
             <li>{{ __('اكتب الرمز الظاهر في التطبيق للتأكيد.') }}</li>
         </ol>
         <form class="form" method="POST" action="{{ route('two-factor.confirm') }}">@csrf

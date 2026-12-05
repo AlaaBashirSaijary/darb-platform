@@ -980,7 +980,6 @@
     "تم تأكيد بريدك الإلكتروني.": "Your email has been confirmed.",
     "أرسلنا رابط التأكيد إلى بريدك.": "We sent a confirmation link to your email.",
     "إن كان البريد مسجّلاً لدينا فقد أرسلنا إليه رابط إعادة التعيين.": "If that email is registered, we have sent it a reset link.",
-    "افتح تطبيق المصادقة (Google Authenticator أو Authy أو غيرهما) واختر إضافة حساب بمفتاح.": "Open your authenticator app (Google Authenticator, Authy, etc.) and choose to add an account with a key.",
     "وصلنا طلب لتغيير كلمة مرور حسابك. الرابط صالح 60 دقيقة.": "We received a request to change your account password. The link is valid for 60 minutes.",
     "الرمز غير صحيح. تأكد من الوقت على هاتفك وأعد المحاولة.": "Incorrect code. Check your phone clock and try again.",
     "العودة لتسجيل الدخول": "Back to sign in",
@@ -991,7 +990,6 @@
     "الأمان": "Security",
     "نرسل لك رابطاً آمناً لاختيار كلمة مرور جديدة.": "We will email you a secure link to choose a new password.",
     "ابدأ التفعيل": "Start setup",
-    "أدخل هذا المفتاح:": "Enter this key:",
     "تم تفعيل التحقق بخطوتين.": "Two-step verification is on.",
     "كلمة المرور غير صحيحة.": "Incorrect password.",
     "إيقاف التحقق بخطوتين": "Turn off two-step verification",
@@ -1021,5 +1019,8 @@
     "نسيت كلمة المرور؟": "Forgot your password?",
     "غير مفعّل. عند التفعيل سنطلب رمزاً من هاتفك عند كل تسجيل دخول.": "Not enabled. Once on, we will ask for a code from your phone at every sign-in.",
     "كلمة المرور الجديدة": "New password",
-    "تم تغيير كلمة المرور. سجّل دخولك بها.": "Password changed. Sign in with it."
+    "تم تغيير كلمة المرور. سجّل دخولك بها.": "Password changed. Sign in with it.",
+    "افتح تطبيق المصادقة (Google Authenticator أو Authy أو غيرهما) وامسح الرمز أعلاه، أو اختر إضافة حساب بمفتاح.": "Open your authenticator app (Google Authenticator, Authy, etc.) and scan the code above, or choose to add an account with a key.",
+    "أو أدخل هذا المفتاح:": "Or enter this key:",
+    "رمز QR للتفعيل": "Setup QR code"
 }

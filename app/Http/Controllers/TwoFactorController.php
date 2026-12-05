@@ -77,6 +77,7 @@ class TwoFactorController extends Controller
             'user' => $user,
             'secret' => $pending ? $user->two_factor_secret : null,
             'uri' => $pending ? Totp::uri($user->two_factor_secret, $user->email) : null,
+            'qr' => $pending ? Totp::qrSvg(Totp::uri($user->two_factor_secret, $user->email)) : null,
             'codes' => session('recovery_codes'),
         ]);
     }
