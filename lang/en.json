@@ -930,5 +930,16 @@
     "اسحب الصورة هنا أو اضغط للاختيار": "Drag the image here or click to choose",
     "JPG أو PNG أو WebP": "JPG, PNG or WebP",
     "إزالة": "Remove",
-    "الصورة الحالية": "Current image"
+    "الصورة الحالية": "Current image",
+    "تصفّح الدورات المسجّلة أو كن أول من يُنشئ تدريباً هنا.": "Browse recorded courses or be the first to create a session here.",
+    "تصفّح الدورات": "Browse courses",
+    "كيف يعمل المسار؟": "How does a track work?",
+    "أنشئ المسار وحدّد سعره مرة واحدة.": "Create the track and set its price once.",
+    "أضف إليه جلسات من نموذج «تدريب جديد».": "Add sessions to it from the “New training” form.",
+    "المتدرّب يسجّل مرة واحدة فيحجز كل الجلسات.": "A trainee enrols once and books every session.",
+    "يحصل على شهادة عند حضور 70% من الجلسات.": "They earn a certificate after attending 70% of sessions.",
+    "ملف مكتمل يزيد الثقة": "A complete profile builds trust",
+    "أضف عنواناً مهنياً ونبذة قصيرة.": "Add a headline and a short bio.",
+    "اعرض شهاداتك الموثّقة ليراها أصحاب العمل.": "Show your verified certificates to employers.",
+    "بريدك لا يظهر لأحد أبداً.": "Your email is never shown to anyone."
 }

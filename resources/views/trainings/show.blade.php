@@ -97,11 +97,6 @@
                     <a class="btn btn-light" style="margin-top:12px" href="{{ route('trainings.certificate', $training) }}">{{ __('احصل على شهادة المشاركة') }}</a>
                 @endif
             </div>
-            <div class="card">
-                <div class="muted" style="font-size:14px">{{ __('المدرّب') }}</div>
-                <div style="font-size:22px;font-weight:800">{{ $training->trainer->name }}</div>
-                @auth @if(auth()->user()->canMessage($training->trainer))<a class="btn btn-light btn-sm" style="margin-top:10px" href="{{ route('messages.show', $training->trainer) }}">✉ {{ __('راسل المدرّب') }}</a>@endif @endauth
-            </div>
         </div>
         <div class="side">
             @if($canSeeLink)
@@ -161,6 +156,12 @@
                 </div>
             @endauth
             @endif
+            <div class="card trainer-card">
+                <span class="avatar lg">{{ mb_substr($training->trainer->name, 0, 1) }}</span>
+                <div><div class="muted" style="font-size:13px">{{ __('المدرّب') }}</div>
+                <a href="{{ route('people.show', $training->trainer) }}" style="font-size:20px;font-weight:800">{{ $training->trainer->name }}</a>
+                @auth @if(auth()->user()->canMessage($training->trainer))<div><a class="btn btn-light btn-sm" style="margin-top:8px" href="{{ route('messages.show', $training->trainer) }}">✉ {{ __('راسل المدرّب') }}</a></div>@endif @endauth</div>
+            </div>
         </div>
     </div>
 </div>

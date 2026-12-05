@@ -517,3 +517,31 @@ details > summary::-webkit-details-marker { display: none; }
   .auth-brand::before { width: 150px; height: 150px; inset-inline-end: -60px; top: -70px; }
   .auth-brand::after { width: 110px; height: 110px; bottom: -60px; }
 }
+
+/* ---------- Balanced layouts ---------- */
+.trainer-card { display: flex; align-items: center; gap: 14px; }
+.tips-card { background: linear-gradient(160deg, var(--tint), var(--card)); }
+.tips { margin: 0; padding-inline-start: 22px; display: grid; gap: 10px; color: var(--muted); line-height: 1.7; }
+.layout-2 > .main > .card:only-child { height: auto; }
+.layout-2 > .side:empty { display: none; }
+.layout-2:not(:has(> .side)) > .main { max-width: 780px; margin-inline: auto; }
+.layout-2 > .main { flex-basis: 600px; }
+.layout-2 > .side { flex-basis: 360px; }
+@media (min-width: 901px) { .layout-2 > .main { flex-grow: 2; } .layout-2 > .side { flex-grow: 1; max-width: 420px; } }
+.form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 600px) { .form .two { grid-template-columns: 1fr; } }
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 44px 20px; border: 2px dashed var(--line); border-radius: var(--radius); background: var(--card); color: var(--muted); }
+.empty-state .ico { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; background: var(--tint); }
+.empty-state strong { color: var(--text); font-size: 18px; }
+
+.stats { gap: 14px; padding-block: 28px 6px; }
+.stats > div { border: 1px solid var(--line) !important; background: var(--card); border-radius: 18px; padding: 16px 20px; }
+@media (max-width: 900px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+.page-head a.btn { color: inherit; }
+.page-head a.btn-light { color: var(--ink); background: #fff; }
+.page-head a.btn-primary { color: #fff; }
+.page-head a.btn-sun { color: #0f1b3d; }
+.next-card { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 20px; row-gap: 4px; background: linear-gradient(135deg, #0f1b3d, #1b2c6b); }
+.next-card > small, .next-card > h2, .next-card > p { grid-column: 1; margin: 0; }
+.next-card > .btn { grid-column: 2; grid-row: 1 / span 3; }
+@media (max-width: 600px) { .next-card { grid-template-columns: 1fr; } .next-card > .btn { grid-column: 1; grid-row: auto; margin-top: 10px; justify-self: start; } }

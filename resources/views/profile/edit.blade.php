@@ -2,7 +2,7 @@
 @section('title', __('ملفي'))
 @section('content')
 <section class="page-head"><div class="container"><h1>{{ __('ملفي') }}</h1><p>{{ __('عرّف الآخرين بخبرتك. بريدك لا يظهر لأحد أبداً.') }}</p></div></section>
-<div class="container pull-up"><div class="card" style="max-width:640px">
+<div class="container pull-up"><div class="layout-2"><div class="main"><div class="card">
     <form class="form" method="POST" action="{{ route('profile.update') }}">
         @csrf @method('PUT')
         <div class="field"><label for="name">{{ __('الاسم') }}</label><input class="input" id="name" name="name" value="{{ old('name', $user->name) }}" required maxlength="100">@error('name')<span class="error">{{ $message }}</span>@enderror</div>
@@ -16,4 +16,15 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" type="submit">{{ __('حفظ') }}</button>@if($user->is_public)<a class="btn btn-light" href="{{ route('people.show', $user) }}">{{ __('عرض ملفي') }}</a>@endif</div>
     </form>
 </div></div>
+<div class="side">
+    <div class="card trainer-card">
+        <span class="avatar lg">{{ mb_substr($user->name, 0, 1) }}</span>
+        <div><strong style="font-size:20px">{{ $user->name }}</strong><div class="muted" style="font-size:14px">{{ $user->role === 'trainer' ? __('مدرّب') : __('متدرّب') }}</div></div>
+    </div>
+    <div class="card tips-card">
+        <h2 style="font-size:20px;margin-bottom:10px">{{ __('ملف مكتمل يزيد الثقة') }}</h2>
+        <ul class="tips"><li>{{ __('أضف عنواناً مهنياً ونبذة قصيرة.') }}</li><li>{{ __('اعرض شهاداتك الموثّقة ليراها أصحاب العمل.') }}</li><li>{{ __('بريدك لا يظهر لأحد أبداً.') }}</li></ul>
+    </div>
+    <a class="btn btn-light btn-block" href="{{ route('mine') }}">{{ __('حجوزاتي') }}</a>
+</div></div></div>
 @endsection

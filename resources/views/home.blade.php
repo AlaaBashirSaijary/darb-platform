@@ -76,7 +76,7 @@
             <button class="btn btn-dark" type="submit">{{ __('بحث') }}</button>
         </form>
         @if($trainings->isEmpty())
-            <div class="card empty">{{ __('لا توجد تدريبات قادمة في هذا القسم حالياً.') }}</div>
+            <div class="empty-state"><span class="ico">📅</span><strong>{{ __('لا توجد تدريبات قادمة في هذا القسم حالياً.') }}</strong><p>{{ __('تصفّح الدورات المسجّلة أو كن أول من يُنشئ تدريباً هنا.') }}</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn btn-primary" href="{{ route('courses.index') }}">{{ __('تصفّح الدورات') }}</a><a class="btn btn-light" href="{{ route('for-trainers') }}">{{ __('أنشئ تدريبك') }}</a></div></div>
         @else
             <div class="grid">
                 @foreach($trainings as $training)

@@ -49,6 +49,16 @@
                 @forelse($members as $m)<div class="muted" style="font-size:14px">{{ $m->user->name }} <span class="ltr">{{ $m->user->email }}</span></div>@empty<p class="muted">{{ __('لا مسجّلين بعد.') }}</p>@endforelse</div>
             <a class="btn btn-light btn-block" href="{{ route('tracks.show', $track) }}">{{ __('عرض الصفحة كما يراها المتدرّب') }}</a>
             @unless($locked)<form method="POST" action="{{ route('trainer.tracks.destroy', $track) }}" style="margin-top:10px" onsubmit="return confirm(@js(__('حذف هذا المسار؟')))">@csrf @method('DELETE')<button class="btn btn-danger btn-block" type="submit">{{ __('حذف المسار') }}</button></form>@endunless
+        @else
+            <div class="card tips-card">
+                <h2 style="font-size:22px;margin-bottom:10px">{{ __('كيف يعمل المسار؟') }}</h2>
+                <ol class="tips">
+                    <li>{{ __('أنشئ المسار وحدّد سعره مرة واحدة.') }}</li>
+                    <li>{{ __('أضف إليه جلسات من نموذج «تدريب جديد».') }}</li>
+                    <li>{{ __('المتدرّب يسجّل مرة واحدة فيحجز كل الجلسات.') }}</li>
+                    <li>{{ __('يحصل على شهادة عند حضور 70% من الجلسات.') }}</li>
+                </ol>
+            </div>
         @endif
     </div>
 </div></div>
