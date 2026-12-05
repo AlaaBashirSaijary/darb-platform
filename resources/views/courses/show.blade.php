@@ -40,8 +40,16 @@
     </div></div>
     <div class="side">
         <div class="card">
-            <div class="muted" style="font-size:14px">{{ __('المدرّب') }}</div>
-            <div style="font-size:20px;font-weight:800;margin-bottom:12px">{{ $course->trainer->name }}</div>
+            <div class="trainer-card" style="margin-bottom:14px">
+                @include('partials.avatar', ['name' => $course->trainer->name, 'size' => 'lg'])
+                <div><div class="muted" style="font-size:13px">{{ __('المدرّب') }}</div>
+                <a href="{{ route('people.show', $course->trainer) }}" style="font-size:19px;font-weight:800">{{ $course->trainer->name }}</a></div>
+            </div>
+            <div class="facts">
+                <div><span>{{ __('الدروس') }}</span><strong>{{ $course->lessons->count() }}</strong></div>
+                <div><span>{{ __('المجال') }}</span><strong>{{ __(\App\Models\Training::CATEGORIES[$course->category] ?? $course->category) }}</strong></div>
+                <div><span>{{ __('السعر') }}</span><strong>{{ __('مجاني') }}</strong></div>
+            </div>
             @auth
                 @if($course->isOwnedBy(auth()->user()))
                     <a class="btn btn-primary btn-block" href="{{ route('trainer.courses.edit', $course) }}">{{ __('تحرير الدورة') }}</a>

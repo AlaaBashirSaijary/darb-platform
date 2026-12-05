@@ -12,11 +12,11 @@
         @forelse($rows as $r)
             <div class="card" style="background:var(--tint);padding:14px;margin-bottom:10px">
                 <strong>{{ $r['currency'] }}</strong> · {{ $r['sales'] }} {{ __('عملية بيع') }}
-                <div class="row" style="margin-top:8px">
-                    <div>{{ __('الإجمالي المحصَّل') }}<br><strong>{{ number_format($r['gross'], 2) }}</strong></div>
-                    <div>{{ __('عمولة المنصة') }}<br><strong>{{ number_format($r['commission'], 2) }}</strong></div>
-                    <div>{{ __('سدّدت') }}<br><strong>{{ number_format($r['settled'], 2) }}</strong></div>
-                    <div>{{ __('المتبقي عليك') }}<br><strong style="color:{{ $r['owed'] > 0 ? '#b3261e' : '#17a673' }}">{{ number_format($r['owed'], 2) }}</strong></div>
+                <div class="stat-grid">
+                    <div class="stat-tile"><small>{{ __('الإجمالي المحصَّل') }}</small><strong>{{ number_format($r['gross'], 2) }}</strong></div>
+                    <div class="stat-tile"><small>{{ __('عمولة المنصة') }}</small><strong>{{ number_format($r['commission'], 2) }}</strong></div>
+                    <div class="stat-tile"><small>{{ __('سدّدت') }}</small><strong>{{ number_format($r['settled'], 2) }}</strong></div>
+                    <div class="stat-tile"><small>{{ __('المتبقي عليك') }}</small><strong style="color:{{ $r['owed'] > 0 ? '#b3261e' : '#17a673' }}">{{ number_format($r['owed'], 2) }}</strong></div>
                 </div>
             </div>
         @empty

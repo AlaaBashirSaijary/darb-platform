@@ -571,3 +571,11 @@ details > summary::-webkit-details-marker { display: none; }
 }
 .layout-2 > .main > .empty-state { min-height: 280px; justify-content: center; }
 .tabs { margin-bottom: 4px; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+.stat-tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.stat-tile small { color: var(--muted); }
+.stat-tile strong { font-family: var(--font-display); font-size: 22px; }
+.facts { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.facts > div { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.facts span { color: var(--muted); }
+.facts + * { margin-top: 14px; }
