@@ -148,6 +148,11 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/trainings/{training}/materials', [TrainerMaterialsController::class, 'edit'])->name('trainer.materials');
         Route::put('/trainings/{training}/summary', [TrainerMaterialsController::class, 'updateSummary'])->name('trainer.summary');
+        Route::post('/trainings/{training}/qa', [TrainerMaterialsController::class, 'storeQa'])->name('trainer.qa.store');
+        Route::post('/trainings/{training}/qa/import', [TrainerMaterialsController::class, 'importQa'])->name('trainer.qa.import');
+        Route::put('/trainings/{training}/qa/{qa}', [TrainerMaterialsController::class, 'updateQa'])->name('trainer.qa.update');
+        Route::delete('/trainings/{training}/qa/{qa}', [TrainerMaterialsController::class, 'destroyQa'])->name('trainer.qa.destroy');
+        Route::post('/trainings/{training}/recap', [TrainerMaterialsController::class, 'sendRecap'])->name('trainer.recap');
         Route::post('/trainings/{training}/resources', [TrainerMaterialsController::class, 'storeResource'])->name('trainer.resources.store');
         Route::delete('/trainings/{training}/resources/{resource}', [TrainerMaterialsController::class, 'destroyResource'])->name('trainer.resources.destroy');
     });

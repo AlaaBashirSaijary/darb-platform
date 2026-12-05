@@ -37,7 +37,7 @@ class Training extends Model
 
     protected function casts(): array
     {
-        return ['starts_at' => 'datetime', 'live_started_at' => 'datetime', 'live_ended_at' => 'datetime', 'live_recording' => 'boolean'];
+        return ['starts_at' => 'datetime', 'live_started_at' => 'datetime', 'live_ended_at' => 'datetime', 'live_recording' => 'boolean', 'recap_sent_at' => 'datetime'];
     }
 
     public function trainer(): BelongsTo
@@ -55,6 +55,11 @@ class Training extends Model
     public function holders(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'registrations')->wherePivotIn('status', ['confirmed', 'pending']);
+    }
+
+    public function qa(): HasMany
+    {
+        return $this->hasMany(TrainingQa::class)->orderBy('id');
     }
 
     public function registrations(): HasMany

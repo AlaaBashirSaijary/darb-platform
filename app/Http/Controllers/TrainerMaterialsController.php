@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\RecapReady;
 use App\Models\Training;
+use App\Models\TrainingQa;
 use App\Models\TrainingResource;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
 /**
@@ -19,7 +23,7 @@ class TrainerMaterialsController extends Controller
         $this->authorizeOwner($request, $training);
 
         return view('trainer.materials', [
-            'training' => $training->load('resources'),
+            'training' => $training->load(['resources', 'qa']),
             'attendeesCount' => $training->attendees()->count(),
         ]);
     }
@@ -59,6 +63,80 @@ class TrainerMaterialsController extends Controller
         $resource->delete();
 
         return back()->with('status', __('تم حذف المادة.'));
+    }
+
+    public function storeQa(Request $request, Training $training): RedirectResponse
+    {
+        $this->authorizeOwner($request, $training);
+        $data = $request->validate(['question' => ['required', 'string', 'max:300'], 'answer' => ['nullable', 'string', 'max:2000']]);
+        abort_if($training->qa()->count() >= 100, 422, __('بلغت الحد الأقصى من الأسئلة (100).'));
+        $training->qa()->create($data);
+
+        return back()->with('status', __('تمت إضافة السؤال.'));
+    }
+
+    public function updateQa(Request $request, Training $training, TrainingQa $qa): RedirectResponse
+    {
+        $this->authorizeOwner($request, $training);
+        abort_unless((int) $qa->training_id === (int) $training->id, 404);
+        $data = $request->validate(['answer' => ['nullable', 'string', 'max:2000']]);
+        $qa->update(['answer' => $data['answer'] ?? null]);
+
+        return back()->with('status', __('تم حفظ الإجابة.'));
+    }
+
+    public function destroyQa(Request $request, Training $training, TrainingQa $qa): RedirectResponse
+    {
+        $this->authorizeOwner($request, $training);
+        abort_unless((int) $qa->training_id === (int) $training->id, 404);
+        $qa->delete();
+
+        return back()->with('status', __('تم حذف السؤال.'));
+    }
+
+    /** Pulls the attendees' chat questions (messages containing a question mark) into the Q&A list, once each. */
+    public function importQa(Request $request, Training $training): RedirectResponse
+    {
+        $this->authorizeOwner($request, $training);
+        $existing = $training->qa()->pluck('question')->all();
+        $room = $training->qa()->count();
+        $added = 0;
+        $messages = DB::table('live_messages')->where('training_id', $training->id)->where('user_id', '!=', $training->trainer_id)->orderBy('id')->limit(300)->pluck('body');
+        foreach ($messages as $body) {
+            $body = trim((string) $body);
+            if ($room + $added >= 100) {
+                break;
+            }
+            if ($body === '' || ! preg_match('/[؟?]/u', $body) || in_array($body, $existing, true)) {
+                continue;
+            }
+            $training->qa()->create(['question' => $body]);
+            $existing[] = $body;
+            $added++;
+        }
+
+        return back()->with('status', $added ? __('تم استيراد :n سؤال من الدردشة. اكتب إجاباتها ثم أرسل الملخص.', ['n' => $added]) : __('لا أسئلة جديدة في الدردشة.'));
+    }
+
+    /** One email to the confirmed attendees announcing the recap; at most once a day so nobody is spammed. */
+    public function sendRecap(Request $request, Training $training): RedirectResponse
+    {
+        $this->authorizeOwner($request, $training);
+        $hasContent = $training->summary || $training->resources()->exists() || $training->qa()->whereNotNull('answer')->where('answer', '!=', '')->exists();
+        if (! $hasContent) {
+            return back()->with('error', __('أضف ملخصاً أو مادة أو إجابة أولاً.'));
+        }
+        if ($training->recap_sent_at && $training->recap_sent_at->gt(now()->subDay())) {
+            return back()->with('error', __('أُرسل الملخص قبل أقل من 24 ساعة.'));
+        }
+        $training->forceFill(['recap_sent_at' => now()])->save();
+        $users = $training->attendees()->limit(500)->get();
+        foreach ($users as $user) {
+            $mail = new RecapReady($training, $user);
+            defer(fn () => rescue(fn () => Mail::to($user->email)->send($mail)));
+        }
+
+        return back()->with('status', __('سيصل الملخص إلى :n مسجّل بالبريد.', ['n' => $users->count()]));
     }
 
     private function authorizeOwner(Request $request, Training $training): void

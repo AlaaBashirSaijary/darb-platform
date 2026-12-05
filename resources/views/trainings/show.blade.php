@@ -43,7 +43,7 @@
             @if($canSeeLink)
                 <div class="card" id="materials">
                     <h2 style="font-size:26px;margin-bottom:6px">{{ __('مواد التدريب') }}</h2>
-                    @if($training->resources->isEmpty() && ! $training->summary)
+                    @if($training->resources->isEmpty() && ! $training->summary && $answered->isEmpty())
                         <p class="muted">{{ $past ? __('لم يُضف المدرّب مواد بعد، وستظهر هنا فور إضافتها.') : __('سيضيف المدرّب تسجيل الجلسة والملفات والملخص هنا بعد انتهائها، فإن فاتتك لأي ظرف ستجد كل شيء في هذه الصفحة.') }}</p>
                     @else
                         @if($training->resources->firstWhere('type', 'recording'))
@@ -62,8 +62,12 @@
                             <div style="line-height:1.9">{!! nl2br(e($training->summary)) !!}</div>
                         @endif
                     @endif
+                    @if($answered->isNotEmpty())
+                        <h3 style="font-size:20px;margin:22px 0 8px">{{ __('أسئلة وأجوبة من الجلسة') }}</h3>
+                        <div class="stack">@foreach($answered as $q)<details class="card" style="padding:14px;background:var(--tint)"><summary style="font-weight:800;cursor:pointer" dir="auto">{{ $q->question }}</summary><div style="margin-top:8px;line-height:1.9" dir="auto">{!! nl2br(e($q->answer)) !!}</div></details>@endforeach</div>
+                    @endif
                 </div>
-            @elseif($training->resources->isNotEmpty() || $training->summary)
+            @elseif($training->resources->isNotEmpty() || $training->summary || $answered->isNotEmpty())
                 <div class="card">
                     <h2 style="font-size:22px;margin-bottom:6px">{{ __('مواد التدريب') }}</h2>
                     <p class="muted">{{ __('يتوفر لهذا التدريب تسجيل وملفات وملخص للمسجّلين فقط. سجّل لتصل إليها في أي وقت.') }}</p>

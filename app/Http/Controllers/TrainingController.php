@@ -18,10 +18,12 @@ class TrainingController extends Controller
             return $redirect;
         }
         $training->load(['trainer', 'resources', 'reviews.user']);
+        $answered = $training->qa()->whereNotNull('answer')->where('answer', '!=', '')->get();
         $user = $request->user();
 
         return view('trainings.show', [
             'training' => $training,
+            'answered' => $answered,
             'canSeeLink' => $training->canSeeMeetingUrl($user),
             'myReview' => $user ? $training->reviews->firstWhere('user_id', $user->id) : null,
             'seatsLeft' => $training->seatsLeft(),

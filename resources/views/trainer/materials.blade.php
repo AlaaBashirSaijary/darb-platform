@@ -44,9 +44,36 @@
                     <button class="btn btn-dark" type="submit" style="align-self:flex-start">{{ __('حفظ الملخص') }}</button>
                 </form>
             </div>
+            <div class="card" id="qa">
+                <h2 style="font-size:24px;margin-bottom:6px">{{ __('أسئلة وأجوبة الجلسة') }}</h2>
+                <p class="muted" style="margin-bottom:14px">{{ __('تظهر للمسجّلين الأسئلة التي كتبتَ لها إجابة فقط.') }}</p>
+                <form method="POST" action="{{ route('trainer.qa.import', $training) }}" style="margin-bottom:16px">@csrf<button class="btn btn-light btn-sm" type="submit">⤓ {{ __('استورد أسئلة الدردشة') }}</button></form>
+                <div class="stack">
+                @foreach($training->qa as $q)
+                    <div class="card" style="background:var(--tint);padding:14px">
+                        <strong dir="auto">{{ $q->question }}</strong>
+                        <form class="form" method="POST" action="{{ route('trainer.qa.update', [$training, $q]) }}" style="margin-top:8px">@csrf @method('PUT')
+                            <textarea class="input" name="answer" rows="3" maxlength="2000" placeholder="{{ __('اكتب الإجابة') }}" aria-label="{{ __('الإجابة') }}">{{ $q->answer }}</textarea>
+                            <button class="btn btn-dark btn-sm" type="submit" style="align-self:flex-start">{{ __('حفظ') }}</button>
+                        </form>
+                        <form method="POST" action="{{ route('trainer.qa.destroy', [$training, $q]) }}" style="margin-top:6px" onsubmit="return confirm(@js(__('حذف هذا السؤال؟')))">@csrf @method('DELETE')<button class="btn btn-danger btn-sm" type="submit">{{ __('حذف') }}</button></form>
+                    </div>
+                @endforeach
+                </div>
+                <form class="form" method="POST" action="{{ route('trainer.qa.store', $training) }}" style="margin-top:16px">@csrf
+                    <div class="field"><label for="qa-q">{{ __('سؤال جديد') }}</label><input class="input" id="qa-q" name="question" maxlength="300" required></div>
+                    <div class="field"><label for="qa-a">{{ __('الإجابة (اختياري)') }}</label><textarea class="input" id="qa-a" name="answer" rows="3" maxlength="2000"></textarea></div>
+                    <button class="btn btn-primary" type="submit" style="align-self:flex-start">{{ __('إضافة') }}</button>
+                </form>
+            </div>
         </div>
 
         <div class="side">
+            <div class="card">
+                <h2 style="font-size:22px;margin-bottom:8px">{{ __('إعلام المسجّلين') }}</h2>
+                <p class="muted" style="margin-bottom:10px;font-size:14px">{{ __('أرسل بريداً واحداً للمسجّلين بأن الملخص والمواد جاهزة.') }}@if($training->recap_sent_at) {{ __('آخر إرسال:') }} {{ $training->recap_sent_at->diffForHumans() }}@endif</p>
+                <form method="POST" action="{{ route('trainer.recap', $training) }}">@csrf<button class="btn btn-primary btn-block" type="submit">✉ {{ __('أرسل الملخص للمسجّلين') }}</button></form>
+            </div>
             <div class="card">
                 <h2 style="font-size:22px;margin-bottom:14px">{{ __('المواد الحالية') }}</h2>
                 @forelse($training->resources as $r)
