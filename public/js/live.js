@@ -63,12 +63,12 @@
           .then(function () { sendSignal(from, 'uanswer', { sid: d.sid, sdp: pc.localDescription }); }).catch(function () {});
     }
 
-    function trainerAccept(viewerId, sid) {
+    function trainerAccept(viewerId, sid, low) {
         closePeer(peers[viewerId]);
-        var pc = newPC(), p = peers[viewerId] = { pc: pc, sid: sid, pending: [], senders: {} };
+        var pc = newPC(), p = peers[viewerId] = { pc: pc, sid: sid, pending: [], senders: {}, low: !!low };
         var stream = new MediaStream();
         ['audio', 'video'].forEach(function (kind) {
-            var track = kind === 'audio' ? audioFor(viewerId) : videoTrack();
+            var track = kind === 'audio' ? audioFor(viewerId) : (p.low ? null : videoTrack());
             var tr = pc.addTransceiver(track || kind, { direction: 'sendonly', streams: [stream] });
             p.senders[kind] = tr.sender;
         });
@@ -79,6 +79,11 @@
             capBitrate(p);
         }).catch(function () {});
     }
+    /* Audio-only for one viewer: stop (or resume) sending them video; audio keeps flowing. */
+    function setLowData(p, on) {
+        p.low = on; var s = p.senders && p.senders.video; if (!s) return;
+        s.replaceTrack(on ? null : videoTrack()).then(function () { if (!on) capBitrate(p); }).catch(function () {});
+    }
     function capBitrate(p) {
         var s = p.senders.video; if (!s || !s.getParameters) return;
         try { var prm = s.getParameters(); if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}]; prm.encodings[0].maxBitrate = out.screen ? 1500000 : 900000; s.setParameters(prm); } catch (e) {}
@@ -86,7 +91,7 @@
     function pushTracks() {
         Object.keys(peers).forEach(function (id) {
             var p = peers[id]; if (!p.senders) return;
-            if (p.senders.video) p.senders.video.replaceTrack(videoTrack()).then(function () { capBitrate(p); }).catch(function () {});
+            if (p.senders.video && !p.low) p.senders.video.replaceTrack(videoTrack()).then(function () { capBitrate(p); }).catch(function () {});
             if (p.senders.audio) p.senders.audio.replaceTrack(audioFor(Number(id))).catch(function () {});
         });
         var v = videoTrack();
@@ -178,18 +183,33 @@
     }
 
     /* ---------------- viewer ---------------- */
-    var mySid = null, joinedAt = 0;
+    var mySid = null, joinedAt = 0, lowData = false;
+    function slowLink() { var c = navigator.connection; return !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))); }
+    function loadLowPref() {
+        var v = null; try { v = localStorage.getItem('darb_low'); } catch (e) {}
+        lowData = v === null ? slowLink() : v === '1';
+    }
+    function renderLow() {
+        var b = $('btn-low'); if (b) { b.textContent = (lowData ? '🔊 ' : '📉 ') + (lowData ? T.lowOff : T.lowOn); b.setAttribute('aria-pressed', lowData ? 'true' : 'false'); }
+        stage.parentNode.classList.toggle('audio-only', lowData);
+        if (lowData && stage.srcObject) msg(T.audioOnly); else if (!lowData && stageMsg.textContent === T.audioOnly) msg('');
+    }
+    function setLow(on) {
+        lowData = on; try { localStorage.setItem('darb_low', on ? '1' : '0'); } catch (e) {}
+        if (mySid) sendSignal(cfg.trainerId, 'lowdata', { sid: mySid, on: on });
+        renderLow();
+    }
     function viewerJoin() {
         closePeer(peers.trainer); peers.trainer = null;
         mySid = Math.random().toString(36).slice(2) + Date.now().toString(36); joinedAt = Date.now();
         msg(T.connecting);
-        sendSignal(cfg.trainerId, 'join', { sid: mySid });
+        sendSignal(cfg.trainerId, 'join', { sid: mySid, low: lowData });
     }
     function viewerOffer(from, d) {
         if (d.sid !== mySid) return;
         closePeer(peers.trainer);
         var pc = newPC(), p = peers.trainer = { pc: pc, pending: [], remote: false };
-        pc.ontrack = function (e) { stage.srcObject = e.streams[0] || new MediaStream([e.track]); msg(''); tryPlay(); };
+        pc.ontrack = function (e) { stage.srcObject = e.streams[0] || new MediaStream([e.track]); msg(''); renderLow(); tryPlay(); };
         pc.onicecandidate = function (e) { if (e.candidate) sendSignal(from, 'ice', { sid: mySid, c: e.candidate }); };
         pc.setRemoteDescription(d.sdp).then(function () {
             p.remote = true; p.pending.splice(0).forEach(function (c) { pc.addIceCandidate(c).catch(function () {}); });
@@ -239,7 +259,8 @@
         if (isTrainer) {
             if (s.type === 'uoffer') trainerAcceptSpeaker(s.from, d);
             else if (s.type === 'uice') { var sp = speakerPeer; if (sp && sp.from === s.from && sp.sid === d.sid) { if (sp.remote) sp.pc.addIceCandidate(d.c).catch(function () {}); else sp.pending.push(d.c); } }
-            else if (s.type === 'join') trainerAccept(s.from, d.sid);
+            else if (s.type === 'join') trainerAccept(s.from, d.sid, d.low);
+            else if (s.type === 'lowdata') { var lp = peers[s.from]; if (lp && lp.sid === d.sid) setLowData(lp, !!d.on); }
             else {
                 var p = peers[s.from]; if (!p || p.sid !== d.sid) return;
                 if (s.type === 'answer') p.pc.setRemoteDescription(d.sdp).then(function () { p.remote = true; p.pending.splice(0).forEach(function (c) { p.pc.addIceCandidate(c).catch(function () {}); }); }).catch(function () {});
@@ -320,6 +341,8 @@
         window.addEventListener('beforeunload', function (e) { if ((status === 'live' && running) || rec.parts.length || rec.on) { e.preventDefault(); e.returnValue = T.recWarn; } });
     } else {
         var hand = false;
+        loadLowPref(); renderLow();
+        $('btn-low').onclick = function () { setLow(!lowData); };
         $('btn-hand').onclick = function () { hand = $('btn-hand').textContent !== T.handUp; post(U.hand, { raised: hand }).then(function () { $('btn-hand').textContent = hand ? T.handUp : T.handDown; }); };
         $('btn-release').onclick = function () { post(U.speaker, {}).then(function () { stopSpeaking(); }); };
         $('btn-play').onclick = function () { stage.muted = false; tryPlay(); };

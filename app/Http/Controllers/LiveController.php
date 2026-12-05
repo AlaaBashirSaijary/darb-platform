@@ -119,7 +119,7 @@ class LiveController extends Controller
         $this->authorizeMember($request, $training);
         $data = $request->validate([
             'to' => ['required', 'integer'],
-            'type' => ['required', 'in:join,offer,answer,ice,uoffer,uanswer,uice'],
+            'type' => ['required', 'in:join,offer,answer,ice,uoffer,uanswer,uice,lowdata'],
             'payload' => ['required', 'string', 'max:20000'],
         ]);
         $me = $request->user();

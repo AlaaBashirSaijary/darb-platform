@@ -35,6 +35,7 @@
                 <ul class="people-list" id="people"></ul>
             @else
                 <button class="btn btn-light btn-block" id="btn-hand" type="button">✋ {{ __('ارفع يدك') }}</button>
+                <button class="btn btn-light btn-block btn-sm" id="btn-low" type="button" aria-pressed="false" style="margin-top:8px">📉 {{ __('وضع توفير البيانات (صوت فقط)') }}</button>
             @endif
             <h3>{{ __('الدردشة') }}</h3>
             <div class="chat-log" id="chat" aria-live="polite"></div>
@@ -59,10 +60,10 @@ $liveCfg = [
         'offline' => __('انقطع اتصال المدرّب مؤقتاً… سيعود البث تلقائياً.'), 'endedMsg' => __('انتهى البث. شكراً لحضورك!'),
         'viewers' => __('متابع'), 'handUp' => __('✋ أنزل يدك'), 'handDown' => __('✋ ارفع يدك'), 'lower' => __('إنزال'),
         'noMedia' => __('تعذّر الوصول إلى الكاميرا أو الميكروفون. تحقق من الأذونات.'), 'camOff' => __('الكاميرا مغلقة'),
-        'live2' => __('أنت تبث الآن'), 'recStop' => __('إيقاف التسجيل'), 'recStart' => __('تسجيل الجلسة'), 'part' => __('الجزء'), 'download' => __('تنزيل'), 'recDone' => __('تم التسجيل. نزّل الملفات ثم ارفعها (YouTube أو Drive) وأضف الرابط من صفحة المواد:'), 'recUnsupported' => __('متصفحك لا يدعم التسجيل.'), 'materials' => __('صفحة المواد'), 'recWarn' => __('لديك تسجيل غير منزَّل. هل تريد المغادرة؟'), 'grant' => __('امنح الكلمة'), 'revoke' => __('سحب الكلمة'), 'youSpeak' => __('أنت تتحدث الآن'), 'speaking' => __('يتحدث الآن'), 'noMic' => __('تعذّر استخدام الميكروفون لمنحك الكلمة.'), 'resume' => __('استئناف البث'), 'noPeople' => __('لا أحد بعد.'), 'sharing' => __('أنت تشارك شاشتك'),
+        'live2' => __('أنت تبث الآن'), 'recStop' => __('إيقاف التسجيل'), 'recStart' => __('تسجيل الجلسة'), 'part' => __('الجزء'), 'download' => __('تنزيل'), 'recDone' => __('تم التسجيل. نزّل الملفات ثم ارفعها (YouTube أو Drive) وأضف الرابط من صفحة المواد:'), 'recUnsupported' => __('متصفحك لا يدعم التسجيل.'), 'materials' => __('صفحة المواد'), 'recWarn' => __('لديك تسجيل غير منزَّل. هل تريد المغادرة؟'), 'grant' => __('امنح الكلمة'), 'revoke' => __('سحب الكلمة'), 'youSpeak' => __('أنت تتحدث الآن'), 'speaking' => __('يتحدث الآن'), 'noMic' => __('تعذّر استخدام الميكروفون لمنحك الكلمة.'), 'resume' => __('استئناف البث'), 'noPeople' => __('لا أحد بعد.'), 'sharing' => __('أنت تشارك شاشتك'), 'lowOn' => __('وضع توفير البيانات (صوت فقط)'), 'lowOff' => __('أعد الفيديو'), 'audioOnly' => __('وضع الصوت فقط لتوفير بياناتك. اضغط «أعد الفيديو» لرؤية المدرّب.'),
     ],
 ];
 @endphp
 <script id="live-config" type="application/json">{!! json_encode($liveCfg, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
-<script src="{{ asset('js/live.js') }}?v=1" defer></script>
+<script src="{{ asset('js/live.js') }}?v=7" defer></script>
 @endsection

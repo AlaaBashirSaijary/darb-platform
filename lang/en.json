@@ -783,5 +783,8 @@
     "أدخل رمز التحقق المكتوب أسفل الشهادة للتأكد من صحتها.": "Enter the verification code printed on the certificate to confirm it is genuine.",
     "رمز التحقق": "Verification code",
     "لا توجد شهادة بهذا الرمز. تأكد من كتابته.": "No certificate has this code. Check how you typed it.",
-    "تحقّق": "Verify"
+    "تحقّق": "Verify",
+    "وضع توفير البيانات (صوت فقط)": "Data saver mode (audio only)",
+    "أعد الفيديو": "Turn video back on",
+    "وضع الصوت فقط لتوفير بياناتك. اضغط «أعد الفيديو» لرؤية المدرّب.": "Audio-only mode to save your data. Press “Turn video back on” to see the trainer."
 }
