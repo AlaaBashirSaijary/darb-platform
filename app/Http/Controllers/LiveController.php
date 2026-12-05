@@ -38,11 +38,18 @@ class LiveController extends Controller
         $msg = max(0, (int) $request->query('msg', 0));
         $now = now();
 
+        // Verified attendance: count the time between polls, but only while the session is on air and never more than a short gap.
+        $prev = DB::table('live_viewers')->where('training_id', $training->id)->where('user_id', $me->id)->first(['last_seen_at']);
+        $onAir = $training->live_started_at !== null && $training->live_ended_at === null;
+        $gain = ($onAir && $prev) ? (int) min(self::ONLINE_SECONDS, max(0, $now->diffInSeconds(\Illuminate\Support\Carbon::parse($prev->last_seen_at), true))) : 0;
         DB::table('live_viewers')->upsert(
             [['training_id' => $training->id, 'user_id' => $me->id, 'first_seen_at' => $now, 'last_seen_at' => $now, 'hand_raised' => false]],
             ['training_id', 'user_id'],
             ['last_seen_at']
         );
+        if ($gain > 0) {
+            DB::table('live_viewers')->where('training_id', $training->id)->where('user_id', $me->id)->increment('seconds_present', $gain);
+        }
         if (random_int(1, 60) === 1) {
             DB::table('live_signals')->where('created_at', '<', $now->copy()->subMinutes(10))->delete();
         }

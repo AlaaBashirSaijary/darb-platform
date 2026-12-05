@@ -36,6 +36,7 @@ foreach (['' => '', 'en' => 'en.'] as $prefix => $namePrefix) {
 }
 Route::get('/robots.txt', [\App\Http\Controllers\SeoController::class, 'robots']);
 Route::get('/sitemap.xml', [\App\Http\Controllers\SeoController::class, 'sitemap']);
+Route::get('/verify', [FeedbackController::class, 'verify'])->name('certificates.verify');
 Route::get('/certificates/{code}', [FeedbackController::class, 'show'])->name('certificates.show');
 // Trigger from a free external cron (e.g. cron-job.org) every 10 minutes; needs CRON_TOKEN in the environment.
 Route::match(['GET', 'POST'], '/cron/reminders', function (\Illuminate\Http\Request $request) {

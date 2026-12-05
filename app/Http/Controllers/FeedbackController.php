@@ -8,6 +8,7 @@ use App\Models\Review;
 use App\Models\Training;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class FeedbackController extends Controller
 {
@@ -33,7 +34,18 @@ class FeedbackController extends Controller
         abort_unless($training->attendees()->whereKey($user->id)->exists(), 403, __('الشهادة للمسجّلين في التدريب.'));
         abort_unless($training->hasEnded(), 403, __('تصدر الشهادة بعد انتهاء التدريب.'));
         $training->loadMissing('trainer');
-        $cert = Certificate::issue($user, 'training', $training->id, $training->title, $training->trainer->name);
+        $extra = [];
+        if ($training->platform === 'darb') {
+            // Darb Live knows who really attended, so the certificate proves presence, not just a booking.
+            $live = $training->live_started_at ? max(1, (int) ceil(($training->live_ended_at ?? now())->diffInSeconds($training->live_started_at, true) / 60)) : 0;
+            abort_unless($live > 0, 403, __('لم تُعقد جلسة البث بعد.'));
+            $seconds = (int) DB::table('live_viewers')->where('training_id', $training->id)->where('user_id', $user->id)->value('seconds_present');
+            $attended = intdiv($seconds, 60);
+            $needed = max(1, (int) ceil(min($live, $training->duration_minutes) * 0.5));
+            abort_unless($attended >= $needed, 403, __('تُمنح الشهادة لمن حضر نصف الجلسة على الأقل. حضورك المسجّل: :a دقيقة من :n المطلوبة.', ['a' => $attended, 'n' => $needed]));
+            $extra = ['attended_minutes' => $attended, 'session_minutes' => $live];
+        }
+        $cert = Certificate::issue($user, 'training', $training->id, $training->title, $training->trainer->name, $extra);
 
         return redirect()->route('certificates.show', $cert->code);
     }
@@ -49,6 +61,17 @@ class FeedbackController extends Controller
         $cert = Certificate::issue($user, 'course', $course->id, $course->title, $course->trainer->name);
 
         return redirect()->route('certificates.show', $cert->code);
+    }
+
+    /** Public lookup form: type a certificate code, land on its verification page. */
+    public function verify(Request $request)
+    {
+        $code = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $request->query('code', '')));
+        if ($code !== '' && Certificate::where('code', $code)->exists()) {
+            return redirect()->route('certificates.show', $code);
+        }
+
+        return view('certificates.verify', ['code' => $code, 'notFound' => $code !== '']);
     }
 
     /** Public: anyone with the code can verify a certificate. */

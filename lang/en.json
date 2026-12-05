@@ -773,5 +773,15 @@
     "اضغط فقط بعد إعادة المبلغ للمتدرّب فعلاً.": "Press only after you have actually returned the money.",
     "اطّلع على السياسة.": "Read the policy.",
     "سياسة الاسترداد": "Refund policy",
-    "يجب الموافقة على الشروط وسياسة الخصوصية للتسجيل.": "You must accept the terms and privacy policy to register."
+    "يجب الموافقة على الشروط وسياسة الخصوصية للتسجيل.": "You must accept the terms and privacy policy to register.",
+    "لم تُعقد جلسة البث بعد.": "The live session hasn't been held yet.",
+    "تُمنح الشهادة لمن حضر نصف الجلسة على الأقل. حضورك المسجّل: :a دقيقة من :n المطلوبة.": "The certificate is awarded to those who attended at least half of the session. Your recorded attendance: :a min of the :n required.",
+    "حضور موثّق عبر بث درب": "Attendance verified by Darb Live",
+    "دقيقة من": "min of",
+    "تحقّق من شهادة": "Verify a certificate",
+    "أدخل رمز الشهادة للتأكد من صحتها وصاحبها وتفاصيل التدريب.": "Enter a certificate code to confirm it is genuine, who it belongs to and the training details.",
+    "أدخل رمز التحقق المكتوب أسفل الشهادة للتأكد من صحتها.": "Enter the verification code printed on the certificate to confirm it is genuine.",
+    "رمز التحقق": "Verification code",
+    "لا توجد شهادة بهذا الرمز. تأكد من كتابته.": "No certificate has this code. Check how you typed it.",
+    "تحقّق": "Verify"
 }

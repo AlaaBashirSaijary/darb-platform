@@ -121,6 +121,7 @@
                 <a href="{{ route('terms') }}">{{ __('شروط الاستخدام') }}</a>
                 <a href="{{ route('privacy') }}">{{ __('سياسة الخصوصية') }}</a>
                 <a href="{{ route('refunds') }}">{{ __('سياسة الاسترداد') }}</a>
+                <a href="{{ route('certificates.verify') }}">{{ __('تحقّق من شهادة') }}</a>
             </div>
             <div>
                 <h4>{{ __('للمدرّبين') }}</h4>
