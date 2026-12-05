@@ -9,7 +9,7 @@
         <button class="btn btn-primary" type="submit">{{ __('بحث') }}</button>
     </form>
     @if($courses->isEmpty())
-        <div class="card empty">{{ __('لا توجد دورات منشورة حالياً.') }}</div>
+        <div class="empty-state"><span class="ico">🎓</span><strong>{{ __('لا توجد دورات منشورة حالياً.') }}</strong><p>{{ __('ستظهر هنا الدورات المسجّلة فور نشرها.') }}</p><a class="btn btn-primary" href="{{ route('for-trainers') }}">{{ __('أنشئ دورتك') }}</a></div>
     @else
         <div class="grid">
             @foreach($courses as $c)

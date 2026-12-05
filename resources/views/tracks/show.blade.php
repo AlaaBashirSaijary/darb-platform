@@ -77,6 +77,10 @@
     <div class="side">
         <div class="card">
             <div style="font-size:26px;font-weight:800;margin-bottom:6px">{{ $track->priceLabel() }}</div>
+            <div class="facts" style="margin-bottom:14px">
+                <div><span>{{ __('عدد الجلسات') }}</span><strong>{{ $sessions->count() }}</strong></div>
+                <div><span>{{ __('شهادة المسار') }}</span><strong>{{ __('عند حضور 70%') }}</strong></div>
+            </div>
             @if($seatsLeft !== null)<p class="muted" style="margin-bottom:10px">{{ $seatsLeft > 0 ? __('المقاعد المتبقية: ').$seatsLeft : __('اكتملت المقاعد') }}</p>@endif
             @auth
                 @if($track->isOwnedBy(auth()->user()))

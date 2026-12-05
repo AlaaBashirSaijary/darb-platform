@@ -8,7 +8,7 @@
 <section class="page-head"><div class="container"><h1>{{ __('المسارات التدريبية') }}</h1><p>{{ __('احجز مرة واحدة واحضر سلسلة جلسات مباشرة مع المدرّب نفسه ودفعة من الزملاء، وانل شهادة حضور موثّقة.') }}</p></div></section>
 <div class="container pull-up">
     @if($tracks->isEmpty())
-        <div class="card empty"><p class="muted">{{ __('لا مسارات منشورة بعد.') }}</p></div>
+        <div class="empty-state"><span class="ico">🧭</span><strong>{{ __('لا مسارات منشورة بعد.') }}</strong><p>{{ __('المسارات تجمع عدة جلسات مباشرة في حجز واحد وشهادة واحدة.') }}</p><a class="btn btn-primary" href="{{ route('home') }}#trainings">{{ __('تصفّح التدريبات') }}</a></div>
     @else
         <div class="grid">
             @foreach($tracks as $t)

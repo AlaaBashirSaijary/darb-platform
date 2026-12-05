@@ -11,7 +11,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-light btn-sm" href="{{ route('trainer.tracks.edit', $t) }}">{{ __('إدارة') }}</a><a class="btn btn-light btn-sm" href="{{ route('tracks.show', $t) }}">{{ __('عرض') }}</a></div>
         </div>
     @empty
-        <div class="card empty"><p class="muted">{{ __('لا مسارات بعد.') }}</p></div>
+        <div class="empty-state"><span class="ico">🧭</span><strong>{{ __('لا مسارات بعد.') }}</strong><p>{{ __('اجمع عدة جلسات في مسار واحد بسعر واحد وشهادة واحدة.') }}</p><a class="btn btn-primary" href="{{ route('trainer.tracks.create') }}">＋ {{ __('مسار جديد') }}</a></div>
     @endforelse
 </div></div>
 @endsection

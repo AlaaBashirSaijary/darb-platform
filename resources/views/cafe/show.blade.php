@@ -45,5 +45,15 @@
             <div class="card"><a class="btn btn-primary" href="{{ route('login') }}">{{ __('سجّل دخولك لتردّ') }}</a></div>
         @endauth
     </div>
+    <div class="side">
+        <div class="card trainer-card">
+            @include('partials.avatar', ['name' => $post->user->name, 'size' => 'lg'])
+            <div><div class="muted" style="font-size:13px">{{ __('كاتب المشاركة') }}</div>
+            @if($post->user->is_public)<a href="{{ route('people.show', $post->user) }}" style="font-size:19px;font-weight:800">{{ $post->user->name }}</a>@else<strong style="font-size:19px">{{ $post->user->name }}</strong>@endif</div>
+        </div>
+        <div class="card tips-card"><h2 style="font-size:20px;margin-bottom:10px">{{ __('آداب المقهى') }}</h2>
+            <ul class="tips"><li>{{ __('كن لطيفاً ومحترماً مع الجميع.') }}</li><li>{{ __('أجب بما تعرفه وشارك مصدرك إن أمكن.') }}</li><li>{{ __('بلّغ عن أي إساءة وسنراجعها.') }}</li></ul></div>
+        <a class="btn btn-light btn-block" href="{{ route('cafe.index') }}">{{ __('← كل المشاركات') }}</a>
+    </div>
 </div></div>
 @endsection

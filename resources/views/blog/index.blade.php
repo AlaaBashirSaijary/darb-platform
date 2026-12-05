@@ -8,7 +8,7 @@
 <section class="page-head"><div class="container"><h1>{{ __('مدوّنة درب') }}</h1><p>{{ __('نصائح وأفكار للتعلّم أونلاين وتطوير مهاراتك.') }}</p></div></section>
 <div class="container pull-up">
     @if($articles->isEmpty())
-        <div class="card empty"><p class="muted">{{ __('لا مقالات بعد. عد قريباً!') }}</p></div>
+        <div class="empty-state"><span class="ico">✍</span><strong>{{ __('لا مقالات بعد. عد قريباً!') }}</strong><p>{{ __('نكتب نصائح وأفكاراً للتعلّم أونلاين. تابعنا قريباً.') }}</p><a class="btn btn-primary" href="{{ route('home') }}#trainings">{{ __('تصفّح التدريبات') }}</a></div>
     @else
         <div class="grid">
             @foreach($articles as $a)

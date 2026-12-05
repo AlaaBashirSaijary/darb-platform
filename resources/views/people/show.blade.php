@@ -38,7 +38,8 @@
             <div class="card"><h2 style="font-size:22px;margin-bottom:12px">{{ __('من المقهى') }}</h2><div class="stack">@foreach($posts as $p)<a class="card" style="padding:14px;background:var(--tint)" href="{{ route('cafe.show', $p) }}"><strong>{{ $p->title }}</strong></a>@endforeach</div></div>
         @endif
     </div>
-    <div class="side"><div class="card">
+    <div class="side">
+        <div class="card trainer-card">@include('partials.avatar', ['name' => $person->name, 'size' => 'lg'])<div><strong style="font-size:19px">{{ $person->name }}</strong><div class="muted" style="font-size:14px">{{ $person->headline }}</div></div></div><div class="card">
         <p><strong>{{ $followersCount }}</strong> {{ __('متابع') }}</p>
         @if($certificates->isNotEmpty())<p style="margin-top:6px"><strong>{{ $certificates->count() }}</strong> {{ __('شهادة موثّقة') }}</p>@endif
         @if($isMe && $person->is_public)<div style="margin-top:12px"><label class="muted" style="font-size:13px" for="share-link">{{ __('رابط ملفك للمشاركة') }}</label><input class="input ltr" id="share-link" readonly value="{{ url()->current() }}" onclick="this.select()"></div>@endif

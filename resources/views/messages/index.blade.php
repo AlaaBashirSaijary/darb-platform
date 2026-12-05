@@ -14,7 +14,7 @@
                 <div class="dm-meta"><small class="muted">{{ $t['last']->created_at->diffForHumans() }}</small>@if($t['unread'])<span class="dm-badge">{{ $t['unread'] }}</span>@endif</div>
             </a>
         @empty
-            <div class="card empty"><p class="muted">{{ __('لا محادثات بعد. زر ملف أي عضو أو مدرّب وأرسل له رسالة.') }}</p><a class="btn btn-primary btn-sm" href="{{ route('people.index') }}">{{ __('تصفّح الأعضاء') }}</a></div>
+            <div class="empty-state"><span class="ico">✉</span><strong>{{ __('لا محادثات بعد.') }}</strong><p>{{ __('زر ملف أي عضو أو مدرّب وأرسل له رسالة.') }}</p><a class="btn btn-primary" href="{{ route('people.index') }}">{{ __('تصفّح الأعضاء') }}</a></div>
         @endforelse
     </div>
 </div>
