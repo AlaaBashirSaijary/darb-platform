@@ -18,7 +18,7 @@
     @if($course->description)<p>{{ $course->description }}</p>@endif
     @unless($course->is_published)<p style="color:var(--amber-2)">{{ __('مسودة: لا يراها غيرك.') }}</p>@endunless
 </div></section>
-<div class="container pull-up"><div class="layout-2">
+<div class="container pull-up"><div class="layout-2 side-first">
     <div class="main">@if($course->cover_url)<img class="cover-hero" src="{{ $course->cover_url }}" alt="{{ $course->title }}" width="1280" height="640" fetchpriority="high">@endif<div class="card">
         <h2 style="font-size:24px;margin-bottom:14px">{{ __('محتوى الدورة (') }}{{ $course->lessons->count() }} {{ __('درس)') }}</h2>
         @if($course->lessons->isEmpty())

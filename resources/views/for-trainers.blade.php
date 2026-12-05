@@ -24,11 +24,11 @@
         <div class="card"><h2 style="font-size:20px">☕ {{ __('مجتمع يعرفك') }}</h2><p class="muted">{{ __('ملف عام وتقييمات ومقهى خبرات ورسائل مباشرة مع المتدرّبين.') }}</p></div>
     </div>
     <h2 class="section-h">{{ __('كيف تبدأ؟') }}</h2>
-    <ol class="stack" style="padding-inline-start:20px">
-        <li>{{ __('أنشئ حساب مدرّب مجاناً.') }}</li>
-        <li>{{ __('انشر تدريبك مع غلاف ووصف وموعد.') }}</li>
-        <li>{{ __('ابدأ البث في الموعد وتفاعل مع حضورك، ثم شارك التسجيل.') }}</li>
-    </ol>
+    <div class="path-steps" style="margin-bottom:32px">
+        <div class="step"><div class="num">1</div><h3>{{ __('أنشئ حساب مدرّب مجاناً.') }}</h3></div>
+        <div class="step"><div class="num">2</div><h3>{{ __('انشر تدريبك مع غلاف ووصف وموعد.') }}</h3></div>
+        <div class="step"><div class="num">3</div><h3>{{ __('ابدأ البث في الموعد وتفاعل مع حضورك، ثم شارك التسجيل.') }}</h3></div>
+    </div>
     <p class="muted">{{ __('هل أنت متدرّب؟') }} <a href="{{ route('guide') }}" style="color:var(--blue)">{{ __('دليل المتدرّب') }}</a> · <a href="{{ route('faq') }}" style="color:var(--blue)">{{ __('الأسئلة الشائعة') }}</a></p>
     <h2 class="section-h">{{ __('أسئلة شائعة') }}</h2>
     <div class="stack">

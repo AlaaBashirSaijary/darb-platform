@@ -23,7 +23,7 @@
     </div>
 </section>
 <div class="container pull-up">
-    <div class="layout-2">
+    <div class="layout-2 side-first">
         <div class="main">
             @if($training->cover_url)<img class="cover-hero" src="{{ $training->cover_url }}" alt="{{ $training->title }}" width="1280" height="640" fetchpriority="high">@endif
             <div class="card">

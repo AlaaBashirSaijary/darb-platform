@@ -19,7 +19,7 @@
     @if($track->description)<p>{{ \Illuminate\Support\Str::limit($track->description, 220) }}</p>@endif
     @unless($track->is_published)<p style="color:var(--amber-2)">{{ __('مسودة: لا يراها غيرك والمشرفين.') }}</p>@endunless
 </div></section>
-<div class="container pull-up"><div class="layout-2">
+<div class="container pull-up"><div class="layout-2 side-first">
     <div class="main">
         @if($track->cover_url)<img class="cover-hero" src="{{ $track->cover_url }}" alt="{{ $track->title }}" width="1280" height="640" fetchpriority="high">@endif
         @if($track->description)<div class="card"><h2 style="font-size:24px;margin-bottom:8px">{{ __('عن المسار') }}</h2><div style="line-height:1.9">{!! nl2br(e($track->description)) !!}</div></div>@endif
