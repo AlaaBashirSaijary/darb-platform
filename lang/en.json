@@ -1022,5 +1022,13 @@
     "تم تغيير كلمة المرور. سجّل دخولك بها.": "Password changed. Sign in with it.",
     "افتح تطبيق المصادقة (Google Authenticator أو Authy أو غيرهما) وامسح الرمز أعلاه، أو اختر إضافة حساب بمفتاح.": "Open your authenticator app (Google Authenticator, Authy, etc.) and scan the code above, or choose to add an account with a key.",
     "أو أدخل هذا المفتاح:": "Or enter this key:",
-    "رمز QR للتفعيل": "Setup QR code"
+    "رمز QR للتفعيل": "Setup QR code",
+    "رموز الاسترداد": "Recovery codes",
+    "الرموز القديمة تتوقف عن العمل فور إنشاء رموز جديدة.": "Old codes stop working as soon as new ones are generated.",
+    "سيعود الدخول بكلمة المرور فقط، وهذا أقل أماناً.": "Sign-in will use the password only, which is less secure.",
+    "غير مفعّل": "Not enabled",
+    "نصائح للأمان": "Security tips",
+    "استخدم كلمة مرور فريدة لا تستخدمها في موقع آخر.": "Use a unique password you do not use elsewhere.",
+    "احتفظ برموز الاسترداد بعيداً عن هاتفك.": "Keep recovery codes away from your phone.",
+    "لا تشارك رموز التحقق مع أحد، حتى لو ادّعى أنه من الدعم.": "Never share verification codes, even with someone claiming to be support."
 }
