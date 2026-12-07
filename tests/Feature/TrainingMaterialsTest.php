@@ -100,4 +100,40 @@ class TrainingMaterialsTest extends TestCase
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertSee('&lt;script&gt;', false);
     }
+
+    public function test_trainer_uploads_video_zip_and_documents_and_only_attendees_download(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        [$trainer, $t] = $this->ownedTraining();
+        $files = [
+            ['video', \Illuminate\Http\UploadedFile::fake()->create('lesson.mp4', 2048, 'video/mp4')],
+            ['archive', \Illuminate\Http\UploadedFile::fake()->create('code.zip', 512, 'application/zip')],
+            ['file', \Illuminate\Http\UploadedFile::fake()->create('notes.pdf', 100, 'application/pdf')],
+        ];
+        foreach ($files as [$type, $f]) {
+            $this->actingAs($trainer)->post(route('trainer.resources.store', $t), ['type' => $type, 'title' => 'm '.$type, 'file' => $f])->assertSessionHasNoErrors();
+        }
+        $this->assertDatabaseCount('training_resources', 3);
+        $r = $t->resources()->where('type', 'video')->first();
+        \Illuminate\Support\Facades\Storage::disk('local')->assertExists($r->path);
+
+        auth()->logout();
+        $this->get(route('resources.download', [$t, $r]))->assertRedirect(route('login'));
+        $this->actingAs(User::factory()->create())->get(route('resources.download', [$t, $r]))->assertForbidden();
+        $this->actingAs($trainer)->get(route('resources.download', [$t, $r]))->assertOk();
+
+        $attendee = User::factory()->create();
+        $t->attendees()->attach($attendee->id, ['status' => 'confirmed']);
+        $this->actingAs($attendee)->get(route('trainings.show', $t))->assertSee('<video', false);
+    }
+
+    public function test_upload_rejects_dangerous_types_and_requires_file_or_link(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        [$trainer, $t] = $this->ownedTraining();
+        $this->actingAs($trainer)->post(route('trainer.resources.store', $t), ['type' => 'file', 'title' => 'x', 'file' => \Illuminate\Http\UploadedFile::fake()->create('a.html', 1, 'text/html')])->assertSessionHasErrors('file');
+        $this->actingAs($trainer)->post(route('trainer.resources.store', $t), ['type' => 'file', 'title' => 'x', 'file' => \Illuminate\Http\UploadedFile::fake()->create('a.php', 1)])->assertSessionHasErrors('file');
+        $this->actingAs($trainer)->post(route('trainer.resources.store', $t), ['type' => 'file', 'title' => 'x'])->assertSessionHasErrors(['url', 'file']);
+        $this->assertDatabaseCount('training_resources', 0);
+    }
 }

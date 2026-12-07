@@ -1034,5 +1034,17 @@
     "أضف نبذة قصيرة تعرّف الآخرين بك.": "Add a short bio so others can get to know you.",
     "لم يضف نبذة بعد.": "No bio yet.",
     "لا توجد شهادات بعد. تظهر هنا بعد حضور الجلسات.": "No certificates yet. They appear here after you attend sessions.",
-    "سجّل دخولك لمتابعة": "Sign in to follow"
+    "سجّل دخولك لمتابعة": "Sign in to follow",
+    "فيديو": "Video",
+    "ملف مضغوط": "Archive (ZIP)",
+    "ارفع فيديو أو ملفاً مضغوطاً أو مستندات مباشرة، أو الصق رابطاً من Google Drive أو YouTube.": "Upload a video, archive or documents directly, or paste a Google Drive or YouTube link.",
+    "الملف": "File",
+    "اسحب الملف هنا أو اضغط للاختيار": "Drag the file here or click to choose",
+    "فيديو MP4/WebM، ZIP، PDF، عروض، مستندات، صور — حتى :n ميغابايت": "MP4/WebM video, ZIP, PDF, slides, documents, images — up to :n MB",
+    "أو رابط": "Or a link",
+    "ارفع ملفاً أو ألصق رابطاً.": "Upload a file or paste a link.",
+    "حجم الملف أكبر من الحد المسموح (:max ميغابايت).": "The file is larger than the allowed limit (:max MB).",
+    "نوع الملف غير مدعوم.": "This file type is not supported.",
+    "تعذّر رفع الملف؛ قد يتجاوز حجمه حد الخادم.": "The upload failed; the file may exceed the server limit.",
+    "بلغت الحد الأقصى من المواد (50).": "You reached the maximum number of materials (50)."
 }

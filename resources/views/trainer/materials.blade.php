@@ -13,8 +13,8 @@
         <div class="main">
             <div class="card">
                 <h2 style="font-size:24px;margin-bottom:6px">{{ __('إضافة مادة') }}</h2>
-                <p class="muted" style="margin-bottom:18px">{{ __('ارفع الملف على خدمة تخزين (Google Drive أو YouTube بخاصية «غير مدرج» أو تسجيل Zoom السحابي) ثم الصق الرابط هنا. اجعل الرابط متاحاً لمن لديه الرابط.') }}</p>
-                <form class="form" method="POST" action="{{ route('trainer.resources.store', $training) }}">
+                <p class="muted" style="margin-bottom:18px">{{ __('ارفع فيديو أو ملفاً مضغوطاً أو مستندات مباشرة، أو الصق رابطاً من Google Drive أو YouTube.') }}</p>
+                <form class="form" method="POST" action="{{ route('trainer.resources.store', $training) }}" enctype="multipart/form-data">
                     @csrf
                     <div class="field">
                         <span class="label">{{ __('النوع') }}</span>
@@ -26,7 +26,24 @@
                         @error('type')<span class="error">{{ $message }}</span>@enderror
                     </div>
                     <div class="field"><label for="title">{{ __('العنوان') }}</label><input class="input" id="title" name="title" value="{{ old('title') }}" required maxlength="150" placeholder="{{ __('مثال: تسجيل الجلسة كاملة') }}">@error('title')<span class="error">{{ $message }}</span>@enderror</div>
-                    <div class="field"><label for="url">{{ __('الرابط') }}</label><input class="input ltr" type="url" id="url" name="url" value="{{ old('url') }}" required placeholder="https://...">@error('url')<span class="error">{{ $message }}</span>@enderror</div>
+                    <div class="field">
+                        <span class="label">{{ __('الملف') }}</span>
+                        <div class="dz" data-dz>
+                            <input type="file" id="file" name="file" accept=".{{ implode(',.', \App\Models\TrainingResource::EXTENSIONS) }}" aria-label="{{ __('الملف') }}">
+                            <div class="dz-empty">
+                                <span class="dz-ico" aria-hidden="true">⬆</span>
+                                <strong>{{ __('اسحب الملف هنا أو اضغط للاختيار') }}</strong>
+                                <small>{{ __('فيديو MP4/WebM، ZIP، PDF، عروض، مستندات، صور — حتى :n ميغابايت', ['n' => config('filesystems.resources_max_mb')]) }}</small>
+                            </div>
+                            <div class="dz-file" hidden>
+                                <span class="dz-ico" aria-hidden="true">📎</span>
+                                <span class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></span>
+                                <button type="button" class="dz-clear" aria-label="{{ __('إزالة') }}">✕</button>
+                            </div>
+                        </div>
+                        @error('file')<span class="error">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="field"><label for="url">{{ __('أو رابط') }}</label><input class="input ltr" type="url" id="url" name="url" value="{{ old('url') }}" placeholder="https://...">@error('url')<span class="error">{{ $message }}</span>@enderror</div>
                     <button class="btn btn-primary" type="submit" style="align-self:flex-start">{{ __('إضافة') }}</button>
                 </form>
             </div>
@@ -79,9 +96,9 @@
                 @forelse($training->resources as $r)
                     <div class="card" style="background:var(--tint);padding:14px;margin-bottom:10px">
                         <span class="badge zoom" style="margin-bottom:6px">{{ $r->type_label }}</span>
-                        <div style="font-weight:800">{{ $r->title }}</div>
+                        <div style="font-weight:800">{{ $r->title }}</div>@if($r->isFile())<small class="muted ltr">{{ $r->original_name }} · {{ $r->sizeLabel() }}</small>@endif
                         <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-                            <a class="btn btn-light" style="min-height:40px;padding:0 16px" href="{{ $r->url }}" target="_blank" rel="noopener noreferrer nofollow">{{ __('فتح') }}</a>
+                            <a class="btn btn-light" style="min-height:40px;padding:0 16px" href="{{ $r->href() }}" target="_blank" rel="noopener noreferrer nofollow">{{ $r->isFile() ? __('تنزيل') : __('فتح') }}</a>
                             <form method="POST" action="{{ route('trainer.resources.destroy', [$training, $r]) }}" onsubmit="return confirm(@js(__('حذف هذه المادة؟')))">@csrf @method('DELETE')<button class="btn btn-danger" style="min-height:40px;padding:0 16px" type="submit">{{ __('حذف') }}</button></form>
                         </div>
                     </div>

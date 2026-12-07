@@ -75,6 +75,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/trainings/{training}/resources/{resource}/file', \App\Http\Controllers\ResourceDownloadController::class)->name('resources.download');
     Route::get('/security', [\App\Http\Controllers\TwoFactorController::class, 'show'])->name('security');
     Route::post('/security/two-factor', [\App\Http\Controllers\TwoFactorController::class, 'start'])->middleware('throttle:10,1')->name('two-factor.start');
     Route::post('/security/two-factor/confirm', [\App\Http\Controllers\TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('two-factor.confirm');

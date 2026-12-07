@@ -15,6 +15,11 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    // Where trainer uploads (videos, archives, documents) live. Use an S3-compatible disk in production:
+    // the app container's own disk is not persistent on most hosts.
+    'resources_disk' => env('RESOURCE_DISK', 'local'),
+    'resources_max_mb' => (int) env('RESOURCE_MAX_MB', 200),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

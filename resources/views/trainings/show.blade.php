@@ -46,15 +46,23 @@
                     @if($training->resources->isEmpty() && ! $training->summary && $answered->isEmpty())
                         <p class="muted">{{ $past ? __('لم يُضف المدرّب مواد بعد، وستظهر هنا فور إضافتها.') : __('سيضيف المدرّب تسجيل الجلسة والملفات والملخص هنا بعد انتهائها، فإن فاتتك لأي ظرف ستجد كل شيء في هذه الصفحة.') }}</p>
                     @else
-                        @if($training->resources->firstWhere('type', 'recording'))
+                        @if($training->resources->whereIn('type', ['recording', 'video'])->isNotEmpty())
                             <p class="muted" style="margin-bottom:14px">{{ __('فاتتك الجلسة؟ شاهد التسجيل وراجع الملفات من هنا.') }}</p>
                         @endif
                         <div class="stack">
                             @foreach($training->resources as $r)
-                                <a class="card" style="padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--tint)" href="{{ $r->url }}" target="_blank" rel="noopener noreferrer nofollow">
-                                    <span><span class="badge {{ $r->type === 'recording' ? 'zoom' : 'meet' }}" style="margin-inline-end:8px">{{ $r->type_label }}</span><strong>{{ $r->title }}</strong></span>
-                                    <span aria-hidden="true">←</span>
+                                @if($r->isPlayable())
+                                    <div class="card" style="padding:16px;background:var(--tint)">
+                                        <span class="badge zoom" style="margin-inline-end:8px">{{ $r->type_label }}</span><strong>{{ $r->title }}</strong>
+                                        <video controls preload="metadata" playsinline style="width:100%;margin-top:10px;border-radius:12px;background:#000" src="{{ $r->href() }}?play=1"></video>
+                                        <a href="{{ $r->href() }}" class="muted" style="font-size:14px">⤓ {{ __('تنزيل') }} ({{ $r->sizeLabel() }})</a>
+                                    </div>
+                                @else
+                                <a class="card" style="padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--tint)" href="{{ $r->href() }}" @unless($r->isFile()) target="_blank" rel="noopener noreferrer nofollow" @endunless>
+                                    <span><span class="badge {{ in_array($r->type, ['recording','video']) ? 'zoom' : 'meet' }}" style="margin-inline-end:8px">{{ $r->type_label }}</span><strong>{{ $r->title }}</strong>@if($r->isFile())<small class="muted ltr" style="margin-inline-start:8px">{{ $r->sizeLabel() }}</small>@endif</span>
+                                    <span aria-hidden="true">{{ $r->isFile() ? '⤓' : '←' }}</span>
                                 </a>
+                                @endif
                             @endforeach
                         </div>
                         @if($training->summary)

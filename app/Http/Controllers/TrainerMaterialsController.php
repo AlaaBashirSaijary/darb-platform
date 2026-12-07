@@ -42,15 +42,35 @@ class TrainerMaterialsController extends Controller
     {
         $this->authorizeOwner($request, $training);
 
+        $max = (int) config('filesystems.resources_max_mb', 200);
         $data = $request->validate([
             'type' => ['required', Rule::in(array_keys(TrainingResource::TYPES))],
             'title' => ['required', 'string', 'max:150'],
-            'url' => ['required', 'url:https', 'max:500'],
+            'url' => ['nullable', 'required_without:file', 'url:https', 'max:500'],
+            'file' => ['nullable', 'required_without:url', 'file', 'max:'.($max * 1024), 'extensions:'.implode(',', TrainingResource::EXTENSIONS)],
         ], [
             'url.url' => __('أدخل رابطاً صحيحاً يبدأ بـ https://'),
+            'url.required_without' => __('ارفع ملفاً أو ألصق رابطاً.'),
+            'file.required_without' => __('ارفع ملفاً أو ألصق رابطاً.'),
+            'file.max' => __('حجم الملف أكبر من الحد المسموح (:max ميغابايت).', ['max' => $max]),
+            'file.extensions' => __('نوع الملف غير مدعوم.'),
+            'file.uploaded' => __('تعذّر رفع الملف؛ قد يتجاوز حجمه حد الخادم.'),
         ]);
+        abort_if($training->resources()->count() >= 50, 422, __('بلغت الحد الأقصى من المواد (50).'));
 
-        $training->resources()->create($data);
+        $attrs = ['type' => $data['type'], 'title' => $data['title']];
+        if ($request->hasFile('file')) {
+            $f = $request->file('file');
+            $attrs += [
+                'path' => $f->storeAs('training-resources/'.$training->id, \Illuminate\Support\Str::uuid().'.'.strtolower($f->getClientOriginalExtension()), TrainingResource::disk()),
+                'original_name' => \Illuminate\Support\Str::limit(basename($f->getClientOriginalName()), 190, ''),
+                'mime' => $f->getMimeType(),
+                'size' => $f->getSize(),
+            ];
+        } else {
+            $attrs['url'] = $data['url'];
+        }
+        $training->resources()->create($attrs);
 
         return back()->with('status', __('تمت إضافة المادة.'));
     }

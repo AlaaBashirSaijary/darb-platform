@@ -105,6 +105,7 @@ document.querySelectorAll('[data-dz]').forEach((dz) => {
         dz.querySelector('.dz-name').textContent = f.name;
         dz.querySelector('.dz-size').textContent = f.size > 1048576 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(f.size / 1024)) + ' KB';
         const t = dz.querySelector('.dz-thumb');
+        if (!t) return;
         if (t.dataset.u) URL.revokeObjectURL(t.dataset.u);
         t.dataset.u = t.src = URL.createObjectURL(f);
     };
