@@ -16,7 +16,7 @@ class BlogController extends Controller
 
     public function show(Request $request, Article $article)
     {
-        abort_unless($article->isPublished() || $request->user()?->isAdmin(), 404);
+        abort_unless($article->isPublished() || $request->user()?->isAdmin() || ($request->user() && (int) $article->author_id === (int) $request->user()->id), 404);
         // Each article lives in its own language space.
         if ($article->locale !== app()->getLocale()) {
             \Illuminate\Support\Facades\App::setLocale($article->locale);

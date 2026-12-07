@@ -10,14 +10,28 @@ use Illuminate\Http\Request;
 
 class AdminBlogController extends Controller
 {
-    public function index()
+    /** Route-name prefix; the trainer controller overrides it. */
+    protected string $prefix = 'admin.blog';
+    protected string $indexView = 'admin.blog.index';
+
+    protected function scope(Request $request)
     {
-        return view('admin.blog.index', ['articles' => Article::orderByDesc('id')->get()]);
+        return Article::query();
+    }
+
+    protected function owned(Request $request, Article $article): Article
+    {
+        return $article;
+    }
+
+    public function index(Request $request)
+    {
+        return view('admin.blog.index', ['articles' => $this->scope($request)->orderByDesc('id')->get(), 'prefix' => $this->prefix]);
     }
 
     public function create()
     {
-        return view('admin.blog.form', ['article' => new Article(['locale' => 'ar']), 'action' => route('admin.blog.store')]);
+        return view('admin.blog.form', ['article' => new Article(['locale' => 'ar']), 'action' => route($this->prefix.'.store'), 'prefix' => $this->prefix]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -28,16 +42,19 @@ class AdminBlogController extends Controller
         $article->fill(Image::coverChanges($request, $request->user()));
         $article->save();
 
-        return redirect()->route('admin.blog.edit', $article)->with('status', __('تم حفظ المقال.'));
+        return redirect()->route($this->prefix.'.edit', $article)->with('status', __('تم حفظ المقال.'));
     }
 
-    public function edit(Article $article)
+    public function edit(Request $request, Article $article)
     {
-        return view('admin.blog.form', ['article' => $article, 'action' => route('admin.blog.update', $article)]);
+        $this->owned($request, $article);
+
+        return view('admin.blog.form', ['article' => $article, 'action' => route($this->prefix.'.update', $article), 'prefix' => $this->prefix]);
     }
 
     public function update(Request $request, Article $article): RedirectResponse
     {
+        $this->owned($request, $article);
         $data = $this->validated($request);
         $article->fill($this->attributes($data, $article));
         $article->fill(Image::coverChanges($request, $request->user(), $article->cover_key));
@@ -46,12 +63,13 @@ class AdminBlogController extends Controller
         return back()->with('status', __('تم حفظ المقال.'));
     }
 
-    public function destroy(Article $article): RedirectResponse
+    public function destroy(Request $request, Article $article): RedirectResponse
     {
+        $this->owned($request, $article);
         Image::forget($article->cover_key);
         $article->delete();
 
-        return redirect()->route('admin.blog.index')->with('status', __('تم حذف المقال.'));
+        return redirect()->route($this->prefix.'.index')->with('status', __('تم حذف المقال.'));
     }
 
     private function validated(Request $request): array

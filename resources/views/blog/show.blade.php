@@ -23,7 +23,7 @@
     <a href="{{ route('blog.index') }}" style="color:#dfe5ff">{{ __('← المدوّنة') }}</a>
     <h1>{{ $article->title }}</h1>
     <p>{{ $article->author->name }} · {{ $article->published_at?->translatedFormat('j F Y') }} · {{ $article->readingMinutes() }} {{ __('دقيقة قراءة') }}</p>
-    @unless($article->isPublished())<p style="color:var(--amber-2)">{{ __('مسودة: لا يراها غير المشرفين.') }}</p>@endunless
+    @unless($article->isPublished())<p style="color:var(--amber-2)">{{ __('مسودة: لا يراها غير المشرفين وكاتب المقال.') }}</p>@endunless
 </div></section>
 <div class="container pull-up">
     <article class="card article-body" style="max-width:780px;margin-inline:auto">

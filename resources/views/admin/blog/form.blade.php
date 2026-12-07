@@ -11,7 +11,7 @@
         <div class="field"><label for="excerpt">{{ __('ملخص قصير (يظهر في نتائج البحث)') }}</label><textarea class="input" id="excerpt" name="excerpt" rows="2" maxlength="300">{{ old('excerpt', $article->excerpt) }}</textarea></div>
         <div class="field"><label for="body">{{ __('النص (Markdown)') }}</label><textarea class="input" id="body" name="body" rows="18" required dir="auto">{{ old('body', $article->body) }}</textarea><span class="hint">{{ __('استخدم ## للعناوين الفرعية و- للقوائم و**نص** للتغليظ و[نص](رابط) للروابط. وسوم HTML تُحذف.') }}</span>@error('body')<span class="error">{{ $message }}</span>@enderror</div>
         <div class="field"><label><input type="checkbox" name="published" value="1" @checked(old('published', $article->isPublished()))> {{ __('انشر المقال') }}</label></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" type="submit">{{ __('حفظ') }}</button><a class="btn btn-light" href="{{ route('admin.blog.index') }}">{{ __('رجوع') }}</a></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" type="submit">{{ __('حفظ') }}</button><a class="btn btn-light" href="{{ route(($prefix ?? 'admin.blog').'.index') }}">{{ __('رجوع') }}</a></div>
     </form>
 </div></div>
 @endsection

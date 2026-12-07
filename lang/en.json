@@ -1046,5 +1046,9 @@
     "حجم الملف أكبر من الحد المسموح (:max ميغابايت).": "The file is larger than the allowed limit (:max MB).",
     "نوع الملف غير مدعوم.": "This file type is not supported.",
     "تعذّر رفع الملف؛ قد يتجاوز حجمه حد الخادم.": "The upload failed; the file may exceed the server limit.",
-    "بلغت الحد الأقصى من المواد (50).": "You reached the maximum number of materials (50)."
+    "بلغت الحد الأقصى من المواد (50).": "You reached the maximum number of materials (50).",
+    "مقالاتي": "My articles",
+    "اكتب مقالاً": "Write an article",
+    "هذا المقال ليس من مقالاتك.": "This article is not yours.",
+    "مسودة: لا يراها غير المشرفين وكاتب المقال.": "Draft: only admins and the author can see it."
 }

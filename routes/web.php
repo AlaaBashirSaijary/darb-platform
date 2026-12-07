@@ -176,6 +176,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/registrations/{registration}/confirm', [\App\Http\Controllers\PaymentController::class, 'confirm'])->name('trainer.payments.confirm');
         Route::post('/registrations/{registration}/reject', [\App\Http\Controllers\PaymentController::class, 'reject'])->name('trainer.payments.reject');
 
+        Route::get('/articles', [\App\Http\Controllers\TrainerArticleController::class, 'index'])->name('trainer.articles.index');
+        Route::get('/articles/create', [\App\Http\Controllers\TrainerArticleController::class, 'create'])->name('trainer.articles.create');
+        Route::post('/articles', [\App\Http\Controllers\TrainerArticleController::class, 'store'])->middleware('throttle:20,1')->name('trainer.articles.store');
+        Route::get('/articles/{article}/edit', [\App\Http\Controllers\TrainerArticleController::class, 'edit'])->name('trainer.articles.edit');
+        Route::put('/articles/{article}', [\App\Http\Controllers\TrainerArticleController::class, 'update'])->name('trainer.articles.update');
+        Route::delete('/articles/{article}', [\App\Http\Controllers\TrainerArticleController::class, 'destroy'])->name('trainer.articles.destroy');
+
         Route::get('/trainings/{training}/materials', [TrainerMaterialsController::class, 'edit'])->name('trainer.materials');
         Route::put('/trainings/{training}/summary', [TrainerMaterialsController::class, 'updateSummary'])->name('trainer.summary');
         Route::post('/trainings/{training}/qa', [TrainerMaterialsController::class, 'storeQa'])->name('trainer.qa.store');

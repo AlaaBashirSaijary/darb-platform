@@ -9,6 +9,7 @@
         <a class="btn btn-light" href="{{ route('trainer.courses') }}">{{ __('دوراتي المسجّلة') }}</a>
         <a class="btn btn-light" href="{{ route('trainer.tracks.index') }}">{{ __('مساراتي') }}</a>
         <a class="btn btn-light" href="{{ route('trainer.earnings') }}">{{ __('أرباحي') }}</a>
+        <a class="btn btn-light" href="{{ route('trainer.articles.index') }}">✍ {{ __('مقالاتي') }}</a>
     </div>
 </div></section>
 <div class="container pull-up">

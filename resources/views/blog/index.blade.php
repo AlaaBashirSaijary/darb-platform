@@ -5,7 +5,7 @@
 <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'Blog', 'name' => __('مدوّنة درب'), 'url' => route('blog.index'), 'inLanguage' => app()->getLocale()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @endpush
 @section('content')
-<section class="page-head"><div class="container"><h1>{{ __('مدوّنة درب') }}</h1><p>{{ __('نصائح وأفكار للتعلّم أونلاين وتطوير مهاراتك.') }}</p></div></section>
+<section class="page-head"><div class="container"><h1>{{ __('مدوّنة درب') }}</h1><p>{{ __('نصائح وأفكار للتعلّم أونلاين وتطوير مهاراتك.') }}</p>@if(auth()->user()?->isTrainer())<div style="margin-top:14px"><a class="btn btn-sun" href="{{ route('trainer.articles.create') }}">✍ {{ __('اكتب مقالاً') }}</a></div>@endif</div></section>
 <div class="container pull-up">
     @if($articles->isEmpty())
         <div class="empty-state"><span class="ico">✍</span><strong>{{ __('لا مقالات بعد. عد قريباً!') }}</strong><p>{{ __('نكتب نصائح وأفكاراً للتعلّم أونلاين. تابعنا قريباً.') }}</p><a class="btn btn-primary" href="{{ route('home') }}#trainings">{{ __('تصفّح التدريبات') }}</a></div>
