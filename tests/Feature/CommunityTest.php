@@ -13,10 +13,12 @@ class CommunityTest extends TestCase
 
     public function test_profiles_are_opt_in_and_never_expose_email(): void
     {
-        $hidden = User::factory()->create(['name' => 'خفي', 'is_public' => false, 'email' => 'secret@example.com']);
+        $hidden = User::factory()->create(['name' => 'خفي', 'is_public' => false, 'headline' => 'سرّي', 'city' => 'مدينة خفية', 'email' => 'secret@example.com']);
         $shown = User::factory()->create(['name' => 'ظاهرة', 'is_public' => true, 'headline' => 'خبيرة', 'email' => 'shown@example.com']);
 
-        $this->get(route('people.index'))->assertSee('ظاهرة')->assertDontSee('خفي')->assertDontSee('shown@example.com');
+        $this->get(route('people.index'))->assertSee('ظاهرة')->assertSee('خفي') // everyone is listed, private members by name only
+            ->assertDontSee('سرّي')->assertDontSee('مدينة خفية')->assertDontSee('secret@example.com')->assertDontSee('shown@example.com')
+            ->assertDontSee(route('people.show', $hidden), false);
         $this->get(route('people.show', $hidden))->assertNotFound();
         $this->actingAs($hidden)->get(route('people.show', $hidden))->assertOk();
         $this->get(route('people.show', $shown))->assertOk()->assertSee('خبيرة')->assertDontSee('shown@example.com');

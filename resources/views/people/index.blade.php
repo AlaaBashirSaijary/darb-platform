@@ -14,16 +14,17 @@
     @else
         <div class="grid sm">
             @foreach($people as $p)
-                <a class="card person" href="{{ route('people.show', $p) }}">
+                <{{ $p->is_public ? 'a' : 'div' }} class="card person" @if($p->is_public) href="{{ route('people.show', $p) }}" @endif>
                     @include('partials.avatar', ['name' => $p->name, 'size' => 'lg'])
                     <div>
                         <h3>{{ $p->name }}</h3>
                         <p class="muted" style="font-size:14px">{{ $p->role === 'trainer' ? __('مدرّب') : __('متدرّب') }}@if($p->city) · {{ $p->city }}@endif</p>
                         @if($p->headline)<p class="muted">{{ $p->headline }}</p>@endif
                     </div>
-                </a>
+                </{{ $p->is_public ? 'a' : 'div' }}>
             @endforeach
         </div>
+        <div style="margin-top:20px">{{ $people->links() }}</div>
     @endif
 </div>
 @endsection

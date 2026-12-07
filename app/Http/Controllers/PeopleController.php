@@ -14,13 +14,22 @@ class PeopleController extends Controller
     {
         $q = mb_substr(trim((string) $request->query('q', '')), 0, 100);
         $role = $request->query('role');
-        $people = User::query()->where('is_public', true)
+        $people = User::query()
             ->when($q !== '', function ($query) use ($q) {
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($q)).'%';
                 $query->where(fn ($w) => $w->whereRaw('lower(name) like ?', [$like])->orWhereRaw('lower(coalesce(headline, \'\')) like ?', [$like])->orWhereRaw('lower(coalesce(city, \'\')) like ?', [$like]));
             })
             ->when(in_array($role, ['trainer', 'trainee'], true), fn ($query) => $query->where('role', $role))
-            ->orderBy('name')->limit(60)->get(['id', 'name', 'role', 'headline', 'city']);
+            ->orderByDesc('is_public')->orderBy('name')->paginate(48, ['id', 'name', 'role', 'headline', 'city', 'is_public'])->withQueryString();
+        // Members who keep their profile private are listed by name and role only: no link, headline or city.
+        $people->getCollection()->transform(function ($p) {
+            if (! $p->is_public) {
+                $p->headline = null;
+                $p->city = null;
+            }
+
+            return $p;
+        });
 
         return view('people.index', ['people' => $people, 'q' => $q, 'role' => $role]);
     }
