@@ -623,3 +623,12 @@ details > summary::-webkit-details-marker { display: none; }
 .sec-danger h2 { color: #9b1c1c; }
 .sec-shield { font-size: 54px; line-height: 1; margin-bottom: 8px; }
 @media (max-width: 640px) { .sec-setup { grid-template-columns: 1fr; justify-items: center; } .code-grid { grid-template-columns: 1fr 1fr; } }
+
+/* public profile */
+.prof-head { display: flex; align-items: center; gap: 24px; }
+.prof-head .avatar { flex: 0 0 auto; width: 112px; height: 112px; font-size: 48px; border: 4px solid rgba(255,255,255,.35); }
+.prof-id h1 { margin-top: 10px; }
+.prof-stats { margin-top: 0; margin-bottom: 4px; }
+.prof-stats .stat-tile strong { font-size: 26px; }
+.prof-actions { display: grid; gap: 12px; }
+@media (max-width: 640px) { .prof-head { flex-direction: column; align-items: flex-start; gap: 14px; } .prof-head .avatar { width: 88px; height: 88px; font-size: 38px; } }

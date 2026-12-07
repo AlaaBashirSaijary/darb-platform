@@ -1030,5 +1030,9 @@
     "نصائح للأمان": "Security tips",
     "استخدم كلمة مرور فريدة لا تستخدمها في موقع آخر.": "Use a unique password you do not use elsewhere.",
     "احتفظ برموز الاسترداد بعيداً عن هاتفك.": "Keep recovery codes away from your phone.",
-    "لا تشارك رموز التحقق مع أحد، حتى لو ادّعى أنه من الدعم.": "Never share verification codes, even with someone claiming to be support."
+    "لا تشارك رموز التحقق مع أحد، حتى لو ادّعى أنه من الدعم.": "Never share verification codes, even with someone claiming to be support.",
+    "أضف نبذة قصيرة تعرّف الآخرين بك.": "Add a short bio so others can get to know you.",
+    "لم يضف نبذة بعد.": "No bio yet.",
+    "لا توجد شهادات بعد. تظهر هنا بعد حضور الجلسات.": "No certificates yet. They appear here after you attend sessions.",
+    "سجّل دخولك لمتابعة": "Sign in to follow"
 }
