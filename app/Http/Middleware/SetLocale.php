@@ -26,8 +26,14 @@ class SetLocale
         if (! in_array($locale, $supported, true)) {
             $locale = $request->user()?->locale;
         }
-        if (! in_array($locale, $supported, true)) {
-            $locale = $request->headers->has('Accept-Language') ? $request->getPreferredLanguage($supported) : null;
+        // No stored choice: follow the page the visitor came from (/en/... → English), otherwise the site default (Arabic).
+        // The browser's Accept-Language is deliberately ignored so Arabic-site visitors on English browsers are not switched.
+        if (! in_array($locale, $supported, true) && $request->isMethod('GET')) {
+            $ref = parse_url((string) $request->headers->get('referer'));
+            if (($ref['host'] ?? null) === $request->getHost() && preg_match('#^/en(/|$)#', $ref['path'] ?? '')) {
+                $locale = 'en';
+                $request->session()->put('locale', 'en');
+            }
         }
         if (! in_array($locale, $supported, true)) {
             $locale = config('app.default_locale');

@@ -32,7 +32,8 @@ class LocalizationTest extends TestCase
 
     public function test_browser_language_is_used_when_nothing_is_chosen(): void
     {
-        $this->withHeader('Accept-Language', 'en-US,en;q=0.9')->get('/login')->assertSee('lang="en"', false);
+        $this->withHeader('Accept-Language', 'en-US,en;q=0.9')->get('/login')->assertSee('lang="ar"', false); // browser language no longer flips private pages
+        $this->withHeader('Referer', url('/en/trainings'))->get('/login')->assertSee('lang="en"', false);
         $this->withHeader('Accept-Language', 'fr-FR')->get('/login')->assertSee('lang="ar"', false);
         $this->withHeader('Accept-Language', 'en-US')->get('/')->assertSee('lang="ar"', false); // public pages ignore the browser header
     }
