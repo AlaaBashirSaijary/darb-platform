@@ -4,10 +4,25 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 class Lesson extends Model
 {
     protected $fillable = ['title', 'body', 'video_url', 'position'];
+
+    /**
+     * Lesson text as safe HTML. Markdown like the blog (raw HTML stripped), so
+     * trainers can add headings, lists and ``` code blocks; single line breaks
+     * are kept so plain-text lessons read exactly as before.
+     */
+    public function html(): string
+    {
+        return Str::markdown((string) $this->body, [
+            'html_input' => 'strip',
+            'allow_unsafe_links' => false,
+            'renderer' => ['soft_break' => "<br>\n"],
+        ]);
+    }
 
     public function course(): BelongsTo
     {
