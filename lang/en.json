@@ -1050,5 +1050,8 @@
     "مقالاتي": "My articles",
     "اكتب مقالاً": "Write an article",
     "هذا المقال ليس من مقالاتك.": "This article is not yours.",
-    "مسودة: لا يراها غير المشرفين وكاتب المقال.": "Draft: only admins and the author can see it."
+    "مسودة: لا يراها غير المشرفين وكاتب المقال.": "Draft: only admins and the author can see it.",
+    "انتهى هذا التدريب ولم يعد الحجز متاحاً.": "This training has ended and booking is closed.",
+    "انتهى هذا التدريب": "This training has ended",
+    "لم يعد الحجز متاحاً. تصفّح التدريبات القادمة أو تابع المدرّب لتعرف بجلساته الجديدة.": "Booking is closed. Browse upcoming trainings or follow the trainer to hear about new sessions."
 }

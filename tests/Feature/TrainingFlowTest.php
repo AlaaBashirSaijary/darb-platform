@@ -135,4 +135,25 @@ class TrainingFlowTest extends TestCase
         $this->get('/')->assertSee('manifest.webmanifest', false);
         $this->get('/offline')->assertOk();
     }
+
+    public function test_cannot_book_an_ended_training(): void
+    {
+        $t = Training::factory()->create(['starts_at' => now()->subDays(2), 'duration_minutes' => 60]);
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('trainings.register', $t))->assertRedirect();
+        $this->assertDatabaseMissing('registrations', ['user_id' => $user->id, 'training_id' => $t->id]);
+
+        $this->actingAs($user)->get(route('trainings.show', $t))
+            ->assertOk()->assertSee('انتهى هذا التدريب')->assertDontSee('تأكيد الحجز');
+        $this->get(route('trainings.show', $t))->assertOk()->assertSee('انتهى هذا التدريب');
+    }
+
+    public function test_home_hides_zero_counters_until_there_is_content(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('دورة منشورة');
+
+        Training::factory()->create();
+        $this->get('/')->assertOk()->assertSee('دورة منشورة');
+    }
 }

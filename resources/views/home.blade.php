@@ -35,12 +35,15 @@
                 @endforelse
             </div>
         </div>
+        {{-- Zero counters read as an empty site to a first visitor; show them once there is content. --}}
+        @if($stats['trainings'] + $stats['courses'] > 0)
         <div class="stats">
             <div><b>{{ $stats['trainings'] }}</b><span>{{ __('تدريب قادم') }}</span></div>
             <div><b>{{ $stats['courses'] }}</b><span>{{ __('دورة منشورة') }}</span></div>
             <div><b>{{ $stats['members'] }}</b><span>{{ __('عضو') }}</span></div>
             <div><b>{{ $stats['posts'] }}</b><span>{{ __('مشاركة في المقهى') }}</span></div>
         </div>
+        @endif
     </div>
 </section>
 
