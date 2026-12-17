@@ -1,5 +1,6 @@
 @extends('layouts.app')
-@section('description', __('منصة درب: احجز مقعدك في تدريبات أونلاين مباشرة وتفاعلية، وتعلّم من دورات مسجّلة وبث مباشر مدمج، وتعرّف على خبراء في مقهى المجتمع.'))
+@section('full_title', __('درب | دورات برمجة وذكاء اصطناعي مجانية بالعربي بشهادة'))
+@section('description', __('تعلّم البرمجة والذكاء الاصطناعي وPrompt Engineering وتصميم المواقع مجاناً بالعربي على منصة درب: دورات أونلاين بشهادة إتمام، وتدريبات مباشرة تفاعلية مع مدرّبين.'))
 @push('jsonld')
 <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => __('درب'), 'url' => url('/'), 'potentialAction' => ['@type' => 'SearchAction', 'target' => url('/').'?q={search_term_string}', 'query-input' => 'required name=search_term_string']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @endpush

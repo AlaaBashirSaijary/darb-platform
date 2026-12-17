@@ -15,7 +15,9 @@ class SeoController extends Controller
     {
         $lines = ['User-agent: *', 'Allow: /'];
         foreach (SeoHeaders::PRIVATE_PATHS as $p) {
-            $lines[] = 'Disallow: /'.str_replace('*', '', $p === 'courses/*/lessons/*' ? 'courses/' : $p);
+            // Google honours "*" inside a rule; only the trailing one is redundant.
+            // (Stripping every "*" used to turn courses/*/lessons/* into /courses/, hiding every course page.)
+            $lines[] = 'Disallow: /'.rtrim($p, '*');
         }
         $lines[] = '';
         $lines[] = 'Sitemap: '.url('/sitemap.xml');
