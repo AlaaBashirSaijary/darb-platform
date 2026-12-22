@@ -49,6 +49,14 @@ class Course extends Model
         return $user !== null && $this->students()->whereKey($user->id)->exists();
     }
 
+    /** The first lessons anyone can watch without an account, as a taste of the course. */
+    public const FREE_PREVIEW_LESSONS = 2;
+
+    public function isFreePreview(Lesson $lesson): bool
+    {
+        return $this->lessons()->orderBy('position')->orderBy('id')->limit(self::FREE_PREVIEW_LESSONS)->pluck('id')->contains($lesson->id);
+    }
+
     /** Lessons are visible only to the owner and enrolled students. */
     public function canViewLessons(?User $user): bool
     {

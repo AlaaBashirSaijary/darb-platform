@@ -57,6 +57,8 @@ Route::get('/lang/{locale}', function (\Illuminate\Http\Request $request, string
 })->name('lang');
 Route::get('/media/{key}', [\App\Http\Controllers\MediaController::class, 'show'])->whereUuid('key')->name('media');
 Route::get('/messages/unsubscribe/{user}', [\App\Http\Controllers\MessageController::class, 'unsubscribe'])->name('messages.unsubscribe');
+// Open to guests: the first lessons of a course are a free preview; the controller asks for login/enrolment for the rest.
+Route::get('/courses/{course}/lessons/{lesson}', [CourseController::class, 'lesson'])->name('courses.lesson');
 Route::get('/offline', fn () => view('offline'))->name('offline');
 Route::get('/trainings/{training}/calendar.ics', [TrainingController::class, 'calendar'])->name('trainings.calendar');
 
@@ -96,7 +98,6 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/courses/{course}/enroll', [CourseController::class, 'enroll'])->name('courses.enroll');
     Route::delete('/courses/{course}/enroll', [CourseController::class, 'leave'])->name('courses.leave');
-    Route::get('/courses/{course}/lessons/{lesson}', [CourseController::class, 'lesson'])->name('courses.lesson');
     Route::post('/courses/{course}/lessons/{lesson}/complete', [CourseController::class, 'toggleComplete'])->name('courses.complete');
 
     Route::post('/trainings/{training}/reviews', [FeedbackController::class, 'review'])->name('trainings.review');

@@ -44,19 +44,25 @@ class CourseTest extends TestCase
         $this->get(route('courses.show', $pub))->assertOk();
     }
 
-    public function test_lessons_require_enrollment(): void
+    public function test_first_two_lessons_are_a_free_preview_and_the_rest_require_enrollment(): void
     {
         $c = Course::factory()->create();
-        $l = $this->lesson($c, ['body' => 'محتوى سري']);
+        $l1 = $this->lesson($c, ['title' => 'أول', 'body' => 'محتوى مفتوح', 'position' => 1]);
+        $l2 = $this->lesson($c, ['title' => 'ثان', 'position' => 2]);
+        $l3 = $this->lesson($c, ['title' => 'ثالث', 'body' => 'محتوى سري', 'position' => 3]);
         $u = User::factory()->create();
 
-        $this->get(route('courses.lesson', [$c, $l]))->assertRedirect('/login');
-        $this->actingAs($u)->get(route('courses.lesson', [$c, $l]))->assertForbidden();
-        $this->actingAs($u)->get(route('courses.show', $c))->assertDontSee('href="'.route('courses.lesson', [$c, $l]).'"', false);
+        // guests watch the first two lessons without an account
+        $this->get(route('courses.lesson', [$c, $l1]))->assertOk()->assertSee('محتوى مفتوح')->assertSee('درس تجريبي');
+        $this->get(route('courses.lesson', [$c, $l2]))->assertOk();
+        // the rest asks for login, then for enrollment
+        $this->get(route('courses.lesson', [$c, $l3]))->assertRedirect('/login');
+        $this->actingAs($u)->get(route('courses.lesson', [$c, $l3]))->assertRedirect(route('courses.show', $c));
+        $this->actingAs($u)->get(route('courses.show', $c))->assertDontSee('href="'.route('courses.lesson', [$c, $l3]).'"', false)->assertSee('href="'.route('courses.lesson', [$c, $l1]).'"', false);
 
         $this->actingAs($u)->post(route('courses.enroll', $c))->assertRedirect();
-        $this->actingAs($u)->get(route('courses.lesson', [$c, $l]))->assertOk()->assertSee('محتوى سري');
-        $this->actingAs($c->trainer)->get(route('courses.lesson', [$c, $l]))->assertOk();
+        $this->actingAs($u)->get(route('courses.lesson', [$c, $l3]))->assertOk()->assertSee('محتوى سري');
+        $this->actingAs($c->trainer)->get(route('courses.lesson', [$c, $l3]))->assertOk();
     }
 
     public function test_cannot_enroll_in_draft_and_lesson_must_belong_to_course(): void

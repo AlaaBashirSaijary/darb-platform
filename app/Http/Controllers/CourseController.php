@@ -30,12 +30,14 @@ class CourseController extends Controller
         $user = $request->user();
         abort_unless($course->is_published || $course->isOwnedBy($user), 404);
         $course->load('trainer', 'lessons');
+        $previewIds = $course->lessons->sortBy([['position', 'asc'], ['id', 'asc']])->take(Course::FREE_PREVIEW_LESSONS)->pluck('id')->all();
         $done = $user ? $user->completedLessons()->whereIn('lessons.id', $course->lessons->pluck('id'))->pluck('lessons.id')->all() : [];
 
         return view('courses.show', [
             'course' => $course,
             'canView' => $course->canViewLessons($user),
             'done' => $done,
+            'previewIds' => $previewIds,
         ]);
     }
 
@@ -59,7 +61,13 @@ class CourseController extends Controller
         abort_unless((int) $lesson->course_id === (int) $course->id, 404);
         $user = $request->user();
         abort_unless($course->is_published || $course->isOwnedBy($user), 404);
-        abort_unless($course->canViewLessons($user), 403, __('سجّل في الدورة أولاً لتصل إلى الدروس.'));
+        if (! $course->canViewLessons($user) && ! $course->isFreePreview($lesson)) {
+            if (! $user) {
+                return redirect()->guest(route('login'))->with('status', __('سجّل دخولك لمتابعة باقي دروس الدورة.'));
+            }
+
+            return redirect()->route('courses.show', $course)->with('status', __('سجّل في الدورة أولاً لتصل إلى باقي الدروس.'));
+        }
         $course->load('lessons');
         $list = $course->lessons->values();
         $idx = $list->search(fn ($l) => (int) $l->id === (int) $lesson->id);
@@ -69,7 +77,9 @@ class CourseController extends Controller
             'lesson' => $lesson,
             'prev' => $idx > 0 ? $list[$idx - 1] : null,
             'next' => $list[$idx + 1] ?? null,
-            'completed' => $user->completedLessons()->whereKey($lesson->id)->exists(),
+            'completed' => $user ? $user->completedLessons()->whereKey($lesson->id)->exists() : false,
+            'preview' => ! $course->canViewLessons($user),
+            'previewIds' => $list->take(Course::FREE_PREVIEW_LESSONS)->pluck('id')->all(),
         ]);
     }
 

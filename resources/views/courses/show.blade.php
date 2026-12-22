@@ -31,8 +31,13 @@
                             <span><strong>{{ $i + 1 }}. {{ $l->title }}</strong></span>
                             <span>{{ in_array($l->id, $done, true) ? '✓' : '←' }}</span>
                         </a>
+                    @elseif(in_array($l->id, $previewIds, true))
+                        <a class="card" style="padding:14px;background:var(--tint);display:flex;justify-content:space-between;gap:10px" href="{{ route('courses.lesson', [$course, $l]) }}">
+                            <span><strong>{{ $i + 1 }}. {{ $l->title }}</strong></span>
+                            <span class="chip chip-ok">▶ {{ __('معاينة مجانية') }}</span>
+                        </a>
                     @else
-                        <div class="card" style="padding:14px;background:var(--tint)"><strong>{{ $i + 1 }}. {{ $l->title }}</strong></div>
+                        <div class="card" style="padding:14px;background:var(--tint);display:flex;justify-content:space-between;gap:10px"><strong>{{ $i + 1 }}. {{ $l->title }}</strong><span aria-hidden="true">🔒</span></div>
                     @endif
                 @endforeach
             </div>

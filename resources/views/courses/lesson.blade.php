@@ -11,6 +11,10 @@
     @if($lesson->body)<div style="line-height:1.9">{!! nl2br(e($lesson->body)) !!}</div>@endif
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:24px;align-items:center">
         @if($prev)<a class="btn btn-light" href="{{ route('courses.lesson', [$course, $prev]) }}">{{ __('→ السابق') }}</a>@endif
+        @if($preview)
+            <div class="alert" style="margin:0;flex:1 1 100%">{{ __('هذا درس تجريبي مجاني.') }} @guest {{ __('سجّل دخولك لمتابعة باقي الدروس.') }} @else {{ __('سجّل في الدورة لمتابعة باقي الدروس.') }} @endguest
+                @guest <a class="btn btn-primary btn-sm" href="{{ route('login') }}">{{ __('تسجيل الدخول') }}</a> @else <a class="btn btn-primary btn-sm" href="{{ route('courses.show', $course) }}">{{ __('سجّل مجاناً') }}</a> @endguest</div>
+        @endif
         @if($course->isEnrolled(auth()->user()))
             <form method="POST" action="{{ route('courses.complete', [$course, $lesson]) }}">@csrf<button class="btn {{ $completed ? 'btn-light' : 'btn-primary' }}" type="submit">{{ $completed ? __('✓ مكتمل (إلغاء)') : __('أكملتُ الدرس') }}</button></form>
         @endif
@@ -20,7 +24,7 @@
     <div class="side">
         <div class="card"><h2 style="font-size:20px;margin-bottom:12px">{{ __('دروس الدورة') }}</h2>
             <div class="stack">@foreach($course->lessons as $i => $l)
-                <a class="lesson-link {{ $l->id === $lesson->id ? 'is-current' : '' }}" href="{{ route('courses.lesson', [$course, $l]) }}"><span class="n">{{ $i + 1 }}</span><span>{{ $l->title }}</span></a>
+                <a class="lesson-link {{ $l->id === $lesson->id ? 'is-current' : '' }}" href="{{ route('courses.lesson', [$course, $l]) }}"><span class="n">{{ $i + 1 }}</span><span>{{ $l->title }}@if($preview && ! in_array($l->id, $previewIds, true)) 🔒@endif</span></a>
             @endforeach</div>
         </div>
     </div>
