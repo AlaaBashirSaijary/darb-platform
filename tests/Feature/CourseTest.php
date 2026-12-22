@@ -44,6 +44,18 @@ class CourseTest extends TestCase
         $this->get(route('courses.show', $pub))->assertOk();
     }
 
+    public function test_lesson_body_renders_code_blocks_and_strips_html(): void
+    {
+        $c = Course::factory()->create();
+        $l = $this->lesson($c, ['body' => "سطر أول\nسطر ثانٍ\n\n```html\n<h1>Hello</h1>\n```\n\n<script>alert(1)</script>"]);
+
+        $this->actingAs($c->trainer)->get(route('courses.lesson', [$c, $l]))
+            ->assertOk()
+            ->assertSee('سطر أول<br>', false)
+            ->assertSee('<pre><code class="language-html">&lt;h1&gt;Hello&lt;/h1&gt;', false)
+            ->assertDontSee('<script>alert(1)</script>', false);
+    }
+
     public function test_first_two_lessons_are_a_free_preview_and_the_rest_require_enrollment(): void
     {
         $c = Course::factory()->create();

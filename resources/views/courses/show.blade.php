@@ -5,9 +5,13 @@
 <script type="application/ld+json">{!! json_encode(array_filter([
     '@context' => 'https://schema.org', '@type' => 'Course', 'name' => $course->title,
     'description' => $course->description ?: $course->title,
-    'provider' => ['@type' => 'Person', 'name' => $course->trainer->name],
+    'provider' => ['@type' => 'Organization', 'name' => __('درب'), 'sameAs' => url('/')],
+    'instructor' => ['@type' => 'Person', 'name' => $course->trainer->name],
     'image' => $course->cover_url ? url($course->cover_url) : null,
     'inLanguage' => 'ar',
+    'isAccessibleForFree' => true,
+    'offers' => ['@type' => 'Offer', 'category' => 'Free', 'price' => 0, 'priceCurrency' => 'USD'],
+    'hasCourseInstance' => ['@type' => 'CourseInstance', 'courseMode' => 'Online', 'courseWorkload' => 'PT'.max(1, $course->lessons->count()).'H'],
 ]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @endpush
 @if($course->cover_url)@section('og_image', url($course->cover_url))@endif

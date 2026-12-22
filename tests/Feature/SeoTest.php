@@ -34,6 +34,27 @@ class SeoTest extends TestCase
         $this->assertStringNotContainsString('/trainer', $xml);
     }
 
+    public function test_robots_keeps_course_pages_crawlable_but_hides_lessons(): void
+    {
+        $robots = $this->get('/robots.txt')->assertOk()->getContent();
+        $this->assertStringNotContainsString("Disallow: /courses/\n", $robots);
+        $this->assertStringContainsString('Disallow: /courses/*/lessons/', $robots);
+        $this->assertStringContainsString('Disallow: /trainings/*/resources/', $robots);
+    }
+
+    public function test_home_and_course_pages_carry_search_keywords_and_free_course_schema(): void
+    {
+        $home = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('<title>درب | دورات برمجة وذكاء اصطناعي مجانية بالعربي بشهادة</title>', $home);
+        $this->assertStringContainsString('name="keywords"', $home);
+
+        $course = Course::factory()->create(['is_published' => true, 'trainer_id' => $this->training()->trainer_id]);
+        $html = $this->get(route('courses.show', $course))->assertOk()->getContent();
+        $this->assertStringContainsString('"@type":"Course"', $html);
+        $this->assertStringContainsString('"category":"Free"', $html);
+        $this->assertStringContainsString('"courseMode":"Online"', $html);
+    }
+
     public function test_training_page_has_meta_and_event_schema_without_meeting_url(): void
     {
         $training = $this->training();

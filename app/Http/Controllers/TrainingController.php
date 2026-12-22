@@ -35,6 +35,9 @@ class TrainingController extends Controller
     public function register(Request $request, Training $training): RedirectResponse
     {
         $user = $request->user();
+        if ($training->hasEnded()) {
+            return back()->with('error', __('انتهى هذا التدريب ولم يعد الحجز متاحاً.'));
+        }
         if ($training->track_id) {
             return redirect()->route('tracks.show', $training->track)->with('error', __('هذه الجلسة جزء من مسار؛ سجّل في المسار لتحضر جميع جلساته.'));
         }

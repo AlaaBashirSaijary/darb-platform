@@ -3,11 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>@yield('title', __('درب')) {{ __('— تدريبات أونلاين تفاعلية') }}</title>
-    @php($seoTitle = trim($__env->yieldContent('title', __('درب')).' '.__('— تدريبات أونلاين تفاعلية')))
+    @php($seoTitle = trim($__env->yieldContent('full_title')) ?: trim($__env->yieldContent('title', __('درب')).' '.__('— تدريبات أونلاين تفاعلية')))
+    <title>{{ $seoTitle }}</title>
     @php($seoDesc = trim($__env->yieldContent('description')) ?: __('منصة درب: احجز مقعدك في تدريبات أونلاين مباشرة وتفاعلية، وتعلّم من دورات مسجّلة وبث مباشر مدمج، وتعرّف على خبراء في مقهى المجتمع.'))
     @php($seoImage = trim($__env->yieldContent('og_image')) ?: asset('icons/og-default.jpg'))
     <meta name="description" content="{{ $seoDesc }}">
+    <meta name="keywords" content="{{ trim($__env->yieldContent('keywords')) ?: __('درب، دورات مجانية، دورات أونلاين، كورسات بالعربي، تعلم البرمجة، الذكاء الاصطناعي، Prompt Engineering، تصميم المواقع، HTML، CSS، شهادة إتمام، تدريب أونلاين، منصة تعليمية عربية') }}">
     <link rel="canonical" href="{{ url()->current() }}">
     @php($alts = \App\Support\LocaleLinks::alternates())
     @if($alts)

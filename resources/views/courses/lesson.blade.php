@@ -8,7 +8,7 @@
             <iframe src="{{ $lesson->embed_url }}" title="{{ $lesson->title }}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>
         </div>
     @endif
-    @if($lesson->body)<div style="line-height:1.9">{!! nl2br(e($lesson->body)) !!}</div>@endif
+    @if($lesson->body)<div class="md lesson-body">{!! $lesson->html() !!}</div>@endif
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:24px;align-items:center">
         @if($prev)<a class="btn btn-light" href="{{ route('courses.lesson', [$course, $prev]) }}">{{ __('→ السابق') }}</a>@endif
         @if($preview)
