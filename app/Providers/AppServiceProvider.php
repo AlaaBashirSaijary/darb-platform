@@ -20,6 +20,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // /up health check also pings the database, so an uptime watch catches a dead DB, not only a dead server.
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Foundation\Events\DiagnosingHealth::class, function () {
+            \Illuminate\Support\Facades\DB::select('select 1');
+        });
         // Brute-force guard: per email+IP and per IP, so one account cannot be hammered from many addresses nor one IP spray many accounts.
         \Illuminate\Support\Facades\RateLimiter::for('login', fn (\Illuminate\Http\Request $r) => [
             \Illuminate\Cache\RateLimiting\Limit::perMinute(6)->by('login|'.strtolower((string) $r->input('email')).'|'.$r->ip()),

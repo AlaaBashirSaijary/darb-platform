@@ -1,6 +1,16 @@
 #!/bin/sh
-set -e
-php artisan migrate --force
+# Wait for the database before migrating: a free-tier DB can take a while to wake up,
+# and a failed migrate must not keep the site down.
+tries=0
+until php artisan migrate --force; do
+  tries=$((tries + 1))
+  if [ "$tries" -ge 10 ]; then
+    echo "migrate still failing after $tries tries; starting the server anyway" >&2
+    break
+  fi
+  echo "database not ready (try $tries), retrying in 6s" >&2
+  sleep 6
+done
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache

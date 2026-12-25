@@ -1,0 +1,27 @@
+name: Uptime
+
+# Checks the live site every 15 minutes. A failed run means the site or its
+# database is down, and GitHub emails the repository owner about it.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check health endpoint (server + database)
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 https://darb-platform.wasmer.app/up) || code=000
+            echo "try $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "::error::Darb is down (last HTTP $code)"
+          exit 1
