@@ -23,6 +23,17 @@ class TrainingFlowTest extends TestCase
         $this->get('/')->assertOk()->assertSee($t->title);
     }
 
+    public function test_training_description_keeps_line_breaks_and_escapes_html(): void
+    {
+        $t = Training::factory()->create(['description' => "سطر أول\nسطر ثاني <script>alert(1)</script>"]);
+
+        $this->get(route('trainings.show', $t))
+            ->assertOk()
+            ->assertSee('سطر أول<br />', false)
+            ->assertSee('&lt;script&gt;', false)
+            ->assertDontSee('<script>alert(1)</script>', false);
+    }
+
     public function test_home_hides_past_trainings(): void
     {
         Training::factory()->create(['title' => 'قديم جداً', 'starts_at' => now()->subDays(3)]);

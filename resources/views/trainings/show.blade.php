@@ -19,7 +19,7 @@
     <div class="container">
         <span class="pill">{{ $training->category_label }} {{ __('· عبر') }} {{ $training->platform_label }}</span>
         <h1>{{ $training->title }}</h1>
-        @if($training->description)<p>{{ $training->description }}</p>@endif
+        @if($training->description)<p>{!! nl2br(e($training->description)) !!}</p>@endif
     </div>
 </section>
 <div class="container pull-up">
