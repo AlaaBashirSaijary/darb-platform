@@ -19,7 +19,7 @@
 <section class="page-head"><div class="container">
     <span class="pill">{{ $course->category_label }} {{ __('· دورة مسجّلة') }}</span>
     <h1>{{ $course->title }}</h1>
-    @if($course->description)<p>{{ $course->description }}</p>@endif
+    @if($course->description)<p>{!! nl2br(e($course->description)) !!}</p>@endif
     @unless($course->is_published)<p style="color:var(--amber-2)">{{ __('مسودة: لا يراها غيرك.') }}</p>@endunless
 </div></section>
 <div class="container pull-up"><div class="layout-2 side-first">

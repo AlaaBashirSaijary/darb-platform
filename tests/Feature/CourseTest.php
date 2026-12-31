@@ -44,6 +44,17 @@ class CourseTest extends TestCase
         $this->get(route('courses.show', $pub))->assertOk();
     }
 
+    public function test_course_description_keeps_line_breaks_and_escapes_html(): void
+    {
+        $c = Course::factory()->create(['description' => "سطر أول\nسطر ثاني <script>alert(1)</script>"]);
+
+        $this->get(route('courses.show', $c))
+            ->assertOk()
+            ->assertSee('سطر أول<br />', false)
+            ->assertSee('&lt;script&gt;', false)
+            ->assertDontSee('<script>alert(1)</script>', false);
+    }
+
     public function test_lesson_body_renders_code_blocks_and_strips_html(): void
     {
         $c = Course::factory()->create();
